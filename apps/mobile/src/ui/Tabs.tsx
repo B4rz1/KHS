@@ -1,27 +1,30 @@
 import { ScrollView, View } from 'react-native';
 import { PressableScale } from './Pressable';
 import { Text } from './Text';
-import { colors } from './theme';
+import { colors, shadow } from './theme';
 
-/** Underlined tabs for switching between lists (e.g. To prepare / Ready / Collected), with counts. */
+/** Segmented tabs for switching between lists (e.g. To prepare / Ready / Collected), with counts. */
 export function StatusTabs<K extends string>({ options, value, onChange }: { options: { key: K; label: string; count?: number; alert?: boolean }[]; value: K; onChange: (k: K) => void }) {
   return (
-    <View style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
-        {options.map((o) => {
-          const on = o.key === value;
-          return (
-            <PressableScale key={o.key} onPress={() => onChange(o.key)} accessibilityRole="tab" accessibilityState={{ selected: on }}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 14, borderBottomWidth: 4, borderBottomColor: on ? colors.primary : 'transparent', marginBottom: -1 }}>
-              <Text variant={on ? 'bodyStrong' : 'body'} color={on ? colors.text : colors.link}>{o.label}</Text>
-              {o.count !== undefined ? (
-                <View style={{ minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: o.alert ? colors.emergency : on ? colors.primary : colors.neutralBg }}>
-                  <Text variant="caption" weight={700} color={o.alert || on ? colors.white : colors.text} align="center">{String(o.count)}</Text>
-                </View>
-              ) : null}
-            </PressableScale>
-          );
-        })}
+    <View style={{ alignSelf: 'stretch' }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+        <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: '#E8EDF3' }} accessibilityRole="tablist">
+          {options.map((o) => {
+            const on = o.key === value;
+            return (
+              <PressableScale key={o.key} onPress={() => onChange(o.key)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+                hoverStyle={on ? undefined : { backgroundColor: 'rgba(255,255,255,0.6)' }}
+                style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42, paddingHorizontal: 16, borderRadius: 10, backgroundColor: on ? colors.white : 'transparent' }, on ? shadow(1) : null]}>
+                <Text variant="smallStrong" weight={on ? 700 : 600} color={on ? colors.text : colors.muted}>{o.label}</Text>
+                {o.count !== undefined ? (
+                  <View style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: o.alert ? colors.emergency : on ? colors.primary : 'rgba(15,23,42,0.08)' }}>
+                    <Text variant="caption" weight={700} color={o.alert || on ? colors.white : colors.textSoft} align="center" style={{ fontSize: 12, lineHeight: 16 }}>{String(o.count)}</Text>
+                  </View>
+                ) : null}
+              </PressableScale>
+            );
+          })}
+        </View>
       </ScrollView>
     </View>
   );
@@ -31,7 +34,7 @@ export function StatusTabs<K extends string>({ options, value, onChange }: { opt
 export function Tag({ label, tone = 'NEUTRAL' }: { label: string; tone?: 'OK' | 'WARN' | 'BAD' | 'NEUTRAL' | 'INFO' }) {
   const c = { OK: [colors.okBg, colors.okFg], WARN: [colors.warnBg, colors.warnFg], BAD: [colors.emergency, colors.white], NEUTRAL: [colors.neutralBg, colors.neutralFg], INFO: [colors.infoBg, colors.infoFg] }[tone];
   return (
-    <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, backgroundColor: c[0] }}>
+    <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: c[0] }}>
       <Text variant="caption" weight={700} color={c[1]}>{label}</Text>
     </View>
   );
@@ -47,7 +50,8 @@ export function Choice<K extends string>({ label, options, value, onChange }: { 
           const on = o.key === value;
           return (
             <PressableScale key={o.key} onPress={() => onChange(o.key)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-              style={{ minHeight: 44, paddingHorizontal: 14, paddingVertical: 8, justifyContent: 'center', borderRadius: 6, borderWidth: 2, borderColor: on ? colors.primary : colors.inputBorder, backgroundColor: on ? colors.primaryTint : colors.white }}>
+              hoverStyle={on ? undefined : { borderColor: colors.primary }}
+              style={{ minHeight: 46, paddingHorizontal: 16, paddingVertical: 9, justifyContent: 'center', borderRadius: 12, borderWidth: on ? 2 : 1, borderColor: on ? colors.primary : colors.borderStrong, backgroundColor: on ? colors.primaryTint2 : colors.white }}>
               <Text variant={on ? 'bodyStrong' : 'body'}>{o.label}</Text>
               {o.hint ? <Text variant="caption" color={colors.muted}>{o.hint}</Text> : null}
             </PressableScale>

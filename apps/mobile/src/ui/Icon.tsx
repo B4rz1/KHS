@@ -7,7 +7,7 @@ export type IconName =
   | 'home' | 'calendar' | 'pill' | 'message' | 'record' | 'back' | 'forward' | 'user' | 'globe' | 'card' | 'shield'
   | 'logout' | 'plus' | 'search' | 'phone' | 'video' | 'check' | 'close' | 'flask' | 'syringe' | 'heart' | 'doc'
   | 'pin' | 'clock' | 'alert' | 'lock' | 'family' | 'qr' | 'medkit' | 'send' | 'scan' | 'layers' | 'ruler' | 'zoomIn' | 'zoomOut' | 'stethoscope'
-  | 'bed' | 'ambulance' | 'chart' | 'building' | 'users' | 'box' | 'activity' | 'xray';
+  | 'bed' | 'ambulance' | 'chart' | 'building' | 'users' | 'box' | 'activity' | 'xray' | 'drop' | 'bell' | 'sparkle' | 'grid' | 'info';
 
 const FLIP: IconName[] = ['back', 'forward', 'send', 'logout'];
 
@@ -17,6 +17,11 @@ export function Icon({ name, size = 22, color = colors.text, strokeWidth = 2 }: 
   const flip = rtl && FLIP.includes(name) ? [{ scaleX: -1 }] : undefined;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" style={flip ? { transform: flip } : undefined} accessibilityElementsHidden>
+      {name === 'info' && (<><Circle {...p} cx={12} cy={12} r={9} /><Path {...p} d="M12 11v6M12 7.5h.01" /></>)}
+      {name === 'drop' && <Path {...p} d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />}
+      {name === 'bell' && (<><Path {...p} d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><Path {...p} d="M10 20.5a2 2 0 0 0 4 0" /></>)}
+      {name === 'sparkle' && <Path {...p} d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />}
+      {name === 'grid' && (<><Rect {...p} x={3.5} y={3.5} width={7} height={7} rx={2} /><Rect {...p} x={13.5} y={3.5} width={7} height={7} rx={2} /><Rect {...p} x={3.5} y={13.5} width={7} height={7} rx={2} /><Rect {...p} x={13.5} y={13.5} width={7} height={7} rx={2} /></>)}
       {name === 'bed' && (<><Path {...p} d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><Circle {...p} cx={7} cy={11} r={2} /></>)}
       {name === 'ambulance' && (<><Path {...p} d="M2 16V7h11v9M13 10h4l4 4v2h-8" /><Circle {...p} cx={6.5} cy={17.5} r={1.8} /><Circle {...p} cx={17} cy={17.5} r={1.8} /><Path {...p} d="M7.5 9v4M5.5 11h4" /></>)}
       {name === 'chart' && (<><Path {...p} d="M4 20V4M4 20h16" /><Path {...p} d="M8 16v-4M12 16V8M16 16v-6" /></>)}

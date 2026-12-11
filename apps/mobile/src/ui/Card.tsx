@@ -1,17 +1,24 @@
 import { View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
-import { colors, shadow } from './theme';
+import { colors, surface } from './theme';
 
-/** White panel with rounded corners and a soft shadow. `accent` adds a coloured bar on the start edge (for key information). */
+/** White panel with large rounded corners and a soft layered shadow. `accent` adds a coloured strip along the top (for key information). */
 export function Card({ style, level = 1, accent, ...rest }: ViewProps & { style?: StyleProp<ViewStyle>; level?: 1 | 2 | 3; accent?: string }) {
   return (
     <View
       {...rest}
       style={[
-        { backgroundColor: colors.white, borderRadius: 14, padding: 20, borderWidth: 1, borderColor: colors.border2 },
-        shadow(level),
-        accent ? { borderStartWidth: 4, borderStartColor: accent } : null,
+        surface(level),
+        { padding: 22, overflow: 'hidden' },
         style,
       ]}
-    />
+    >
+      {accent ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, start: 0, end: 0, height: 4, backgroundColor: accent }} /> : null}
+      {rest.children}
+    </View>
   );
+}
+
+/** Thin divider used inside cards. */
+export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ height: 1, backgroundColor: colors.border2 }, style]} />;
 }

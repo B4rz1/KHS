@@ -103,7 +103,7 @@ function EdCard({ v }: { v: EdVisit }) {
   const o = v.observations;
   const obs = o ? [o.pulse && `${t('hospital.pulse')} ${o.pulse}`, o.systolic && `${t('hospital.bp')} ${o.systolic}/${o.diastolic ?? '?'}`, o.temperature && `${o.temperature}°C`, o.spo2 && `SpO₂ ${o.spo2}%`, o.respRate && `${t('hospital.rr')} ${o.respRate}`, o.pain !== undefined && `${t('hospital.pain')} ${o.pain}/10`].filter(Boolean).join(' · ') : '';
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: colors.white, borderRadius: 8, borderWidth: 1, borderColor: v.overTarget ? colors.emergency : colors.border, overflow: 'hidden' }}>
+    <View style={{ flexDirection: 'row', backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: v.overTarget ? colors.emergency : 'rgba(15,23,42,0.06)', boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.06)', overflow: 'hidden' }}>
       <View style={{ width: wide ? 92 : 64, backgroundColor: tri?.bg ?? NOT_TRIAGED.bg, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 2 }}>
         <Text variant="h2" color={tri?.fg ?? NOT_TRIAGED.fg} align="center">{tri ? d(String(v.triage)) : '?'}</Text>
         <Text variant="caption" weight={700} color={tri?.fg ?? NOT_TRIAGED.fg} align="center">{tri ? t(tri.key) : t('hospital.notTriaged')}</Text>

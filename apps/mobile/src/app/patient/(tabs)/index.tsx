@@ -5,7 +5,8 @@ import { EMERGENCY_NUMBER } from '@khs/shared';
 import { useLang, useT } from '@/lib/i18n';
 import { useAppointments, useProfile } from '@/lib/queries';
 import { useSession } from '@/lib/session';
-import { Button, Card, colors, ErrorView, Icon, LinkList, Notice, Screen, SectionTitle, shadow, Text, useLayout } from '@/ui';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Avatar, Button, Card, colors, ErrorView, Icon, IconTile, LinkList, Notice, Screen, SectionTitle, shadow, Text, useLayout } from '@/ui';
 import { AccountMenu } from '@/features/AccountMenu';
 import { PrivacySheet } from '@/features/PrivacySheet';
 import { BrandBar } from '@/features/Shell';
@@ -35,30 +36,40 @@ export default function Home() {
 
   const accountButton = (
     <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t('menu.open')} accessibilityState={{ expanded: menu }}
-      style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: wide ? colors.border : 'rgba(255,255,255,.5)', backgroundColor: wide ? colors.white : 'transparent' }}>
-      <Icon name="user" color={wide ? colors.primary : colors.white} size={18} />
-      <Text variant="smallStrong" color={wide ? colors.text : colors.white}>{p?.initials ?? ''}</Text>
-      <Icon name="forward" color={wide ? colors.muted : colors.white} size={14} />
+      style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingStart: 4, paddingEnd: 12, borderRadius: 22, borderWidth: 1, borderColor: wide ? colors.border : 'rgba(255,255,255,.25)', backgroundColor: wide ? colors.white : 'rgba(255,255,255,.1)' }, wide ? shadow(1) : null]}>
+      <Avatar initials={p?.initials ?? ''} size={34} />
+      <Text variant="smallStrong" color={wide ? colors.text : colors.white} numberOfLines={1} style={{ maxWidth: 160 }}>{wide ? name : ''}</Text>
+      <Icon name="grid" color={wide ? colors.muted : colors.white} size={16} />
     </Pressable>
   );
 
   const emergency = (
-    <View style={[{ backgroundColor: colors.white, borderRadius: 14, borderWidth: 1, borderColor: colors.emergencyBorder, borderTopWidth: 5, borderTopColor: colors.emergency, padding: 20, gap: 12 }, shadow(1)]}>
-      <Text variant="h2">{t('home.emergencyTitle')}</Text>
-      <Text color={colors.textSoft}>{d(t('home.emergencyText'))}</Text>
-      <Button title={t('home.sosTitle')} kind="danger" full icon={<Icon name="alert" color={colors.white} size={18} />} onPress={() => router.push('/patient/sos')} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <Button title={d(t('sos.call122'))} kind="secondary" small icon={<Icon name="phone" color={colors.primary} size={16} />} onPress={() => void Linking.openURL(`tel:${EMERGENCY_NUMBER}`).catch(() => undefined)} />
-        <Button title={t('home.emergencyCard')} kind="secondary" small icon={<Icon name="qr" color={colors.primary} size={16} />} onPress={() => router.push('/patient/emergency-card')} />
+    <LinearGradient colors={['#BE123C', '#DC2626', '#EA580C']} locations={[0, 0.6, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      style={{ borderRadius: 24, padding: 22, gap: 12, overflow: 'hidden', boxShadow: '0 16px 36px rgba(220,38,38,0.28)' } as object}>
+      <View pointerEvents="none" style={{ position: 'absolute', width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(255,255,255,0.08)', top: -90, end: -70 }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}><Icon name="ambulance" color={colors.white} size={24} /></View>
+        <Text variant="h2" color={colors.white} style={{ flex: 1 }}>{t('home.emergencyTitle')}</Text>
       </View>
-    </View>
+      <Text color="rgba(255,255,255,0.92)">{d(t('home.emergencyText'))}</Text>
+      <Button title={t('home.sosTitle')} kind="sos" full icon={<Icon name="alert" color={colors.emergencyDark} size={18} strokeWidth={2.4} />} onPress={() => router.push('/patient/sos')} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Pressable onPress={() => void Linking.openURL(`tel:${EMERGENCY_NUMBER}`).catch(() => undefined)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }}>
+          <Icon name="phone" color={colors.white} size={16} /><Text variant="smallStrong" color={colors.white}>{d(t('sos.call122'))}</Text>
+        </Pressable>
+        <Pressable onPress={() => router.push('/patient/emergency-card')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }}>
+          <Icon name="qr" color={colors.white} size={16} /><Text variant="smallStrong" color={colors.white}>{t('home.emergencyCard')}</Text>
+        </Pressable>
+      </View>
+    </LinearGradient>
   );
 
   const nextCard = next ? (
-    <Card accent={colors.primary} style={{ gap: 8 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <Text variant="smallStrong" color={colors.muted}>{t('home.nextAppointmentTitle')}</Text>
-        <Text variant="caption" weight={600} color={next.facility.sector === 'PUBLIC' ? colors.okFg : colors.neutralFg} style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, backgroundColor: next.facility.sector === 'PUBLIC' ? colors.okBg : colors.neutralBg }}>
+    <Card level={2} style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+        <IconTile name="calendar" size={40} />
+        <Text variant="smallStrong" color={colors.muted} style={{ flex: 1 }}>{t('home.nextAppointmentTitle')}</Text>
+        <Text variant="caption" weight={700} color={next.facility.sector === 'PUBLIC' ? colors.okFg : colors.neutralFg} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: next.facility.sector === 'PUBLIC' ? colors.okBg : colors.neutralBg, overflow: 'hidden' }}>
           {t(next.facility.sector === 'PUBLIC' ? 'common.public' : 'common.private')}
         </Text>
       </View>
@@ -69,8 +80,8 @@ export default function Home() {
       </View>
     </Card>
   ) : appts.isSuccess ? (
-    <Card accent={colors.primary} style={{ gap: 12 }}>
-      <Text variant="bodyStrong">{t('home.noAppointments')}</Text>
+    <Card level={2} style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><IconTile name="calendar" size={40} /><Text variant="bodyStrong" style={{ flex: 1 }}>{t('home.noAppointments')}</Text></View>
       <Button title={t('appointments.book')} small onPress={() => router.push('/patient/book')} />
     </Card>
   ) : null;

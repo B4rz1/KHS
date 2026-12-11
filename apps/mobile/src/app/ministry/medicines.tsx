@@ -67,7 +67,7 @@ function MedRow({ m }: { m: Med }) {
       {m.statusNote ? <Text variant="small" color={colors.emergency}>{tc(m.statusNote)}</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {m.batches.map((b) => (
-          <View key={b.id} style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, borderWidth: 1, borderColor: b.status === 'RECALLED' ? colors.emergency : colors.border, backgroundColor: b.status === 'RECALLED' ? '#FBE9E7' : colors.white }}>
+          <View key={b.id} style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: b.status === 'RECALLED' ? colors.emergency : colors.border, backgroundColor: b.status === 'RECALLED' ? '#FBE9E7' : colors.white }}>
             <Text variant="caption" weight={600} color={b.status === 'RECALLED' ? colors.emergency : colors.text}>{b.batchNo} · {date(`${b.expiresOn}T00:00:00.000Z`)}{b.status === 'RECALLED' ? ` · ${t('ministry.statusRECALLED')}` : ''}</Text>
           </View>
         ))}

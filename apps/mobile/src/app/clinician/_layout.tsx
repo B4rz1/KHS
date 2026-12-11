@@ -28,7 +28,7 @@ function ClinicianFrame() {
       items={[
         { href: '/clinician', label: t('clinician.tabClinic'), icon: 'stethoscope', match: ['/clinician/patient'] },
         { href: '/clinician/availability', label: t('clinician.tabAvailability'), icon: 'calendar' },
-        { href: '/clinician/referrals', label: t('clinician.tabReferrals'), icon: 'forward' },
+        { href: '/clinician/referrals', label: t('clinician.tabReferrals'), icon: 'send' },
         { href: '/clinician/requests', label: t('clinician.tabRequests'), icon: 'pill' },
         { href: '/clinician/messages', label: t('clinician.tabMessages'), icon: 'message', badge: unread || undefined, match: ['/clinician/conversation'] },
       ]}

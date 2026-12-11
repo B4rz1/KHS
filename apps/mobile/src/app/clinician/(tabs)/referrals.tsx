@@ -62,7 +62,7 @@ function ReferralCard({ r }: { r: Referral }) {
         {tc(r.patient.fullName)}
       </Text>
       <Text variant="small" color={colors.muted}>{d(r.patient.khsId)} · {t('profile.dateOfBirth')} {date(dobIso(r.patient.dateOfBirth))}</Text>
-      <View style={{ gap: 4, padding: 12, backgroundColor: colors.bgMid, borderRadius: 6 }}>
+      <View style={{ gap: 4, padding: 12, backgroundColor: colors.bgMid, borderRadius: 14 }}>
         <Text variant="smallStrong">{t('referrals.reason')}</Text>
         <Text>{tc(r.reason)}</Text>
       </View>

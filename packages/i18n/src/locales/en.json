@@ -56,7 +56,14 @@
     "demoPatient": "Demo: use 1979 4832 0177 65 and code 123456.",
     "demoClinician": "Demo: licence KRG-MD-20417, password khs-demo, code 123456.",
     "panelPatient": "See your health record, book appointments, renew prescriptions and message your hospital, clinic or pharmacy, in English, Kurdish or Arabic.",
-    "panelClinician": "For doctors, nurses and staff of public and private hospitals and clinics. Access is recorded and audited."
+    "panelClinician": "For doctors, nurses and staff of public and private hospitals and clinics. Access is recorded and audited.",
+    "featRecord": "Your full health record in one place",
+    "featBook": "Book any public or private clinic",
+    "featRx": "Prescriptions sent straight to your pharmacy",
+    "featSecure": "Private and protected",
+    "featClinPatients": "Your patients and clinics today",
+    "featClinOrders": "Prescribe, order tests and scans, refer",
+    "featClinHospital": "Emergency, wards and beds in one view"
   },
   "register": {
     "title": "Create your KHS account",

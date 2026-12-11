@@ -57,7 +57,7 @@ function WardCard({ w, all }: { w: WardV; all: WardV[] }) {
           const on = a && a.id === open;
           return (
             <PressableScale key={b.id} disabled={!a} onPress={() => a && setOpen(on ? null : a.id)} accessibilityRole="button" accessibilityLabel={`${t('hospital.bed')} ${b.label}: ${a ? a.patient.fullName : t('hospital.free')}`}
-              style={{ width: 132, minHeight: 76, padding: 10, borderRadius: 6, borderWidth: 2, borderColor: on ? colors.link : a ? colors.border : colors.okBg, backgroundColor: a ? colors.white : colors.okBg, gap: 2 }}>
+              style={{ width: 132, minHeight: 76, padding: 12, borderRadius: 14, borderWidth: 2, borderColor: on ? colors.link : a ? colors.border : colors.okBg, backgroundColor: a ? colors.white : colors.okBg, gap: 2 }}>
               <Text variant="caption" weight={700} color={colors.muted}>{t('hospital.bed')} {b.label}</Text>
               {a ? (
                 <>
@@ -73,7 +73,7 @@ function WardCard({ w, all }: { w: WardV; all: WardV[] }) {
         <View style={{ gap: 6 }}>
           <Text variant="bodyStrong" color={colors.emergency}>{t('hospital.waitingForBed')}</Text>
           {w.waitingForBed.map((a) => (
-            <PressableScale key={a.id} onPress={() => setOpen(open === a.id ? null : a.id)} accessibilityRole="button" style={{ padding: 10, borderRadius: 6, borderWidth: 1, borderColor: colors.border }}>
+            <PressableScale key={a.id} onPress={() => setOpen(open === a.id ? null : a.id)} accessibilityRole="button" style={{ padding: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.border }}>
               <Text variant="smallStrong">{tc(a.patient.fullName)} · {tc(a.reason)}</Text>
             </PressableScale>
           ))}
@@ -107,7 +107,7 @@ function AdmissionPanel({ a, ward, all, onClose }: { a: AdmissionV; ward: WardV;
   };
   const freeBeds = all.flatMap((w) => w.beds.filter((b) => !b.admission).map((b) => ({ key: b.id, label: `${tc(w.name)} · ${b.label}` })));
   return (
-    <View style={{ gap: 10, padding: 14, borderRadius: 6, backgroundColor: colors.bgMid, borderWidth: 1, borderColor: colors.border }}>
+    <View style={{ gap: 10, padding: 16, borderRadius: 16, backgroundColor: colors.bgMid, borderWidth: 1, borderColor: colors.border }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
         <Text variant="h3">{tc(a.patient.fullName)}</Text>
         <Text color={colors.muted}>{d(String(ageOf(a.patient.dateOfBirth)))} · {d(a.patient.khsId)}</Text>

@@ -4,22 +4,25 @@
  * Colour pairs meet WCAG 2.2 AA contrast for text.
  */
 export const colors = {
-  /** Brand green: buttons, active navigation, key headings. */
-  primary: '#00703C',
-  primaryDark: '#005A30',
-  primaryDeeper: '#004B28',
-  primaryTint: '#E6F2EC',
-  primaryTint2: '#EEF6F1',
+  /** Brand emerald: buttons, active navigation, key headings. */
+  primary: '#047857',
+  primaryDark: '#065F46',
+  primaryDeeper: '#064E3B',
+  primaryTint: '#E3F5EC',
+  primaryTint2: '#F0FAF5',
+  /** Bright accent used in gradients and on dark surfaces. */
+  accent: '#10B981',
+  accentSoft: '#6EE7B7',
   /** Links and secondary actions. */
-  link: '#005EB8',
-  linkVisited: '#330072',
-  /** Keyboard focus (high-visibility yellow, as public-service sites use). */
-  focus: '#FFEB3B',
+  link: '#2563EB',
+  linkVisited: '#6D28D9',
+  /** Keyboard focus (high-visibility yellow). */
+  focus: '#FACC15',
 
-  emergency: '#D5281B',
-  emergencyLight: '#D5281B',
-  emergencyDark: '#AA2016',
-  emergencyBorder: '#F2C4C0',
+  emergency: '#DC2626',
+  emergencyLight: '#EF4444',
+  emergencyDark: '#B91C1C',
+  emergencyBorder: '#FECACA',
 
   flagRed: '#ED2024',
   flagWhite: '#FFFFFF',
@@ -27,39 +30,57 @@ export const colors = {
   sunGold: '#FEBD11',
   sunGold2: '#FDB913',
 
-  text: '#212B32',
-  textSoft: '#3B4A53',
-  muted: '#4C6272',
-  muted2: '#4C6272',
-  border: '#DCE3E7',
-  border2: '#E9EEF1',
-  borderStrong: '#AEB7BD',
-  inputBorder: '#4C6272',
+  text: '#0F172A',
+  textSoft: '#334155',
+  muted: '#5B6779',
+  muted2: '#64748B',
+  border: '#E2E8F0',
+  border2: '#EDF1F6',
+  borderStrong: '#CBD5E1',
+  inputBorder: '#7B889A',
   white: '#FFFFFF',
 
-  /** Top bar of the app. */
-  headerFrom: '#004B28',
-  headerMid: '#004B28',
-  headerTo: '#004B28',
+  /** Dark surfaces: side menu, hero banners, sign-in panel. */
+  headerFrom: '#04241B',
+  headerMid: '#064E3B',
+  headerTo: '#0E4B5A',
+  ink: '#071A14',
+  inkSoft: '#0C2A21',
 
   /** Page background. */
-  bgFrom: '#F3F6F8',
-  bgMid: '#F3F6F8',
-  bgTo: '#F3F6F8',
+  bgFrom: '#F4F7FA',
+  bgMid: '#F4F7FA',
+  bgTo: '#F4F7FA',
 
-  warnBg: '#FFF4D6',
-  warnFg: '#6B4A00',
-  badBg: '#FBE9E7',
-  badFg: '#8C1D18',
-  neutralBg: '#E8EDEE',
-  neutralFg: '#3B4A53',
-  okBg: '#E6F2EC',
-  okFg: '#004B28',
-  infoBg: '#E6EFF8',
-  infoFg: '#003D78',
-  goldBg: '#FFF4D6',
-  goldFg: '#6B4A00',
+  warnBg: '#FEF3C7',
+  warnFg: '#92400E',
+  badBg: '#FEE2E2',
+  badFg: '#991B1B',
+  neutralBg: '#EEF2F6',
+  neutralFg: '#334155',
+  okBg: '#D1FAE5',
+  okFg: '#065F46',
+  infoBg: '#DBEAFE',
+  infoFg: '#1E40AF',
+  goldBg: '#FEF3C7',
+  goldFg: '#92400E',
 } as const;
+
+/** Gradient pairs (light to deep) for icon tiles. White icons sit on the deep end. */
+export const hues = {
+  emerald: ['#10B981', '#047857'],
+  teal: ['#14B8A6', '#0F766E'],
+  sky: ['#0EA5E9', '#0369A1'],
+  blue: ['#3B82F6', '#1D4ED8'],
+  indigo: ['#6366F1', '#4338CA'],
+  violet: ['#8B5CF6', '#6D28D9'],
+  pink: ['#EC4899', '#BE185D'],
+  rose: ['#F43F5E', '#BE123C'],
+  orange: ['#F97316', '#C2410C'],
+  amber: ['#F59E0B', '#B45309'],
+  slate: ['#64748B', '#334155'],
+} as const;
+export type Hue = keyof typeof hues;
 
 /** Kept for compatibility; the professional design uses one colour for icons. */
 export const tileGradients = {
@@ -71,15 +92,15 @@ export const tileGradients = {
   documents: ['#00703C', '#00703C'],
 } as const;
 
-export const radii = { sm: 6, md: 10, lg: 14, xl: 20, pill: 999 } as const;
+export const radii = { sm: 8, md: 12, lg: 20, xl: 28, pill: 999 } as const;
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 /** Breakpoints for phone, tablet and desktop layouts. */
 export const breakpoints = { tablet: 768, desktop: 1024 } as const;
 
 export const fonts = {
-  heading: 'Inter_700Bold',
-  headingSemi: 'Inter_600SemiBold',
+  heading: 'PlusJakartaSans_800ExtraBold',
+  headingSemi: 'PlusJakartaSans_700Bold',
   body: 'Inter_400Regular',
   bodyMedium: 'Inter_500Medium',
   bodySemi: 'Inter_600SemiBold',

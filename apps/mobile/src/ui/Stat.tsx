@@ -1,40 +1,37 @@
 import { View } from 'react-native';
-import { Icon, type IconName } from './Icon';
+import { type IconName } from './Icon';
+import { IconTile } from './IconTile';
 import { Text } from './Text';
-import { colors, shadow } from './theme';
+import { colors, FONT, surface, type Hue } from './theme';
 import { PressableScale } from './Pressable';
 
-const TONES = {
-  default: { fg: colors.link, bg: colors.infoBg },
-  bad: { fg: colors.emergency, bg: colors.badBg },
-  warn: { fg: '#B35C00', bg: colors.warnBg },
-  good: { fg: colors.primary, bg: colors.primaryTint },
-} as const;
+const TONES: Record<string, { hue?: Hue; value: string }> = {
+  default: { value: colors.text },
+  bad: { hue: 'rose', value: colors.emergency },
+  warn: { hue: 'amber', value: colors.text },
+  good: { hue: 'emerald', value: colors.text },
+};
 
-/** A headline number with a label, for dashboards. */
-export function Stat({ label, value, hint, tone = 'default', icon, onPress, children }: { label: string; value: string; hint?: string; tone?: keyof typeof TONES; icon?: IconName; onPress?: () => void; children?: React.ReactNode }) {
-  const c = TONES[tone];
+/** A headline number with a label, for dashboards. The icon tile carries the colour; the number stays dark (red when bad). */
+export function Stat({ label, value, hint, tone = 'default', icon, onPress, children }: { label: string; value: string; hint?: string; tone?: 'default' | 'bad' | 'warn' | 'good'; icon?: IconName; onPress?: () => void; children?: React.ReactNode }) {
+  const c = TONES[tone]!;
   const body = (
-    <View style={[{ flex: 1, minWidth: 160, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border2, borderRadius: 14, padding: 16, gap: 6 }, shadow(1)]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        {icon ? (
-          <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={icon} color={c.fg} size={18} />
-          </View>
-        ) : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.fg }} />}
-        <Text variant="smallStrong" color={colors.muted} style={{ flex: 1 }}>{label}</Text>
+    <View style={[surface(1), { flex: 1, minWidth: 170, padding: 18, gap: 10 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        {icon ? <IconTile name={icon} size={38} hue={c.hue} /> : <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: tone === 'bad' ? colors.emergency : colors.accent }} />}
+        <Text variant="smallStrong" color={colors.muted} style={{ flex: 1 }} numberOfLines={2}>{label}</Text>
       </View>
-      <Text variant="display" color={tone === 'bad' ? colors.emergency : colors.text}>{value}</Text>
+      <Text variant="display" color={c.value} style={{ fontFamily: FONT.display[800], fontSize: 32, lineHeight: 38 }}>{value}</Text>
       {hint ? <Text variant="caption" color={colors.muted}>{hint}</Text> : null}
       {children}
     </View>
   );
-  return onPress ? <PressableScale onPress={onPress} accessibilityRole="button" style={{ flex: 1, minWidth: 160 }}>{body}</PressableScale> : body;
+  return onPress ? <PressableScale onPress={onPress} accessibilityRole="button" lift style={{ flex: 1, minWidth: 170, borderRadius: 20 }}>{body}</PressableScale> : body;
 }
 
 /** Wrapping row of Stat tiles. */
 export function StatGrid({ children }: { children: React.ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{children}</View>;
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>{children}</View>;
 }
 
 /** Horizontal bar showing a share, e.g. bed occupancy. */
@@ -42,7 +39,7 @@ export function Meter({ value, max, color = colors.primary, height = 10 }: { val
   const pct = max ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <View style={{ height, borderRadius: height / 2, backgroundColor: colors.neutralBg, overflow: 'hidden' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max, now: value }}>
-      <View style={{ width: `${pct}%`, height: '100%', borderRadius: height / 2, backgroundColor: pct >= 90 ? colors.emergency : pct >= 75 ? '#ED8B00' : color }} />
+      <View style={{ width: `${pct}%`, height: '100%', borderRadius: height / 2, backgroundColor: pct >= 90 ? colors.emergency : pct >= 75 ? '#F59E0B' : color }} />
     </View>
   );
 }

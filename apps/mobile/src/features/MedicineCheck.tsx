@@ -47,7 +47,7 @@ export function MedicineCheck() {
       </Card>
       {v ? (
         <View style={{ gap: 12 }} accessibilityLiveRegion="polite">
-          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start', padding: 18, borderRadius: 8, backgroundColor: good ? colors.primary : colors.emergency }}>
+          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start', padding: 20, borderRadius: 20, backgroundColor: good ? colors.primary : colors.emergency }}>
             <Icon name={good ? 'check' : 'alert'} color={colors.white} size={30} />
             <View style={{ flex: 1, gap: 4 }}>
               <Text variant="h2" color={colors.white}>{t(`medcheck.v${v.verdict}`)}</Text>
