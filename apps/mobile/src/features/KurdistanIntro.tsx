@@ -4,8 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop, LinearGradient as SvgLinear } from 'react-native-svg';
 import { useLang, useT } from '@/lib/i18n';
-import { BRAND, BrandSymbol, colors, Icon, Text } from '@/ui';
-import { WORD_EN, WORD_KHS, WORD_KU } from '@/ui/brand/marks';
+import { BRAND, colors, Icon, Text } from '@/ui';
+import { PLUS, RAYS, WORD_EN, WORD_KHS, WORD_KU } from '@/ui/brand/marks';
 
 /**
  * The Kurdistan welcome animation after sign-in (about 12 seconds). Everything is drawn as vectors,
@@ -19,7 +19,7 @@ import { WORD_EN, WORD_KHS, WORD_KU } from '@/ui/brand/marks';
  * otherwise the animation plays to the end and moves on by itself.
  */
 
-const TOTAL = 12200;
+const TOTAL = 13000;
 const NATIVE = Platform.OS !== 'web';
 const GOLD = '#FDB913';
 const RED = colors.flagRed;
@@ -30,6 +30,16 @@ const SHOTS = [
   { from: 7900, to: TOTAL },
 ] as const;
 const FADE = 650;
+const RIBBONS = ['#E3232C', '#FFFFFF', '#0F7B42'];
+/** The 21 rays of the KHS sun, one path each, so they can shoot out one after another. */
+const RAY_LIST = RAYS.split('Z').filter(Boolean).map((d) => d + 'Z');
+/** Light beams: 14 thin wedges from the centre. */
+const BEAMS = Array.from({ length: 14 }, (_, i) => {
+  const a = (i / 14) * Math.PI * 2;
+  const w = 0.07;
+  const p = (t: number) => `${(Math.cos(t) * 100).toFixed(1)},${(Math.sin(t) * 100).toFixed(1)}`;
+  return `M0,0L${p(a - w)}L${p(a + w)}Z`;
+});
 
 // The 21-ray Kurdistan sun, on a 24 by 24 box.
 const SUN = 'M12.00 2.00 L12.92 5.87 L14.95 2.44 L14.69 6.41 L17.63 3.74 L16.22 7.46 L19.82 5.77 L17.37 8.90 L21.31 8.35 L18.04 10.62 L21.97 11.25 L18.18 12.46 L21.75 14.23 L17.77 14.27 L20.66 17.00 L16.85 15.87 L18.80 19.33 L15.49 17.12 L16.34 21.01 L13.83 17.92 L13.49 21.89 L12.00 18.20 L10.51 21.89 L10.17 17.92 L7.66 21.01 L8.51 17.12 L5.20 19.33 L7.15 15.87 L3.34 17.00 L6.23 14.27 L2.25 14.23 L5.82 12.46 L2.03 11.25 L5.96 10.62 L2.69 8.35 L6.63 8.90 L4.18 5.77 L7.78 7.46 L6.37 3.74 L9.31 6.41 L9.05 2.44 L11.08 5.87Z';
@@ -281,8 +291,14 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
   const citadelW = Math.min(W * (wide ? 0.78 : 1.18), 1100);
   const citadelH = (citadelW * 340) / 1000;
   const groundH = H * 0.2;
-  const flagW = Math.min(W * (wide ? 0.62 : 0.84), 760);
-  const flagH = (flagW * 2) / 3;
+  // Scene 3: the symbol's centre and size, the ribbons, the flash and the beams.
+  const S = Math.min(short * 0.42, 220);
+  const cy = Math.max(insets.top + 110 + S / 2, H * 0.36);
+  const ribbonH = Math.min(H * 0.045, 34);
+  const ribbonGap = ribbonH * 0.45;
+  const flash = short * 1.5;
+  const halo = S * 3.2;
+  const beam = Math.hypot(W, H) * 1.3;
 
   const birds = useMemo(() => [
     { y: 0.3, s: 18, t0: 900, d: 4200, dy: -16 },
@@ -290,10 +306,14 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
     { y: 0.27, s: 12, t0: 1300, d: 4000, dy: -20 },
     { y: 0.32, s: 10, t0: 1500, d: 4600, dy: -8 },
   ], []);
-  const sparks = useMemo(() => {
+  const burst = useMemo(() => {
     const r = rng(77);
-    return Array.from({ length: 22 }, () => ({ x: r(), s: 2 + r() * 3.5, t0: 8000 + r() * 3200, d: 2400 + r() * 1600 }));
-  }, []);
+    return Array.from({ length: 40 }, (_, i) => {
+      const ang = (i / 40) * Math.PI * 2 + r() * 0.3;
+      const dist = short * (0.22 + r() * 0.42);
+      return { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist + r() * 40, s: 2 + r() * 4, d: 1300 + r() * 1300, c: r() > 0.3 ? '#FFD86B' : '#FFFFFF' };
+    });
+  }, [short]);
 
   const sceneOpacity = (i: number) => {
     const s = SHOTS[i]!;
@@ -424,34 +444,89 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
         ))}
       </Layer>
 
-      {/* ---------- 3. The flag, then the KHS mark ---------- */}
+      {/* ---------- 3. The flag's colours become light, then the KHS symbol bursts out of it ---------- */}
       <Layer style={{ opacity: sceneOpacity(2) }}>
-        <LinearGradient colors={['#072E1B', '#0B4A2B', '#0F7B42']} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
-        <Layer>
-          <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
-            <Defs><RadialGradient id="halo" cx="50%" cy="45%" r="55%"><Stop offset="0" stopColor="#FDB913" stopOpacity="0.22" /><Stop offset="1" stopColor="#FDB913" stopOpacity="0" /></RadialGradient></Defs>
-            <Rect x={0} y={0} width={100} height={100} fill="url(#halo)" />
+        <LinearGradient colors={['#04160C', '#0B4A2B', '#0F7B42']} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
+        {/* Darkness before the burst; it lifts as the light breaks. */}
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#020A06', opacity: at(9450, 10300, 0.62, 0) }]} />
+        {/* Slow beams of sunlight turning behind the symbol. */}
+        <Animated.View style={{ position: 'absolute', left: W / 2 - beam / 2, top: cy - beam / 2, width: beam, height: beam, opacity: at(9550, 10700, 0, 0.55), transform: [{ rotate: spinDeg }] }}>
+          <Svg width={beam} height={beam} viewBox="-100 -100 200 200">
+            <Defs>
+              <RadialGradient id="bm" cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse">
+                <Stop offset="0" stopColor="#FFE08A" stopOpacity="0.55" /><Stop offset="0.5" stopColor="#FDB913" stopOpacity="0.12" /><Stop offset="1" stopColor="#FDB913" stopOpacity="0" />
+              </RadialGradient>
+            </Defs>
+            {BEAMS.map((d, i) => <Path key={i} d={d} fill="url(#bm)" />)}
           </Svg>
-        </Layer>
-        {/* Gold sparks rising. */}
-        {sparks.map((s, i) => (
-          <Animated.View key={i} style={{ position: 'absolute', left: s.x * W, top: 0, width: s.s, height: s.s, borderRadius: s.s, backgroundColor: '#FFD86B', opacity: window4(s.t0, s.t0 + 400, s.t0 + s.d - 500, s.t0 + s.d, 0.8), transform: [{ translateY: lin(s.t0, s.t0 + s.d, H * 0.92, H * 0.28) }] }} />
-        ))}
-        {/* The flag on its pole, waving. */}
-        <Animated.View style={{ position: 'absolute', left: (W - flagW) / 2, top: H * 0.44 - flagH / 2, opacity: at(9300, 10000, 1, 0), transform: [{ scale: at(7900, 9300, 1.08, 1) }, { translateY: at(9300, 10100, 0, -20) }] }}>
-          <View style={{ position: 'absolute', left: -6, top: -10, width: 6, height: H, borderRadius: 3, backgroundColor: '#D8CDB8' }} />
-          <WavingFlag width={flagW} phase={wave} amp={flagW * 0.022} slices={wide ? 36 : 28} />
         </Animated.View>
-        {/* The flag's sun becomes the KHS mark, then the title. */}
-        <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 }]} pointerEvents="none">
-          <Animated.View style={{ opacity: at(9400, 10000, 0, 1), transform: [{ scale: at(9400, 10400, 0.5, 1, Easing.out(Easing.back(1.4))) }] }}>
-            <BrandSymbol size={104 * big} tone="dark" />
+        {/* Soft gold halo. */}
+        <Animated.View style={{ position: 'absolute', left: W / 2 - halo / 2, top: cy - halo / 2, width: halo, height: halo, opacity: at(9500, 10200, 0, 1) }}>
+          <Svg width={halo} height={halo} viewBox="0 0 100 100">
+            <Defs><RadialGradient id="hl" cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor="#FDB913" stopOpacity="0.38" /><Stop offset="0.45" stopColor="#FDB913" stopOpacity="0.1" /><Stop offset="1" stopColor="#FDB913" stopOpacity="0" /></RadialGradient></Defs>
+            <Circle cx={50} cy={50} r={50} fill="url(#hl)" />
+          </Svg>
+        </Animated.View>
+
+        {/* Three ribbons of light in the flag's colours rush in, then fold into one point. */}
+        <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: cy - ribbonH * 1.5 - ribbonGap, opacity: at(9480, 9560, 1, 0), transform: [{ scaleY: at(9020, 9300, 1, 0.03, Easing.in(Easing.cubic)) }, { scaleX: at(9260, 9500, 1, 0, Easing.in(Easing.cubic)) }] }}>
+          {RIBBONS.map((c, i) => (
+            <Animated.View key={c} style={{ height: ribbonH, marginTop: i ? ribbonGap : 0, transform: [{ translateX: at(7950 + i * 130, 8700 + i * 130, (i % 2 ? 1 : -1) * W * 1.3, 0, Easing.out(Easing.exp)) }] }}>
+              <LinearGradient colors={['rgba(255,255,255,0)', c, c, '#FFFFFF', c, 'rgba(255,255,255,0)']} locations={[0, 0.16, 0.45, 0.5, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+                style={{ flex: 1, borderRadius: ribbonH / 2, opacity: 0.95 }} />
+              {/* The bright edge racing across each ribbon. */}
+              <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, width: W * 0.35, left: 0, transform: [{ translateX: lin(8500 + i * 90, 9050 + i * 90, -W * 0.4, W * 1.05) }] }}>
+                <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, borderRadius: ribbonH / 2 }} />
+              </Animated.View>
+            </Animated.View>
+          ))}
+        </Animated.View>
+
+        {/* The point of light, then the flash. */}
+        <Animated.View style={{ position: 'absolute', left: W / 2 - flash / 2, top: cy - flash / 2, width: flash, height: flash, opacity: window4(9300, 9500, 9560, 10200), transform: [{ scale: at(9300, 9700, 0.04, 1, Easing.out(Easing.cubic)) }] }}>
+          <Svg width={flash} height={flash} viewBox="0 0 100 100">
+            <Defs><RadialGradient id="fl" cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor="#FFFFFF" stopOpacity="1" /><Stop offset="0.18" stopColor="#FFF4C8" stopOpacity="0.9" /><Stop offset="0.45" stopColor="#FDB913" stopOpacity="0.35" /><Stop offset="1" stopColor="#FDB913" stopOpacity="0" /></RadialGradient></Defs>
+            <Circle cx={50} cy={50} r={50} fill="url(#fl)" />
+          </Svg>
+        </Animated.View>
+        {/* Shockwaves. */}
+        {[0, 1].map((i) => (
+          <Animated.View key={i} style={{ position: 'absolute', left: W / 2 - S / 2, top: cy - S / 2, width: S, height: S, borderRadius: S / 2, borderWidth: i ? 1.5 : 3, borderColor: i ? 'rgba(255,255,255,0.9)' : GOLD,
+            opacity: clock.interpolate({ inputRange: [9519 + i * 160, 9520 + i * 160, 10500 + i * 160], outputRange: [0, 0.95, 0], extrapolate: 'clamp' }), transform: [{ scale: at(9520 + i * 160, 10500 + i * 160, 0.45, 3.4, Easing.out(Easing.cubic)) }] }} />
+        ))}
+        {/* Gold sparks thrown out by the burst. */}
+        {burst.map((p, i) => (
+          <Animated.View key={i} style={{ position: 'absolute', left: W / 2 - p.s / 2, top: cy - p.s / 2, width: p.s, height: p.s, borderRadius: p.s, backgroundColor: p.c,
+            opacity: window4(9520, 9600, 9520 + p.d * 0.55, 9520 + p.d, 1),
+            transform: [{ translateX: at(9520, 9520 + p.d, 0, p.x, Easing.out(Easing.cubic)) }, { translateY: at(9520, 9520 + p.d, 0, p.y, Easing.out(Easing.quad)) }] }} />
+        ))}
+
+        {/* The KHS symbol: rays shoot out one by one around the sun, the disc and the plus land. */}
+        <Animated.View style={{ position: 'absolute', left: W / 2 - S / 2, top: cy - S / 2, width: S, height: S, transform: [{ scale: lin(9500, TOTAL, 0.97, 1.03) }] }}>
+          {RAY_LIST.map((d, i) => (
+            <Animated.View key={i} style={[StyleSheet.absoluteFill, { opacity: at(9560 + i * 34, 9760 + i * 34, 0, 1), transform: [{ scale: at(9560 + i * 34, 10060 + i * 34, 0.35, 1, Easing.out(Easing.back(2.2))) }] }]}>
+              <Svg width={S} height={S} viewBox="0 0 200 200"><Path d={d} fill={GOLD} /></Svg>
+            </Animated.View>
+          ))}
+          <Animated.View style={[StyleSheet.absoluteFill, { opacity: at(9480, 9620, 0, 1), transform: [{ scale: at(9480, 9950, 0.2, 1, Easing.out(Easing.back(1.8))) }] }]}>
+            <Svg width={S} height={S} viewBox="0 0 200 200"><Circle cx={100} cy={100} r={54} fill={GOLD} /></Svg>
           </Animated.View>
-          <View style={{ marginTop: 22 }}>
-            <Wordmark width={200 * big} reveal={(i) => ({ opacity: at(9900 + i * 220, 10500 + i * 220, 0, 1), transform: [{ translateY: at(9900 + i * 220, 10600 + i * 220, 18, 0) }] })} />
+          <Animated.View style={[StyleSheet.absoluteFill, { opacity: at(9800, 9950, 0, 1), transform: [{ scale: at(9800, 10250, 0.3, 1, Easing.out(Easing.back(2.4))) }] }]}>
+            <Svg width={S} height={S} viewBox="0 0 200 200"><Path d={PLUS} fill={BRAND.forest} /></Svg>
+          </Animated.View>
+          {/* A shine sweeping across the sun. */}
+          <View style={{ position: 'absolute', left: S * 0.23, top: S * 0.23, width: S * 0.54, height: S * 0.54, borderRadius: S * 0.27, overflow: 'hidden' }}>
+            <Animated.View style={{ position: 'absolute', top: -S * 0.2, width: S * 0.22, height: S * 0.94, transform: [{ translateX: at(10500, 11150, -S * 0.3, S * 0.75, Easing.inOut(Easing.cubic)) }, { rotate: '20deg' }] }}>
+              <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.75)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
+            </Animated.View>
           </View>
-          <Animated.View style={[{ marginTop: 22, alignItems: 'center' }, textIn(10700)]}>
-            <View style={{ width: 44, height: 3, borderRadius: 2, backgroundColor: GOLD, marginBottom: 14 }} />
+        </Animated.View>
+
+        {/* The wordmark and the slogan. */}
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: cy + S / 2 + 26 * big, alignItems: 'center', paddingHorizontal: 28 }}>
+          <Wordmark width={210 * big} reveal={(i) => ({ opacity: at(10250 + i * 200, 10850 + i * 200, 0, 1), transform: [{ translateY: at(10250 + i * 200, 10950 + i * 200, 20, 0) }] })} />
+          <Animated.View style={[{ marginTop: 24 * big, alignItems: 'center' }, textIn(11000)]}>
+            <Animated.View style={{ width: 56, height: 3, borderRadius: 2, backgroundColor: GOLD, marginBottom: 14, transform: [{ scaleX: at(11000, 11700, 0, 1) }] }} />
             <Text variant="h2" color={colors.white} align="center" style={[{ fontSize: 22 * big, lineHeight: 32 * big }, shadow]}>{t('brand.slogan')}</Text>
           </Animated.View>
         </View>
@@ -480,12 +555,8 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
 
       {/* ---------- Top: progress and Skip ---------- */}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 12, paddingHorizontal: wide ? 56 : 16, gap: 14 }}>
-        <View pointerEvents="none" style={{ flexDirection: 'row', gap: 6, maxWidth: 520, width: '100%', alignSelf: 'center' }}>
-          {SHOTS.map((s, i) => (
-            <View key={i} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.3)', overflow: 'hidden' }}>
-              <Animated.View style={{ height: 3, width: '100%', backgroundColor: colors.white, transformOrigin: rtl ? 'right' : 'left', transform: [{ scaleX: lin(i === 0 ? 0 : SHOTS[i - 1]!.to - FADE / 2, i === SHOTS.length - 1 ? TOTAL : s.to - FADE / 2, 0, 1) }] } as object} />
-            </View>
-          ))}
+        <View pointerEvents="none" style={{ height: 3, borderRadius: 2, maxWidth: 520, width: '100%', alignSelf: 'center', backgroundColor: 'rgba(255,255,255,.3)', overflow: 'hidden' }}>
+          <Animated.View style={{ height: 3, width: '100%', backgroundColor: colors.white, transformOrigin: rtl ? 'right' : 'left', transform: [{ scaleX: lin(0, TOTAL, 0, 1) }] } as object} />
         </View>
         <Pressable onPress={finish} accessibilityRole="button" accessibilityLabel={t('intro.skip')}
           style={({ pressed }) => ({ alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: pressed ? 'rgba(0,0,0,.5)' : 'rgba(0,0,0,.28)', borderWidth: 1, borderColor: 'rgba(255,255,255,.35)' })}>
