@@ -28,7 +28,7 @@ export default function Radiology() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar subtitle={t('radiology.appName')} /> : null}
-      <Screen maxWidth={1000} refreshing={list.isRefetching} onRefresh={() => { void list.refetch(); void summary.refetch(); }}>
+      <Screen topInset={wide} maxWidth={1000} refreshing={list.isRefetching} onRefresh={() => { void list.refetch(); void summary.refetch(); }}>
         <View style={{ gap: 4 }}>
           <Text color={colors.muted}>{me.data ? tc(me.data.fullName) : ''}</Text>
           <Text variant={wide ? 'display' : 'h1'} accessibilityRole="header">{s?.centre ? tc(s.centre.name) : t('radiology.appName')}</Text>

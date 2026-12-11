@@ -33,9 +33,11 @@ export function LogoMark({ size = 40 }: { size?: number }) {
 /** The dark KHS bar with the flag: used at the top of the side menu and on phone home screens. */
 export function BrandBar({ subtitle, right }: { subtitle?: string; right?: ReactNode }) {
   const t = useT();
+  // Reaches up behind the iPhone status bar (clock and battery) when KHS runs from the Home Screen.
+  const insets = useSafeAreaInsets();
   return (
     <LinearGradient colors={[colors.headerFrom, colors.headerMid]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-      style={{ paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      style={{ paddingHorizontal: 16, paddingTop: insets.top + 14, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <LogoMark />
       <View style={{ flex: 1 }}>
         <Text variant="h3" color={colors.white} style={{ letterSpacing: 1.5 }}>{t('brand.khs')}</Text>

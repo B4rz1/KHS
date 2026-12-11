@@ -67,7 +67,9 @@ export const TONE: Record<string, { bg: string; fg: string }> = {
 
 /** Phone, tablet (iPad) or desktop (PC) layout. */
 export function useLayout() {
-  const { width } = useWindowDimensions();
-  const size = width >= breakpoints.desktop ? 'desktop' : width >= breakpoints.tablet ? 'tablet' : 'phone';
+  const { width, height } = useWindowDimensions();
+  // A phone turned sideways is wide but very short: keep the phone layout rather than squeezing in the side menu.
+  const shortPhone = height < 520 && width < breakpoints.desktop + 100;
+  const size = shortPhone ? 'phone' : width >= breakpoints.desktop ? 'desktop' : width >= breakpoints.tablet ? 'tablet' : 'phone';
   return { width, size, wide: size !== 'phone', desktop: size === 'desktop' } as const;
 }

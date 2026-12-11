@@ -1,9 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { ActivityIndicator, Animated, Easing, Platform, Pressable, RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useT } from '@/lib/i18n';
+import { useLang, useT } from '@/lib/i18n';
 import { Icon } from './Icon';
 import { Stripe } from './Stripe';
 import { Text } from './Text';
@@ -14,8 +14,10 @@ import { colors, shadow, transition, useLayout } from './theme';
  * Content is limited to a readable width on tablets and computers.
  */
 export function Screen({
-  children, title, subtitle, back, scroll = true, stripe = false, right, contentStyle, refreshing, onRefresh, padded = true, maxWidth = 760,
+  children, title, subtitle, back, scroll = true, stripe = false, right, contentStyle, refreshing, onRefresh, padded = true, maxWidth = 760, topInset = true,
 }: {
+  /** False when a header above this screen (the KHS brand bar) already sits under the iPhone status bar. */
+  topInset?: boolean;
   children: ReactNode;
   title?: string;
   subtitle?: string;
@@ -60,10 +62,10 @@ export function Screen({
   const pad: ViewStyle = padded ? { paddingHorizontal: wide ? 36 : 16, paddingTop: wide ? 32 : 18, paddingBottom: 40 + insets.bottom, gap: 18 } : {};
   const width: ViewStyle = { maxWidth, width: '100%', alignSelf: 'center' };
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
+    <Enter from={back ? 'side' : 'below'} style={{ flex: 1, backgroundColor: colors.bgMid }}>
       <LinearGradient pointerEvents="none" colors={['rgba(16,185,129,0.12)', 'rgba(59,130,246,0.05)', 'rgba(244,247,250,0)']} locations={[0, 0.5, 1]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 380 }} />
-      <View style={{ paddingTop: insets.top }}>{stripe ? <Stripe height={4} /> : null}</View>
+      <View style={{ paddingTop: topInset ? insets.top : 0 }}>{stripe ? <Stripe height={4} /> : null}</View>
       {scroll ? (
         <ScrollView
           contentContainerStyle={[pad, width, contentStyle]}
@@ -79,7 +81,7 @@ export function Screen({
           {children}
         </View>
       )}
-    </View>
+    </Enter>
   );
 }
 
@@ -128,4 +130,20 @@ export function Notice({ tone = 'info', title, children }: { tone?: 'info' | 'wa
       </View>
     </View>
   );
+}
+
+/**
+ * Pages arrive like an app's: pages with a Back button slide in from the side (as on iPhone),
+ * main pages rise in softly. Transform and opacity only, so it stays smooth on phones.
+ */
+function Enter({ from, style, children }: { from: 'side' | 'below'; style: ViewStyle; children: ReactNode }) {
+  const { rtl } = useLang();
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: from === 'side' ? 280 : 220, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [v, from]);
+  const shift = from === 'side'
+    ? { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [rtl ? -36 : 36, 0] }) }
+    : { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) };
+  return <Animated.View style={[style, { opacity: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1] }), transform: [shift] }]}>{children}</Animated.View>;
 }

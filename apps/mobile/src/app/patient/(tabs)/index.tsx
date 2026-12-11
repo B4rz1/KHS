@@ -121,7 +121,7 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar right={accountButton} /> : null}
-      <Screen maxWidth={1120} refreshing={profile.isRefetching} onRefresh={() => { void profile.refetch(); void appts.refetch(); void care.refetch(); void health.refetch(); }}>
+      <Screen topInset={wide} maxWidth={1120} refreshing={profile.isRefetching} onRefresh={() => { void profile.refetch(); void appts.refetch(); void care.refetch(); void health.refetch(); }}>
         {wide ? <View style={{ alignItems: 'flex-end' }}>{accountButton}</View> : null}
         <GreetingCard p={p} name={name} />
 

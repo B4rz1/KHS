@@ -27,7 +27,7 @@ export default function MinistryHome() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar subtitle={t('ministry.appName')} /> : null}
-      <Screen maxWidth={1240} refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void trends.refetch(); void vax.refetch(); }}>
+      <Screen topInset={wide} maxWidth={1240} refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void trends.refetch(); void vax.refetch(); }}>
         <View style={{ gap: 4 }}>
           <Text color={colors.muted}>{t('ministry.krg')}</Text>
           <Text variant={wide ? 'display' : 'h1'} accessibilityRole="header">{gov ? t('ministry.govTitle', { g: tc(gov) }) : t('ministry.nationalTitle')}</Text>

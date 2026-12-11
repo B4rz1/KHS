@@ -32,7 +32,7 @@ export default function Pharmacy() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar subtitle={t('pharmacy.appName')} /> : null}
-      <Screen maxWidth={1000} refreshing={list.isRefetching} onRefresh={() => { void list.refetch(); void summary.refetch(); }}>
+      <Screen topInset={wide} maxWidth={1000} refreshing={list.isRefetching} onRefresh={() => { void list.refetch(); void summary.refetch(); }}>
         <View style={{ gap: 4 }}>
           <Text color={colors.muted}>{me.data ? tc(me.data.fullName) : ''}</Text>
           <Text variant={wide ? 'display' : 'h1'} accessibilityRole="header">{s?.pharmacy ? tc(s.pharmacy.name) : t('pharmacy.appName')}</Text>

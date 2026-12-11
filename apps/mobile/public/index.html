@@ -62,6 +62,21 @@
     <div id="root"></div>
     <div id="khs-status-bar"></div>
     <script>
+      (function () {
+        var installed = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        // iPhone: after the keyboard closes, Safari can leave the whole app pushed up. Put it back.
+        document.addEventListener('focusout', function () {
+          setTimeout(function () {
+            var a = document.activeElement;
+            if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) window.scrollTo(0, 0);
+          }, 60);
+        });
+        // From the Home Screen KHS behaves like an app: no pinch-zooming the whole interface.
+        if (installed) {
+          document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+          document.documentElement.classList.add('khs-installed');
+        }
+      })();
       // Keep KHS working with a weak or no connection: the service worker keeps the app's own files.
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
         window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
