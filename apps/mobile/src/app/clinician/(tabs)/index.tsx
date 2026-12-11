@@ -6,7 +6,9 @@ import { api } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { Avatar, Card, Chip, colors, ErrorView, FadeUp, Field, Flag, Icon, Loading, PressableScale, Screen, SectionTitle, Text, useLayout } from '@/ui';
-import { clinicianMe, clinicianSchedule, dobIso } from '@/features/clinician';
+import { clinicianMe, clinicianSchedule, dobIso, staffMe } from '@/features/clinician';
+import { hospitalSummary } from '@/features/hospital';
+import { LinkList } from '@/ui';
 import { Row } from '@/features/controls';
 
 const MODE_KEY: Record<string, string> = { IN_PERSON: 'clinician.inPerson', PHONE: 'clinician.phone', VIDEO: 'clinician.videoVisit' };
@@ -19,6 +21,9 @@ export default function Clinic() {
   const { wide } = useLayout();
   const me = useQuery(clinicianMe);
   const sched = useQuery(clinicianSchedule);
+  const staff = useQuery(staffMe);
+  const isHospital = staff.data?.facility?.kind === 'HOSPITAL';
+  const hs = useQuery({ ...hospitalSummary, enabled: isHospital });
   const [q, setQ] = useState('');
   const search = useQuery({
     queryKey: ['clinician', 'search', q],
@@ -36,6 +41,12 @@ export default function Clinic() {
           {me.data?.facility ? <Text variant="small" color={colors.muted}>{tc(`${me.data.facility.name}, ${me.data.facility.city}`)}</Text> : null}
         </View>
       </View>
+      {isHospital && hs.data ? (
+        <LinkList rows={[
+          { key: 'ed', icon: 'ambulance', title: t('hospital.edTitle'), subtitle: t('hospital.edLine', { waiting: d(String(hs.data.waiting)), over: d(String(hs.data.overTarget)) }), onPress: () => router.push('/clinician/emergency') },
+          { key: 'wards', icon: 'bed', title: t('hospital.wardsTitle'), subtitle: t('hospital.wardsLine', { free: d(String(hs.data.free)), total: d(String(hs.data.beds)) }), onPress: () => router.push('/clinician/wards') },
+        ]} />
+      ) : null}
       <Field label={t('clinician.search')} value={q} onChangeText={setQ} placeholder={t('clinician.searchPlaceholder')} />
       {q.trim().length >= 2 ? (
         <View style={{ gap: 8 }}>

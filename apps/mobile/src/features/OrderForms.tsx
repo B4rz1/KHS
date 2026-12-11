@@ -6,7 +6,7 @@ import { useLang, useT } from '@/lib/i18n';
 import { Button, Card, Choice, colors, Field, Loading, Notice, Tag, Text, useLayout } from '@/ui';
 
 interface Place { id: string; name: string; typeLabel: string; sector: string; city: string }
-const directory = (kind: 'pharmacy' | 'lab' | 'hospital') => ({ queryKey: ['clinician', 'directory', kind], queryFn: () => api<Place[]>(`/clinician/directory?kind=${kind}`), staleTime: 10 * 60_000 });
+const directory = (kind: 'pharmacy' | 'lab' | 'hospital' | 'imaging') => ({ queryKey: ['clinician', 'directory', kind], queryFn: () => api<Place[]>(`/clinician/directory?kind=${kind}`), staleTime: 10 * 60_000 });
 
 const COMMON_TESTS = ['Full blood count', 'HbA1c', 'Fasting glucose', 'Kidney function (U&E)', 'Liver function', 'Cholesterol (total)', 'Thyroid (TSH)', 'Urine analysis'];
 const SPECIALTIES = ['Cardiology', 'Endocrinology', 'General surgery', 'Obstetrics and gynaecology', 'Orthopaedics', 'Paediatrics', 'Neurology', 'Ophthalmology'];
@@ -33,7 +33,7 @@ function useSubmit(patientId: string, onDone: (msg: string) => void) {
   return { busy, error, run };
 }
 
-function PlacePicker({ kind, label, value, onChange }: { kind: 'pharmacy' | 'lab' | 'hospital'; label: string; value: string | null; onChange: (id: string) => void }) {
+function PlacePicker({ kind, label, value, onChange }: { kind: 'pharmacy' | 'lab' | 'hospital' | 'imaging'; label: string; value: string | null; onChange: (id: string) => void }) {
   const { tc } = useLang();
   const q = useQuery(directory(kind));
   if (q.isLoading) return <Loading />;
@@ -149,10 +149,83 @@ export function ReferralForm({ patientId, onDone, onCancel }: { patientId: strin
   );
 }
 
+
+const BODY_PARTS = ['Chest', 'Abdomen', 'Pelvis', 'Head (brain)', 'Spine', 'Knee', 'Hip', 'Hand and wrist', 'Foot and ankle', 'Shoulder', 'Neck', 'Heart'];
+
+/** Imaging request: X-ray, CT, MRI, ultrasound, with radiation safety questions. */
+export function ImagingForm({ patientId, female, onDone, onCancel }: { patientId: string; female: boolean; onDone: (msg: string) => void; onCancel: () => void }) {
+  const t = useT();
+  const { tc } = useLang();
+  const [modality, setModality] = useState<string | null>(null);
+  const [part, setPart] = useState<string | null>(null);
+  const [otherPart, setOtherPart] = useState('');
+  const [question, setQuestion] = useState('');
+  const [priority, setPriority] = useState<'ROUTINE' | 'URGENT'>('ROUTINE');
+  const [contrast, setContrast] = useState<'no' | 'yes'>('no');
+  const [preg, setPreg] = useState<string | null>(female ? null : 'NOT_APPLICABLE');
+  const [centre, setCentre] = useState<string | null>(null);
+  const s = useSubmit(patientId, onDone);
+  const ionising = modality ? ['XRAY', 'CT', 'FLUOROSCOPY', 'MAMMOGRAPHY'].includes(modality) : false;
+  const bodyPart = otherPart.trim() || part;
+  const ok = modality && bodyPart && centre && question.trim().length >= 10 && (!female || !ionising || preg);
+  return (
+    <Card style={{ gap: 14 }} accent={colors.link}>
+      <Text variant="h3">{t('orders.orderImaging')}</Text>
+      <Choice label={t('orders.modality')} value={modality} onChange={setModality} options={['XRAY', 'CT', 'MRI', 'ULTRASOUND', 'MAMMOGRAPHY', 'FLUOROSCOPY'].map((m) => ({ key: m, label: t(`radiology.mod${m}`) }))} />
+      <Choice label={t('orders.bodyPart')} value={part} onChange={(p) => { setPart(p); setOtherPart(''); }} options={BODY_PARTS.map((x) => ({ key: x, label: tc(x) }))} />
+      <Field label={t('orders.otherBodyPart')} value={otherPart} onChangeText={setOtherPart} />
+      <Field label={t('orders.clinicalQuestion')} hint={t('orders.clinicalQuestionHint')} value={question} onChangeText={setQuestion} multiline />
+      <Choice label={t('orders.priority')} value={priority} onChange={setPriority} options={[{ key: 'ROUTINE', label: t('orders.routine') }, { key: 'URGENT', label: t('orders.urgent') }]} />
+      {modality === 'CT' || modality === 'MRI' ? <Choice label={t('orders.contrast')} value={contrast} onChange={setContrast} options={[{ key: 'no', label: t('common.no') }, { key: 'yes', label: t('common.yes') }]} /> : null}
+      {female && ionising ? (
+        <Choice label={t('orders.pregnancy')} value={preg} onChange={setPreg} options={['NOT_PREGNANT', 'POSSIBLY_PREGNANT', 'PREGNANT', 'NOT_APPLICABLE'].map((k) => ({ key: k, label: t(`radiology.preg${k}`) }))} />
+      ) : null}
+      {preg === 'PREGNANT' && ionising ? <Notice tone="danger">{t('orders.pregnantWarning')}</Notice> : null}
+      <PlacePicker kind="imaging" label={t('orders.imagingCentre')} value={centre} onChange={setCentre} />
+      {s.error ? <Text color={colors.emergency}>{s.error}</Text> : null}
+      <Actions title={t('orders.sendImaging')} busy={s.busy} disabled={!ok} onCancel={onCancel}
+        submit={() => void s.run(async () => {
+          const r = await api<{ centre: string; reference: string }>(`/clinician/patients/${patientId}/imaging-orders`, { method: 'POST', body: { centreId: centre, modality, bodyPart, clinicalQuestion: question.trim(), priority, contrast: contrast === 'yes', pregnancyStatus: preg ?? undefined } });
+          return t('orders.sentTo', { place: `${r.centre} (${r.reference})` });
+        })} />
+    </Card>
+  );
+}
+
+/** Notifiable disease report to the Directorate of Health. */
+export function DiseaseForm({ patientId, onDone, onCancel }: { patientId: string; onDone: (msg: string) => void; onCancel: () => void }) {
+  const t = useT();
+  const { tc } = useLang();
+  const list = useQuery({ queryKey: ['clinician', 'notifiable'], queryFn: () => api<string[]>('/clinician/notifiable-diseases'), staleTime: Infinity });
+  const [disease, setDisease] = useState<string | null>(null);
+  const [certainty, setCertainty] = useState<'SUSPECTED' | 'CONFIRMED'>('SUSPECTED');
+  const [onset, setOnset] = useState('');
+  const [notes, setNotes] = useState('');
+  const s = useSubmit(patientId, onDone);
+  const onsetOk = !onset.trim() || /^\d{4}-\d{2}-\d{2}$/.test(onset.trim());
+  return (
+    <Card style={{ gap: 14 }} accent={colors.emergency}>
+      <Text variant="h3">{t('orders.reportDisease')}</Text>
+      <Notice tone="info">{t('orders.reportDiseaseIntro')}</Notice>
+      {list.isLoading ? <Loading /> : <Choice label={t('orders.disease')} value={disease} onChange={setDisease} options={(list.data ?? []).map((x) => ({ key: x, label: tc(x) }))} />}
+      <Choice label={t('orders.certainty')} value={certainty} onChange={setCertainty} options={[{ key: 'SUSPECTED', label: t('orders.suspected') }, { key: 'CONFIRMED', label: t('orders.confirmed') }]} />
+      <Field label={t('orders.onset')} hint={t('orders.onsetHint')} value={onset} onChangeText={setOnset} placeholder="2026-12-08" error={onsetOk ? undefined : t('orders.onsetHint')} />
+      <Field label={t('orders.notesOptional')} value={notes} onChangeText={setNotes} multiline />
+      {s.error ? <Text color={colors.emergency}>{s.error}</Text> : null}
+      <Actions title={t('orders.sendReport')} busy={s.busy} disabled={!disease || !onsetOk} onCancel={onCancel}
+        submit={() => void s.run(async () => {
+          const r = await api<{ reference: string; governorate: string }>(`/clinician/patients/${patientId}/disease-notifications`, { method: 'POST', body: { disease, certainty, onsetDate: onset.trim() || undefined, notes: notes.trim() || undefined } });
+          return t('orders.reportSent', { ref: r.reference, gov: r.governorate });
+        })} />
+    </Card>
+  );
+}
+
 interface Orders {
   labs: { id: string; reference: string; tests: string[]; status: string; priority: string; lab: string; by: string; createdAt: string }[];
   referrals: { id: string; reference: string; specialty: string; to: string; status: string; urgency: string; by: string; createdAt: string }[];
   prescriptions: { id: string; status: string; source: string; pharmacy: string | null; createdAt: string; medicines: string[] }[];
+  imaging: { id: string; reference: string; modality: string; bodyPart: string; status: string; priority: string; centre: string; createdAt: string; impression: string | null; critical: boolean }[];
 }
 const LAB_TONE: Record<string, 'OK' | 'INFO' | 'NEUTRAL'> = { RESULTED: 'OK', SAMPLE_TAKEN: 'INFO', ORDERED: 'NEUTRAL' };
 const REF_TONE: Record<string, 'OK' | 'WARN' | 'NEUTRAL'> = { ACCEPTED: 'OK', DECLINED: 'WARN', SENT: 'NEUTRAL' };
@@ -175,13 +248,14 @@ export function OrdersSummary({ patientId }: { patientId: string }) {
       <Tag label={tag} tone={tone as 'OK'} />
     </View>
   );
-  const empty = !o.labs.length && !o.referrals.length && !o.prescriptions.length;
+  const empty = !o.labs.length && !o.referrals.length && !o.prescriptions.length && !o.imaging.length;
   return (
     <Card style={{ gap: 4 }}>
       <Text variant="h3">{t('orders.title')}</Text>
       {empty ? <Text color={colors.muted}>{t('orders.none')}</Text> : null}
       {o.prescriptions.slice(0, 5).map((r) => row(r.id, r.medicines.map((m) => tc(m)).join(', '), `${t('orders.kindRx')} · ${r.pharmacy ? tc(r.pharmacy) : ''} · ${date(r.createdAt)}`, t(`orders.rx${r.status}`), RX_TONE[r.status] ?? 'NEUTRAL'))}
       {o.labs.slice(0, 5).map((l) => row(l.id, l.tests.map((x) => tc(x)).join(', '), `${t('orders.kindLab')} ${d(l.reference)} · ${tc(l.lab)} · ${date(l.createdAt)}`, t(`lab.status${l.status}`), LAB_TONE[l.status] ?? 'NEUTRAL'))}
+      {o.imaging.slice(0, 5).map((m) => row(m.id, `${tc(m.modality)}: ${tc(m.bodyPart)}`, `${t('orders.kindImaging')} ${d(m.reference)} · ${tc(m.centre)} · ${date(m.createdAt)}${m.impression ? ` · ${tc(m.impression)}` : ''}`, m.critical ? t('radiology.critical') : t(`radiology.status${m.status}`), m.critical ? 'BAD' : m.status === 'REPORTED' ? 'OK' : 'INFO'))}
       {o.referrals.slice(0, 5).map((r) => row(r.id, tc(r.specialty), `${t('orders.kindRef')} ${d(r.reference)} · ${tc(r.to)} · ${date(r.createdAt)}`, t(`orders.ref${r.status}`), REF_TONE[r.status] ?? 'NEUTRAL'))}
     </Card>
   );

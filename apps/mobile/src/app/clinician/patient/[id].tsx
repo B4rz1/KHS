@@ -6,7 +6,7 @@ import { api, ApiError } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import type { Profile, RecordSection } from '@/lib/queries';
 import { Avatar, Button, Card, Chip, colors, ErrorView, Field, Icon, Loading, Screen, SectionTitle, Text } from '@/ui';
-import { LabOrderForm, OrderNotice, OrdersSummary, PrescribeForm, ReferralForm } from '@/features/OrderForms';
+import { DiseaseForm, ImagingForm, LabOrderForm, OrderNotice, OrdersSummary, PrescribeForm, ReferralForm } from '@/features/OrderForms';
 
 const ENTRY_SECTIONS: [string, string][] = [
   ['CONSULTATION_NOTE', 'Consultation notes'], ['PAST_MEDICAL', 'Past medical history'], ['DRUG_HISTORY', 'Drug history'],
@@ -21,7 +21,7 @@ export default function ClinicianPatient() {
   const q = useQuery({ queryKey: ['clinician', 'patient', id], queryFn: () => api<{ profile: Profile; record: RecordSection[] }>(`/clinician/patients/${id}`), retry: false });
   const needsGlass = q.error instanceof ApiError && q.error.status === 403;
   const [open, setOpen] = useState<string | null>(null);
-  const [mode, setMode] = useState<'none' | 'entry' | 'message' | 'rx' | 'lab' | 'refer'>('none');
+  const [mode, setMode] = useState<'none' | 'entry' | 'message' | 'rx' | 'lab' | 'refer' | 'scan' | 'disease'>('none');
   const [sent, setSent] = useState<string | null>(null);
   const done = (msg: string) => { setSent(msg); setMode('none'); };
 
@@ -55,14 +55,18 @@ export default function ClinicianPatient() {
           {sent ? <OrderNotice text={sent} /> : null}
           {mode === 'rx' ? <PrescribeForm patientId={id} onDone={done} onCancel={() => setMode('none')} /> : null}
           {mode === 'lab' ? <LabOrderForm patientId={id} onDone={done} onCancel={() => setMode('none')} /> : null}
+          {mode === 'scan' ? <ImagingForm patientId={id} female={p.sex === 'Female'} onDone={done} onCancel={() => setMode('none')} /> : null}
+          {mode === 'disease' ? <DiseaseForm patientId={id} onDone={done} onCancel={() => setMode('none')} /> : null}
           {mode === 'refer' ? <ReferralForm patientId={id} onDone={done} onCancel={() => setMode('none')} /> : null}
           {mode === 'entry' ? <EntryForm id={id} onDone={() => { setMode('none'); void q.refetch(); }} /> : null}
           {mode === 'none' || mode === 'message' ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               <Button title={t('orders.prescribe')} onPress={() => { setSent(null); setMode('rx'); }} icon={<Icon name="pill" color={colors.white} size={18} />} />
               <Button title={t('orders.orderTests')} onPress={() => { setSent(null); setMode('lab'); }} icon={<Icon name="flask" color={colors.white} size={18} />} />
+              <Button title={t('orders.orderImaging')} onPress={() => { setSent(null); setMode('scan'); }} icon={<Icon name="xray" color={colors.white} size={18} />} />
               <Button title={t('orders.refer')} onPress={() => { setSent(null); setMode('refer'); }} icon={<Icon name="forward" color={colors.white} size={18} />} />
               <Button title={t('record.addEntry')} kind="secondary" onPress={() => { setSent(null); setMode('entry'); }} />
+              <Button title={t('orders.reportDisease')} kind="secondary" onPress={() => { setSent(null); setMode('disease'); }} />
             </View>
           ) : null}
           <OrdersSummary patientId={id} />

@@ -6,7 +6,8 @@ import { colors } from './theme';
 export type IconName =
   | 'home' | 'calendar' | 'pill' | 'message' | 'record' | 'back' | 'forward' | 'user' | 'globe' | 'card' | 'shield'
   | 'logout' | 'plus' | 'search' | 'phone' | 'video' | 'check' | 'close' | 'flask' | 'syringe' | 'heart' | 'doc'
-  | 'pin' | 'clock' | 'alert' | 'lock' | 'family' | 'qr' | 'medkit' | 'send' | 'scan' | 'layers' | 'ruler' | 'zoomIn' | 'zoomOut' | 'stethoscope';
+  | 'pin' | 'clock' | 'alert' | 'lock' | 'family' | 'qr' | 'medkit' | 'send' | 'scan' | 'layers' | 'ruler' | 'zoomIn' | 'zoomOut' | 'stethoscope'
+  | 'bed' | 'ambulance' | 'chart' | 'building' | 'users' | 'box' | 'activity' | 'xray';
 
 const FLIP: IconName[] = ['back', 'forward', 'send', 'logout'];
 
@@ -16,6 +17,14 @@ export function Icon({ name, size = 22, color = colors.text, strokeWidth = 2 }: 
   const flip = rtl && FLIP.includes(name) ? [{ scaleX: -1 }] : undefined;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" style={flip ? { transform: flip } : undefined} accessibilityElementsHidden>
+      {name === 'bed' && (<><Path {...p} d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><Circle {...p} cx={7} cy={11} r={2} /></>)}
+      {name === 'ambulance' && (<><Path {...p} d="M2 16V7h11v9M13 10h4l4 4v2h-8" /><Circle {...p} cx={6.5} cy={17.5} r={1.8} /><Circle {...p} cx={17} cy={17.5} r={1.8} /><Path {...p} d="M7.5 9v4M5.5 11h4" /></>)}
+      {name === 'chart' && (<><Path {...p} d="M4 20V4M4 20h16" /><Path {...p} d="M8 16v-4M12 16V8M16 16v-6" /></>)}
+      {name === 'building' && (<><Rect {...p} x={4} y={3} width={16} height={18} rx={1} /><Path {...p} d="M9 21v-4h6v4M8 7h2M14 7h2M8 11h2M14 11h2" /></>)}
+      {name === 'users' && (<><Circle {...p} cx={9} cy={8} r={3.5} /><Path {...p} d="M2.5 20a6.5 6.5 0 0 1 13 0" /><Path {...p} d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" /></>)}
+      {name === 'box' && (<><Path {...p} d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" /><Path {...p} d="M3 7.5 12 12l9-4.5M12 12v9" /></>)}
+      {name === 'activity' && <Path {...p} d="M3 12h4l3-8 4 16 3-8h4" />}
+      {name === 'xray' && (<><Rect {...p} x={3} y={3} width={18} height={18} rx={2} /><Path {...p} d="M12 6v12M8 8.5c2 1 6 1 8 0M7.5 12c2.5 1 6.5 1 9 0M8 15.5c2 1 6 1 8 0" /></>)}
       {name === 'home' && (<><Path {...p} d="M3 10.5 12 3l9 7.5" /><Path {...p} d="M5 9.5V21h14V9.5" /><Path {...p} d="M10 21v-6h4v6" /></>)}
       {name === 'calendar' && (<><Rect {...p} x={3} y={5} width={18} height={16} rx={2} /><Path {...p} d="M3 10h18M8 3v4M16 3v4" /></>)}
       {name === 'pill' && (<><Rect {...p} x={2.5} y={8.5} width={19} height={7} rx={3.5} transform="rotate(-45 12 12)" /><Path {...p} d="M8.5 8.5l7 7" /></>)}

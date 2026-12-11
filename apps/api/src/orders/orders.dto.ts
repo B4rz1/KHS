@@ -33,3 +33,23 @@ export class ReferralDecisionDto {
   @ApiProperty({ enum: ['ACCEPT', 'DECLINE'] }) @IsIn(['ACCEPT', 'DECLINE']) decision: 'ACCEPT' | 'DECLINE';
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(1000) response?: string;
 }
+
+export class ImagingOrderDto {
+  @ApiProperty() @IsUUID() centreId: string;
+  @ApiProperty({ enum: ['XRAY', 'CT', 'MRI', 'ULTRASOUND', 'MAMMOGRAPHY', 'FLUOROSCOPY'] }) @IsIn(['XRAY', 'CT', 'MRI', 'ULTRASOUND', 'MAMMOGRAPHY', 'FLUOROSCOPY']) modality: 'XRAY' | 'CT' | 'MRI' | 'ULTRASOUND' | 'MAMMOGRAPHY' | 'FLUOROSCOPY';
+  @ApiProperty({ example: 'Chest' }) @IsString() @MinLength(2) @MaxLength(80) bodyPart: string;
+  @ApiProperty() @IsString() @MinLength(10) @MaxLength(1000) clinicalQuestion: string;
+  @ApiProperty({ enum: ['ROUTINE', 'URGENT'] }) @IsIn(['ROUTINE', 'URGENT']) priority: 'ROUTINE' | 'URGENT';
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() contrast?: boolean;
+  @ApiPropertyOptional({ enum: ['NOT_APPLICABLE', 'NOT_PREGNANT', 'POSSIBLY_PREGNANT', 'PREGNANT'] }) @IsOptional() @IsIn(['NOT_APPLICABLE', 'NOT_PREGNANT', 'POSSIBLY_PREGNANT', 'PREGNANT']) pregnancyStatus?: string;
+}
+
+/** Diseases that must be reported to the Directorate of Health (Iraq/KRG notifiable list, abridged). */
+export const NOTIFIABLE = ['Cholera', 'Measles', 'Crimean-Congo haemorrhagic fever', 'Tuberculosis', 'Hepatitis A', 'Hepatitis B', 'Hepatitis C', 'Brucellosis', 'Leishmaniasis', 'Typhoid fever', 'Acute flaccid paralysis', 'Diphtheria', 'Pertussis', 'Meningitis', 'Rabies', 'Scabies outbreak', 'Food poisoning outbreak', 'COVID-19'] as const;
+
+export class DiseaseNotificationDto {
+  @ApiProperty({ enum: NOTIFIABLE }) @IsIn(NOTIFIABLE as unknown as string[]) disease: string;
+  @ApiProperty({ enum: ['SUSPECTED', 'CONFIRMED'] }) @IsIn(['SUSPECTED', 'CONFIRMED']) certainty: 'SUSPECTED' | 'CONFIRMED';
+  @ApiPropertyOptional({ example: '2026-12-08' }) @IsOptional() @IsString() @MaxLength(10) onsetDate?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(1000) notes?: string;
+}

@@ -113,6 +113,10 @@ model Patient {
   recordEntries       RecordEntry[]
   labOrders           LabOrder[]
   referrals           Referral[]
+  imagingOrders       ImagingOrder[]
+  admissions          Admission[]
+  edVisits            EdVisit[]
+  notifications       DiseaseNotification[]
   consents            Consent[]
   nominatedPharmacy   Facility?             @relation("nominatedPharmacy", fields: [nominatedPharmacyId], references: [id])
   nominatedPharmacyId String?               @db.Uuid
@@ -210,19 +214,24 @@ enum FacilityKind {
 }
 
 model Facility {
-  id          String       @id @default(uuid()) @db.Uuid
-  slug        String       @unique
-  name        String
-  kind        FacilityKind
+  id            String       @id @default(uuid()) @db.Uuid
+  slug          String       @unique
+  name          String
+  kind          FacilityKind
   /// Display type, e.g. "Children's clinic".
-  typeLabel   String
-  sector      Sector
-  city        String
-  governorate String
-  address     String?
-  phone       String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  typeLabel     String
+  sector        Sector
+  city          String
+  governorate   String
+  address       String?
+  phone         String?
+  /// Ministry licence for the facility.
+  licenceNumber String?
+  /// Inpatient beds (hospitals).
+  bedCount      Int?
+  active        Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   clinicians    ClinicianFacility[]
   slots         AvailabilitySlot[]
@@ -235,6 +244,13 @@ model Facility {
   labOrdersFrom LabOrder[]            @relation("labOrdersFrom")
   referralsIn   Referral[]            @relation("referralTo")
   referralsOut  Referral[]            @relation("referralFrom")
+  imagingIn     ImagingOrder[]        @relation("imagingCentre")
+  imagingFrom   ImagingOrder[]        @relation("imagingFrom")
+  wards         Ward[]
+  admissions    Admission[]
+  edVisits      EdVisit[]
+  stock         StockItem[]
+  notifications DiseaseNotification[]
 }
 
 enum ClinicianRole {
@@ -245,6 +261,8 @@ enum ClinicianRole {
   RADIOLOGY
   RECEPTIONIST
   FACILITY_ADMIN
+  /// Ministry of Health: national overview, registers of facilities, staff and medicines.
+  MINISTRY
 }
 
 model Clinician {
@@ -268,6 +286,11 @@ model Clinician {
   labResulted      LabOrder[]            @relation("resultedBy")
   referralsSent    Referral[]            @relation("referredBy")
   referralsDecided Referral[]            @relation("referralDecidedBy")
+  imagingOrdered   ImagingOrder[]        @relation("imagingOrderedBy")
+  imagingReported  ImagingOrder[]        @relation("imagingReportedBy")
+  admissions       Admission[]           @relation("attending")
+  edSeen           EdVisit[]             @relation("edSeenBy")
+  notifications    DiseaseNotification[]
 }
 
 model ClinicianFacility {
@@ -699,4 +722,235 @@ model Referral {
 
   @@index([toFacilityId, status])
   @@index([patientId])
+}
+
+// ---------- Radiology (X-ray, CT, MRI, ultrasound) ----------
+
+enum Modality {
+  XRAY
+  CT
+  MRI
+  ULTRASOUND
+  MAMMOGRAPHY
+  FLUOROSCOPY
+}
+
+enum ImagingStatus {
+  ORDERED
+  SCHEDULED
+  PERFORMED
+  REPORTED
+  CANCELLED
+}
+
+model ImagingOrder {
+  id               String        @id @default(uuid()) @db.Uuid
+  reference        String        @unique
+  patientId        String        @db.Uuid
+  patient          Patient       @relation(fields: [patientId], references: [id])
+  orderedById      String        @db.Uuid
+  orderedBy        Clinician     @relation("imagingOrderedBy", fields: [orderedById], references: [id])
+  fromFacilityId   String?       @db.Uuid
+  fromFacility     Facility?     @relation("imagingFrom", fields: [fromFacilityId], references: [id])
+  centreId         String        @db.Uuid
+  centre           Facility      @relation("imagingCentre", fields: [centreId], references: [id])
+  modality         Modality
+  bodyPart         String
+  clinicalQuestion String
+  priority         Priority      @default(ROUTINE)
+  contrast         Boolean       @default(false)
+  /// Asked of women of child-bearing age before ionising radiation.
+  pregnancyStatus  String?
+  status           ImagingStatus @default(ORDERED)
+  scheduledAt      DateTime?
+  performedAt      DateTime?
+  radiationDose    String?
+  findings         String?
+  impression       String?
+  /// Urgent finding: the referrer must be told now.
+  critical         Boolean       @default(false)
+  reportedAt       DateTime?
+  reportedById     String?       @db.Uuid
+  reportedBy       Clinician?    @relation("imagingReportedBy", fields: [reportedById], references: [id])
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([centreId, status])
+  @@index([patientId])
+}
+
+// ---------- Hospital: wards, beds, admissions, emergency department ----------
+
+model Ward {
+  id         String      @id @default(uuid()) @db.Uuid
+  facilityId String      @db.Uuid
+  facility   Facility    @relation(fields: [facilityId], references: [id])
+  name       String
+  specialty  String
+  beds       Bed[]
+  admissions Admission[]
+
+  @@unique([facilityId, name])
+}
+
+model Bed {
+  id         String      @id @default(uuid()) @db.Uuid
+  wardId     String      @db.Uuid
+  ward       Ward        @relation(fields: [wardId], references: [id])
+  label      String
+  admissions Admission[]
+
+  @@unique([wardId, label])
+}
+
+enum AdmissionStatus {
+  ADMITTED
+  DISCHARGED
+}
+
+model Admission {
+  id                String          @id @default(uuid()) @db.Uuid
+  reference         String          @unique
+  patientId         String          @db.Uuid
+  patient           Patient         @relation(fields: [patientId], references: [id])
+  facilityId        String          @db.Uuid
+  facility          Facility        @relation(fields: [facilityId], references: [id])
+  wardId            String          @db.Uuid
+  ward              Ward            @relation(fields: [wardId], references: [id])
+  bedId             String?         @db.Uuid
+  bed               Bed?            @relation(fields: [bedId], references: [id])
+  attendingId       String?         @db.Uuid
+  attending         Clinician?      @relation("attending", fields: [attendingId], references: [id])
+  /// EMERGENCY, ELECTIVE, REFERRAL or TRANSFER.
+  source            String
+  reason            String
+  status            AdmissionStatus @default(ADMITTED)
+  admittedAt        DateTime        @default(now())
+  expectedDischarge DateTime?
+  dischargedAt      DateTime?
+  dischargeSummary  String?
+  edVisit           EdVisit?
+
+  @@index([facilityId, status])
+}
+
+enum EdStatus {
+  WAITING
+  IN_TREATMENT
+  ADMITTED
+  DISCHARGED
+  LEFT
+}
+
+model EdVisit {
+  id           String     @id @default(uuid()) @db.Uuid
+  reference    String     @unique
+  patientId    String     @db.Uuid
+  patient      Patient    @relation(fields: [patientId], references: [id])
+  facilityId   String     @db.Uuid
+  facility     Facility   @relation(fields: [facilityId], references: [id])
+  arrivedAt    DateTime   @default(now())
+  /// AMBULANCE or WALK_IN.
+  arrivalMode  String
+  complaint    String
+  /// Triage category 1 (immediate) to 5 (non-urgent), Manchester-style.
+  triage       Int?
+  /// Pulse, blood pressure, temperature, SpO2, respiratory rate, pain score.
+  observations Json?
+  status       EdStatus   @default(WAITING)
+  seenAt       DateTime?
+  seenById     String?    @db.Uuid
+  seenBy       Clinician? @relation("edSeenBy", fields: [seenById], references: [id])
+  outcomeAt    DateTime?
+  outcomeNote  String?
+  admissionId  String?    @unique @db.Uuid
+  admission    Admission? @relation(fields: [admissionId], references: [id])
+
+  @@index([facilityId, status])
+}
+
+// ---------- Medicines: national register (KMCA), batches, pharmacy stock ----------
+
+enum MedicineStatus {
+  REGISTERED
+  SUSPENDED
+  RECALLED
+}
+
+model Medicine {
+  id               String          @id @default(uuid()) @db.Uuid
+  /// Kurdistan Medical Control Agency registration number.
+  registrationNo   String          @unique
+  genericName      String
+  brandName        String
+  form             String
+  strength         String
+  manufacturer     String
+  country          String
+  atcCode          String?
+  /// Official price per pack, Iraqi dinar.
+  officialPriceIQD Int?
+  controlled       Boolean         @default(false)
+  /// On the essential medicines list (free at public facilities).
+  essential        Boolean         @default(false)
+  status           MedicineStatus  @default(REGISTERED)
+  statusNote       String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  batches          MedicineBatch[]
+  stock            StockItem[]
+
+  @@index([genericName])
+}
+
+model MedicineBatch {
+  id         String         @id @default(uuid()) @db.Uuid
+  medicineId String         @db.Uuid
+  medicine   Medicine       @relation(fields: [medicineId], references: [id])
+  batchNo    String
+  expiresOn  DateTime       @db.Date
+  /// Passed quality control at the border laboratory.
+  qcPassed   Boolean        @default(true)
+  status     MedicineStatus @default(REGISTERED)
+  note       String?
+  createdAt  DateTime       @default(now())
+
+  @@unique([medicineId, batchNo])
+}
+
+model StockItem {
+  id           String   @id @default(uuid()) @db.Uuid
+  facilityId   String   @db.Uuid
+  facility     Facility @relation(fields: [facilityId], references: [id])
+  medicineId   String   @db.Uuid
+  medicine     Medicine @relation(fields: [medicineId], references: [id])
+  batchNo      String
+  expiresOn    DateTime @db.Date
+  quantity     Int
+  reorderLevel Int      @default(20)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([facilityId, medicineId, batchNo])
+}
+
+// ---------- Public health: notifiable diseases ----------
+
+model DiseaseNotification {
+  id           String    @id @default(uuid()) @db.Uuid
+  reference    String    @unique
+  disease      String
+  /// SUSPECTED or CONFIRMED.
+  certainty    String
+  patientId    String    @db.Uuid
+  patient      Patient   @relation(fields: [patientId], references: [id])
+  facilityId   String    @db.Uuid
+  facility     Facility  @relation(fields: [facilityId], references: [id])
+  reportedById String    @db.Uuid
+  reportedBy   Clinician @relation(fields: [reportedById], references: [id])
+  governorate  String
+  onsetDate    DateTime? @db.Date
+  notes        String?
+  createdAt    DateTime  @default(now())
+
+  @@index([disease, createdAt])
 }

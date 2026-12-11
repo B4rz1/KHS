@@ -72,6 +72,7 @@ export default function Home() {
 
   const health = (
     <LinkList rows={[
+      { key: 'care', icon: 'activity', title: t('home.tileCare'), subtitle: t('home.hintCare'), onPress: () => router.push('/patient/care') },
       { key: 'rx', icon: 'pill', title: t('home.tilePrescriptions'), subtitle: t('home.hintPrescriptions'), onPress: () => router.navigate('/patient/prescriptions') },
       { key: 'ap', icon: 'calendar', title: t('home.tileAppointments'), subtitle: t('home.hintAppointments'), onPress: () => router.navigate('/patient/appointments') },
       { key: 'lab', icon: 'flask', title: t('home.tileResults'), subtitle: t('home.hintResults'), onPress: () => router.push('/patient/record/labs') },
@@ -87,6 +88,7 @@ export default function Home() {
       { key: 'renew', icon: 'pill', title: t('home.quickRenew'), onPress: () => router.navigate('/patient/prescriptions') },
       { key: 'msg', icon: 'message', title: t('home.quickMessage'), onPress: () => router.navigate('/patient/messages') },
       { key: 'rec', icon: 'record', title: t('home.quickRecord'), onPress: () => router.navigate('/patient/record') },
+      { key: 'check', icon: 'shield', title: t('home.quickCheckMedicine'), subtitle: t('home.hintCheckMedicine'), onPress: () => router.push('/patient/check-medicine') },
     ]} />
   );
 

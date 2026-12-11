@@ -97,6 +97,15 @@ const PRIVATE_FEES: Record<ServiceType, number> = { GENERAL: 25000, SPECIALIST: 
 async function reset() {
   // Children first.
   await prisma.auditEvent.deleteMany();
+  await prisma.diseaseNotification.deleteMany();
+  await prisma.stockItem.deleteMany();
+  await prisma.medicineBatch.deleteMany();
+  await prisma.medicine.deleteMany();
+  await prisma.edVisit.deleteMany();
+  await prisma.admission.deleteMany();
+  await prisma.bed.deleteMany();
+  await prisma.ward.deleteMany();
+  await prisma.imagingOrder.deleteMany();
   await prisma.labOrder.deleteMany();
   await prisma.referral.deleteMany();
   await prisma.message.deleteMany();
@@ -122,7 +131,25 @@ async function reset() {
   await prisma.user.deleteMany();
 }
 
+/**
+ * First Ministry of Health account for a real deployment, from environment variables
+ * (ADMIN_LICENCE, ADMIN_PASSWORD, ADMIN_TOTP_SECRET, optional ADMIN_NAME). Created once; never overwritten.
+ */
+async function bootstrapAdmin() {
+  const licence = process.env.ADMIN_LICENCE?.trim().toUpperCase();
+  const password = process.env.ADMIN_PASSWORD;
+  const totp = process.env.ADMIN_TOTP_SECRET?.replace(/\s+/g, '').toUpperCase();
+  if (!licence || !password || !totp) return;
+  if (password.length < 12) throw new Error('ADMIN_PASSWORD must be at least 12 characters');
+  if (!/^[A-Z2-7]{16,}$/.test(totp)) throw new Error('ADMIN_TOTP_SECRET must be a base32 authenticator key (16 or more characters A-Z, 2-7)');
+  if (await prisma.clinician.findUnique({ where: { licenceNumber: licence } })) return;
+  const user = await prisma.user.create({ data: { accountType: 'CLINICIAN', passwordHash: hashPassword(password), totpSecret: totp } });
+  await prisma.clinician.create({ data: { userId: user.id, fullName: process.env.ADMIN_NAME?.trim() || 'Ministry of Health administrator', licenceNumber: licence, role: 'MINISTRY' } });
+  console.log(`Ministry administrator account ${licence} created.`);
+}
+
 async function main() {
+  await bootstrapAdmin();
   const doReset = process.argv.includes('--reset');
   if (process.env.DEMO_MODE === 'false' && !doReset) {
     console.log('DEMO_MODE is false: no demo data is seeded.');
@@ -134,10 +161,12 @@ async function main() {
   } else if (await prisma.patient.findUnique({ where: { khsId: 'KH-100234' } })) {
     console.log('Demo data already present.');
     await seedPortals();
+    await seedNational();
     return;
   }
   await seedBase();
   await seedPortals();
+  await seedNational();
 }
 
 async function seedBase() {
@@ -456,3 +485,200 @@ main()
     process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());
+
+/**
+ * National demo data: hospitals and services in all six governorates, a hospital with wards and an
+ * emergency department, radiology, the medicine register with a recall, pharmacy stock, disease
+ * reports and a Ministry of Health account. Idempotent: skipped if already loaded.
+ */
+async function seedNational() {
+  if (await prisma.facility.findUnique({ where: { slug: 'rizgary' } })) return;
+  const DAY = 86400_000;
+  const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000);
+  const minsAgo = (m: number) => new Date(Date.now() - m * 60_000);
+  const daysAgo = (d: number) => new Date(Date.now() - d * DAY);
+  const inDays = (d: number) => new Date(Date.now() + d * DAY);
+  let lic = 1000;
+  async function fac(slug: string, name: string, kind: FacilityKind, typeLabel: string, sector: 'PUBLIC' | 'PRIVATE', governorate: string, city: string, address: string, bedCount?: number) {
+    lic += 7;
+    return prisma.facility.create({ data: { slug, name, kind, typeLabel, sector, governorate, city, address, bedCount: bedCount ?? null, licenceNumber: `MOH-${sector === 'PUBLIC' ? 'G' : 'P'}-${lic}`, phone: `066 ${200 + (lic % 700)} ${1000 + lic}` } });
+  }
+  // Facilities across the Kurdistan Region.
+  const rizgary = await fac('rizgary', 'Rizgary Teaching Hospital', 'HOSPITAL', 'Teaching hospital', 'PUBLIC', 'Erbil', 'Erbil', '100 Metre Road, Erbil', 420);
+  await fac('erbil-emergency', 'Erbil Emergency Hospital', 'HOSPITAL', 'Emergency hospital', 'PUBLIC', 'Erbil', 'Erbil', '60 Metre Street, Erbil', 250);
+  await fac('erbil-maternity', 'Erbil Maternity Teaching Hospital', 'HOSPITAL', 'Maternity hospital', 'PUBLIC', 'Erbil', 'Erbil', 'Shorsh, Erbil', 300);
+  await fac('raparin-children', 'Raparin Children\'s Hospital', 'HOSPITAL', 'Children\'s hospital', 'PUBLIC', 'Erbil', 'Erbil', 'Raparin, Erbil', 180);
+  await fac('shar-hospital', 'Shar Hospital', 'HOSPITAL', 'General hospital', 'PUBLIC', 'Sulaymaniyah', 'Sulaymaniyah', 'Bakhtiari, Sulaymaniyah', 400);
+  await fac('suli-emergency', 'Sulaymaniyah Emergency Hospital', 'HOSPITAL', 'Emergency hospital', 'PUBLIC', 'Sulaymaniyah', 'Sulaymaniyah', 'Malkandi, Sulaymaniyah', 220);
+  await fac('azadi', 'Azadi Teaching Hospital', 'HOSPITAL', 'Teaching hospital', 'PUBLIC', 'Duhok', 'Duhok', 'Azadi, Duhok', 350);
+  await fac('duhok-emergency', 'Duhok Emergency Hospital', 'HOSPITAL', 'Emergency hospital', 'PUBLIC', 'Duhok', 'Duhok', 'Nakhoshkhana Street, Duhok', 160);
+  await fac('halabja-general', 'Halabja General Hospital', 'HOSPITAL', 'General hospital', 'PUBLIC', 'Halabja', 'Halabja', 'Halabja centre', 150);
+  await fac('kalar-general', 'Kalar General Hospital', 'HOSPITAL', 'General hospital', 'PUBLIC', 'Garmiyan', 'Kalar', 'Kalar centre', 140);
+  await fac('ranya-general', 'Ranya General Hospital', 'HOSPITAL', 'General hospital', 'PUBLIC', 'Raparin', 'Ranya', 'Ranya centre', 120);
+  await fac('soran-general', 'Soran General Hospital', 'HOSPITAL', 'General hospital', 'PUBLIC', 'Erbil', 'Soran', 'Soran centre', 110);
+  await fac('hawler-private', 'Hawler Private Hospital', 'HOSPITAL', 'Private hospital', 'PRIVATE', 'Erbil', 'Erbil', 'Gulan Street, Erbil', 90);
+  await fac('baran-private', 'Baran Private Hospital', 'HOSPITAL', 'Private hospital', 'PRIVATE', 'Sulaymaniyah', 'Sulaymaniyah', 'Salim Street, Sulaymaniyah', 70);
+  await fac('nobel-duhok', 'Nobel Private Hospital', 'HOSPITAL', 'Private hospital', 'PRIVATE', 'Duhok', 'Duhok', 'Malta, Duhok', 60);
+  await fac('ankawa-phc', 'Ankawa Primary Health Care Centre', 'HEALTH_CENTRE', 'Primary health care centre', 'PUBLIC', 'Erbil', 'Erbil', 'Ankawa, Erbil');
+  await fac('bakhtiari-phc', 'Bakhtiari Primary Health Care Centre', 'HEALTH_CENTRE', 'Primary health care centre', 'PUBLIC', 'Sulaymaniyah', 'Sulaymaniyah', 'Bakhtiari, Sulaymaniyah');
+  await fac('zakho-phc', 'Zakho Primary Health Care Centre', 'HEALTH_CENTRE', 'Primary health care centre', 'PUBLIC', 'Duhok', 'Zakho', 'Zakho centre');
+  await fac('chamchamal-phc', 'Chamchamal Primary Health Care Centre', 'HEALTH_CENTRE', 'Primary health care centre', 'PUBLIC', 'Sulaymaniyah', 'Chamchamal', 'Chamchamal centre');
+  await fac('kifri-phc', 'Kifri Primary Health Care Centre', 'HEALTH_CENTRE', 'Primary health care centre', 'PUBLIC', 'Garmiyan', 'Kifri', 'Kifri centre');
+  await fac('qaladiza-phc', 'Qaladiza Primary Health Care Centre', 'HEALTH_CENTRE', 'Primary health care centre', 'PUBLIC', 'Raparin', 'Qaladiza', 'Qaladiza centre');
+  await fac('dr-nazanin-clinic', 'Dr Nazanin Ahmed Children\'s Clinic', 'CLINIC', 'Private doctor\'s clinic', 'PRIVATE', 'Erbil', 'Erbil', 'Doctors\' Street, Erbil');
+  await fac('dr-karwan-clinic', 'Dr Karwan Salih Heart Clinic', 'CLINIC', 'Private doctor\'s clinic', 'PRIVATE', 'Sulaymaniyah', 'Sulaymaniyah', 'Doctors\' Street, Sulaymaniyah');
+  const rizgaryPharmacy = await fac('rizgary-pharmacy', 'Rizgary Hospital Pharmacy', 'PHARMACY', 'Government pharmacy', 'PUBLIC', 'Erbil', 'Erbil', 'Rizgary Teaching Hospital, Erbil');
+  await fac('shar-pharmacy', 'Shar Hospital Pharmacy', 'PHARMACY', 'Government pharmacy', 'PUBLIC', 'Sulaymaniyah', 'Sulaymaniyah', 'Shar Hospital, Sulaymaniyah');
+  await fac('duhok-central-pharmacy', 'Duhok Central Pharmacy', 'PHARMACY', 'Private pharmacy', 'PRIVATE', 'Duhok', 'Duhok', 'Kawa Street, Duhok');
+  const imagingCentre = await fac('erbil-imaging', 'Erbil Diagnostic Imaging Centre', 'IMAGING', 'Imaging centre', 'PRIVATE', 'Erbil', 'Erbil', '40 Metre Street, Erbil');
+  await fac('duhok-lab', 'Duhok Public Health Laboratory', 'LAB', 'Public health laboratory', 'PUBLIC', 'Duhok', 'Duhok', 'Azadi, Duhok');
+
+  // Staff for the new departments.
+  const passwordHash = hashPassword(DEMO_PASSWORD);
+  async function staff(fullName: string, licenceNumber: string, role: 'DOCTOR' | 'NURSE' | 'RADIOLOGY' | 'MINISTRY' | 'PHARMACIST', facilityIds: string[], specialty?: string) {
+    const user = await prisma.user.create({ data: { accountType: 'CLINICIAN', passwordHash, totpSecret: DEMO_TOTP_SECRET } });
+    return prisma.clinician.create({ data: { userId: user.id, fullName, licenceNumber, role, specialty: specialty ?? null, facilities: { create: facilityIds.map((facilityId, i) => ({ facilityId, isPrimary: i === 0 })) } } });
+  }
+  const drAso = await staff('Dr Aso Kamal', 'KRG-MD-30115', 'DOCTOR', [rizgary.id], 'Emergency medicine');
+  await staff('Nurse Rozhan Hama', 'KRG-RN-30220', 'NURSE', [rizgary.id], 'Emergency nursing');
+  const drShilan = await staff('Dr Shilan Faraj', 'KRG-RD-60231', 'RADIOLOGY', [rizgary.id, imagingCentre.id], 'Consultant radiologist');
+  await staff('Ministry of Health (demo)', 'KRG-MOH-00001', 'MINISTRY', []);
+  await staff('Pharmacist Hawre Omar', 'KRG-PH-40177', 'PHARMACIST', [rizgaryPharmacy.id]);
+  const drBarz = await prisma.clinician.findUniqueOrThrow({ where: { licenceNumber: 'KRG-MD-20417' } });
+  const ronaki = (await prisma.facility.findUniqueOrThrow({ where: { slug: 'ronaki' } })).id;
+
+  // More patients (made-up), so the hospital and Ministry screens have realistic volumes.
+  const people: [string, string, string, string, string, string, string][] = [
+    ['KH-100610', 'Dara Othman', 'دارا عوسمان', 'دارا عثمان', '1958-02-11', 'Male', 'Erbil'],
+    ['KH-100611', 'Nasreen Qadir', 'نەسرین قادر', 'نسرين قادر', '1971-07-30', 'Female', 'Erbil'],
+    ['KH-100612', 'Rebwar Hussein', 'ڕێبوار حوسێن', 'ريبوار حسين', '1990-11-05', 'Male', 'Erbil'],
+    ['KH-100613', 'Avin Sabir', 'ئاڤین سابیر', 'آفين صابر', '2012-04-18', 'Female', 'Erbil'],
+    ['KH-100614', 'Jamal Mustafa', 'جەمال مستەفا', 'جمال مصطفى', '1946-09-02', 'Male', 'Erbil'],
+    ['KH-100615', 'Sozan Ali', 'سۆزان عەلی', 'سوزان علي', '1984-01-25', 'Female', 'Erbil'],
+    ['KH-100616', 'Hiwa Karim', 'هیوا کەریم', 'هيوا كريم', '1999-06-14', 'Male', 'Erbil'],
+    ['KH-100617', 'Gulala Faiq', 'گوڵاڵە فایەق', 'گلاله فائق', '1966-12-09', 'Female', 'Erbil'],
+    ['KH-100618', 'Bryar Nawzad', 'بریار نەوزاد', 'بريار نوزاد', '1979-03-21', 'Male', 'Duhok'],
+    ['KH-100619', 'Sakar Jalal', 'سەکار جەلال', 'سكار جلال', '2019-08-08', 'Male', 'Sulaymaniyah'],
+    ['KH-100620', 'Kani Rashid', 'کانی ڕەشید', 'كاني رشيد', '1988-10-12', 'Female', 'Sulaymaniyah'],
+    ['KH-100621', 'Shwan Abdulla', 'شوان عەبدوڵڵا', 'شوان عبدالله', '1975-05-27', 'Male', 'Raparin'],
+  ];
+  const pts: Record<string, string> = {};
+  for (const [khsId, fullName, fullNameCkb, fullNameAr, dob, sex, gov] of people) {
+    const p = await prisma.patient.create({ data: { khsId, fullName, fullNameCkb, fullNameAr, dateOfBirth: new Date(dob), sex, governorate: gov, city: gov === 'Raparin' ? 'Ranya' : gov, bloodType: ['O+', 'A+', 'B+', 'AB+', 'O-'][khsId.charCodeAt(9) % 5], phone: `0750${khsId.slice(3)}0` } });
+    pts[khsId] = p.id;
+  }
+  const kawa = (await prisma.patient.findUniqueOrThrow({ where: { khsId: 'KH-100502' } })).id;
+  const barz = (await prisma.patient.findUniqueOrThrow({ where: { khsId: 'KH-100234' } })).id;
+
+  // Wards and beds at Rizgary.
+  const wardDefs: [string, string, number][] = [['Medical ward A', 'General medicine', 12], ['Surgical ward', 'General surgery', 10], ['Coronary care unit', 'Cardiology', 6], ['Paediatric ward', 'Paediatrics', 8], ['Intensive care unit', 'Critical care', 6]];
+  const beds: Record<string, string[]> = {};
+  const wardIds: Record<string, string> = {};
+  for (const [name, specialty, n] of wardDefs) {
+    const w = await prisma.ward.create({ data: { facilityId: rizgary.id, name, specialty } });
+    wardIds[name] = w.id;
+    beds[name] = [];
+    for (let i = 1; i <= n; i++) beds[name].push((await prisma.bed.create({ data: { wardId: w.id, label: `${name[0]}${i}` } })).id);
+  }
+  const admit = (khs: string, ward: string, bed: number, reason: string, source: string, d: number) =>
+    prisma.admission.create({ data: { reference: `ADM-7${String(Math.floor(Math.random() * 90000) + 10000)}`, patientId: pts[khs] ?? khs, facilityId: rizgary.id, wardId: wardIds[ward]!, bedId: beds[ward]![bed]!, attendingId: drAso.id, source, reason, admittedAt: daysAgo(d) } });
+  await admit('KH-100610', 'Medical ward A', 0, 'Community-acquired pneumonia', 'EMERGENCY', 3);
+  await admit('KH-100614', 'Medical ward A', 2, 'Heart failure, fluid overload', 'EMERGENCY', 5);
+  await admit('KH-100611', 'Surgical ward', 1, 'Laparoscopic cholecystectomy', 'ELECTIVE', 1);
+  await admit('KH-100617', 'Coronary care unit', 0, 'Acute coronary syndrome (NSTEMI)', 'EMERGENCY', 2);
+  await admit('KH-100613', 'Paediatric ward', 3, 'Acute asthma', 'EMERGENCY', 1);
+  await admit('KH-100615', 'Intensive care unit', 1, 'Diabetic ketoacidosis', 'EMERGENCY', 2);
+  await admit(kawa, 'Medical ward A', 5, 'Kidney infection (pyelonephritis)', 'REFERRAL', 4);
+
+  // Emergency department board at Rizgary.
+  const ed = (khs: string, complaint: string, mode: string, mins: number, triage: number | null, status: 'WAITING' | 'IN_TREATMENT', obs?: object) =>
+    prisma.edVisit.create({ data: { reference: `ED-5${String(Math.floor(Math.random() * 90000) + 10000)}`, patientId: pts[khs] ?? khs, facilityId: rizgary.id, arrivalMode: mode, complaint, triage, observations: obs, status, arrivedAt: minsAgo(mins), ...(status === 'IN_TREATMENT' ? { seenAt: minsAgo(mins - 8), seenById: drAso.id } : {}) } });
+  await ed('KH-100612', 'Road traffic accident, leg injury', 'AMBULANCE', 25, 2, 'IN_TREATMENT', { pulse: 112, systolic: 104, diastolic: 66, spo2: 97, pain: 8 });
+  await ed('KH-100616', 'Chest pain for 1 hour', 'WALK_IN', 14, 2, 'WAITING', { pulse: 98, systolic: 148, diastolic: 92, spo2: 96, pain: 6 });
+  await ed('KH-100618', 'High fever and rash after tick bite', 'WALK_IN', 70, 3, 'WAITING', { pulse: 104, temperature: 39.4, spo2: 97 });
+  await ed('KH-100620', 'Abdominal pain, vomiting', 'WALK_IN', 95, 3, 'WAITING', { pulse: 92, temperature: 37.9, pain: 7 });
+  await ed('KH-100621', 'Cut to hand', 'WALK_IN', 130, 4, 'WAITING', { pain: 3 });
+  await ed('KH-100619', 'Child with cough and fever', 'WALK_IN', 6, null, 'WAITING');
+  await ed(barz, 'Dizziness', 'WALK_IN', 3, null, 'WAITING');
+
+  // Radiology worklist at Rizgary.
+  const rad = (khs: string, modality: 'XRAY' | 'CT' | 'MRI' | 'ULTRASOUND', bodyPart: string, q: string, priority: 'ROUTINE' | 'URGENT', status: 'ORDERED' | 'SCHEDULED' | 'PERFORMED' | 'REPORTED', h: number, extra: object = {}) =>
+    prisma.imagingOrder.create({ data: { reference: `RAD-8${String(Math.floor(Math.random() * 90000) + 10000)}`, patientId: pts[khs] ?? khs, orderedById: khs.startsWith('KH-1006') ? drAso.id : drBarz.id, fromFacilityId: khs.startsWith('KH-1006') ? rizgary.id : ronaki, centreId: rizgary.id, modality, bodyPart, clinicalQuestion: q, priority, status, createdAt: hoursAgo(h), ...extra } });
+  await rad('KH-100612', 'XRAY', 'Left leg (tibia and fibula)', 'Road traffic accident. Deformity of left shin. Fracture?', 'URGENT', 'PERFORMED', 0.3, { performedAt: minsAgo(10) });
+  await rad('KH-100616', 'CT', 'Chest (CT pulmonary angiogram)', 'Chest pain and breathlessness. Pulmonary embolism?', 'URGENT', 'ORDERED', 0.2, { contrast: true });
+  await rad('KH-100610', 'XRAY', 'Chest', 'Pneumonia: check for improvement after 3 days of antibiotics.', 'ROUTINE', 'ORDERED', 6);
+  await rad(barz, 'ULTRASOUND', 'Abdomen', 'Raised liver tests. Fatty liver? Gallstones?', 'ROUTINE', 'SCHEDULED', 30, { scheduledAt: inDays(2) });
+  await rad('KH-100614', 'XRAY', 'Chest', 'Heart failure: fluid on the lungs?', 'ROUTINE', 'REPORTED', 100, { performedAt: hoursAgo(98), reportedAt: hoursAgo(96), reportedById: drShilan.id, findings: 'Enlarged heart. Fluid in the lower parts of both lungs and small fluid collections at both lung bases. No pneumothorax.', impression: 'Heart failure with fluid on the lungs (pulmonary oedema).' });
+
+  // National medicine register (Kurdistan Medical Control Agency). Registration numbers are made up.
+  const meds: [string, string, string, string, string, string, number, boolean, boolean][] = [
+    ['Amoxicillin', 'Amoxil', 'Capsule', '500mg', 'GSK', 'United Kingdom', 4500, false, true],
+    ['Amoxicillin and clavulanic acid', 'Augmentin', 'Tablet', '625mg', 'GSK', 'United Kingdom', 9000, false, true],
+    ['Azithromycin', 'Zithromax', 'Tablet', '500mg', 'Pfizer', 'United States', 8500, false, true],
+    ['Ceftriaxone', 'Rocephin', 'Injection', '1g', 'Roche', 'Switzerland', 6000, false, true],
+    ['Ciprofloxacin', 'Ciprobay', 'Tablet', '500mg', 'Bayer', 'Germany', 7000, false, true],
+    ['Paracetamol', 'Panadol', 'Tablet', '500mg', 'GSK', 'United Kingdom', 1500, false, true],
+    ['Ibuprofen', 'Brufen', 'Tablet', '400mg', 'Abbott', 'United States', 2500, false, true],
+    ['Metformin', 'Glucophage', 'Tablet', '500mg', 'Merck', 'Germany', 3500, false, true],
+    ['Insulin glargine', 'Lantus', 'Injection pen', '100 units/mL', 'Sanofi', 'France', 32000, false, true],
+    ['Amlodipine', 'Norvasc', 'Tablet', '5mg', 'Pfizer', 'United States', 4000, false, true],
+    ['Amlodipine', 'Norvasc', 'Tablet', '10mg', 'Pfizer', 'United States', 5500, false, true],
+    ['Atorvastatin', 'Lipitor', 'Tablet', '20mg', 'Pfizer', 'United States', 9500, false, true],
+    ['Bisoprolol', 'Concor', 'Tablet', '5mg', 'Merck', 'Germany', 5000, false, true],
+    ['Aspirin', 'Aspocid', 'Tablet', '75mg', 'Pioneer (SDI)', 'Iraq', 1000, false, true],
+    ['Clopidogrel', 'Plavix', 'Tablet', '75mg', 'Sanofi', 'France', 14000, false, true],
+    ['Omeprazole', 'Losec', 'Capsule', '20mg', 'AstraZeneca', 'Sweden', 4500, false, true],
+    ['Salbutamol', 'Ventolin', 'Inhaler', '100mcg', 'GSK', 'United Kingdom', 6000, false, true],
+    ['Levothyroxine', 'Euthyrox', 'Tablet', '50mcg', 'Merck', 'Germany', 3000, false, true],
+    ['Morphine sulfate', 'MST Continus', 'Tablet', '10mg', 'Napp', 'United Kingdom', 12000, true, true],
+    ['Tramadol', 'Tramal', 'Capsule', '50mg', 'Grünenthal', 'Germany', 4000, true, false],
+    ['Diazepam', 'Valium', 'Tablet', '5mg', 'Roche', 'Switzerland', 2500, true, true],
+    ['Hydrocortisone', 'Dermacort', 'Cream', '1%', 'Pioneer (SDI)', 'Iraq', 2000, false, false],
+    ['Emollient', 'Diprobase', 'Cream', '500g', 'Bayer', 'Germany', 8000, false, false],
+    ['Oral rehydration salts', 'ORS', 'Powder sachet', '20.5g', 'Samarra Drug Industries', 'Iraq', 500, false, true],
+  ];
+  const medIds: Record<string, string> = {};
+  let n = 1100;
+  for (const [genericName, brandName, form, strength, manufacturer, country, price, controlled, essential] of meds) {
+    n += 13;
+    const m = await prisma.medicine.create({ data: { registrationNo: `KMCA-${n}`, genericName, brandName, form, strength, manufacturer, country, officialPriceIQD: price, controlled, essential } });
+    medIds[`${genericName} ${strength}`] = m.id;
+    await prisma.medicineBatch.createMany({ data: [
+      { medicineId: m.id, batchNo: `B${n}A`, expiresOn: inDays(500 + (n % 300)) },
+      { medicineId: m.id, batchNo: `B${n}B`, expiresOn: inDays(60 + (n % 50)) },
+    ] });
+  }
+  // A recalled batch and a suspended product, as the Ministry would issue.
+  await prisma.medicineBatch.updateMany({ where: { batchNo: 'B1191A' }, data: { status: 'RECALLED', note: 'Recalled 2 December 2026: tablets failed the dissolution test at the border quality control laboratory.' } });
+  await prisma.medicine.update({ where: { id: medIds['Tramadol 50mg']! }, data: { status: 'SUSPENDED', statusNote: 'Suspended pending investigation of diversion. Do not sell.' } });
+
+  // Stock at Shifa Pharmacy (private) and Rizgary Hospital Pharmacy (government).
+  const shifa = (await prisma.facility.findUniqueOrThrow({ where: { slug: 'shifa' } })).id;
+  const batches = await prisma.medicineBatch.findMany();
+  const stock = async (facilityId: string, key: string, which: 'A' | 'B', quantity: number, reorderLevel = 20) => {
+    const medicineId = medIds[key]!;
+    const b = batches.find((x) => x.medicineId === medicineId && x.batchNo.endsWith(which))!;
+    await prisma.stockItem.create({ data: { facilityId, medicineId, batchNo: b.batchNo, expiresOn: b.expiresOn, quantity, reorderLevel } });
+  };
+  for (const [key, which, q] of [['Amoxicillin 500mg', 'A', 140], ['Paracetamol 500mg', 'A', 320], ['Ibuprofen 400mg', 'A', 45], ['Metformin 500mg', 'A', 12], ['Amlodipine 10mg', 'A', 64], ['Amlodipine 5mg', 'A', 0], ['Atorvastatin 20mg', 'A', 38], ['Omeprazole 20mg', 'A', 90], ['Salbutamol 100mcg', 'B', 16], ['Levothyroxine 50mcg', 'A', 30], ['Hydrocortisone 1%', 'A', 22], ['Emollient 500g', 'A', 18], ['Aspirin 75mg', 'A', 6], ['Azithromycin 500mg', 'B', 25]] as const) {
+    await stock(shifa, key, which, q);
+  }
+  for (const [key, which, q] of [['Ceftriaxone 1g', 'A', 600], ['Insulin glargine 100 units/mL', 'A', 80], ['Morphine sulfate 10mg', 'A', 40], ['Oral rehydration salts 20.5g', 'A', 1500], ['Paracetamol 500mg', 'A', 2400], ['Clopidogrel 75mg', 'A', 15], ['Bisoprolol 5mg', 'A', 9]] as const) {
+    await stock(rizgaryPharmacy.id, key, which, q, 50);
+  }
+
+  // Disease surveillance reports over the last month.
+  const reports: [string, string, 'SUSPECTED' | 'CONFIRMED', number][] = [
+    ['KH-100618', 'Crimean-Congo haemorrhagic fever', 'SUSPECTED', 0], ['KH-100620', 'Cholera', 'CONFIRMED', 2], ['KH-100619', 'Measles', 'CONFIRMED', 4],
+    ['KH-100621', 'Brucellosis', 'CONFIRMED', 6], ['KH-100610', 'Tuberculosis', 'CONFIRMED', 9], ['KH-100613', 'Hepatitis A', 'CONFIRMED', 11],
+    ['KH-100612', 'Leishmaniasis', 'SUSPECTED', 14], ['KH-100616', 'Typhoid fever', 'CONFIRMED', 17], ['KH-100611', 'Brucellosis', 'SUSPECTED', 20],
+    ['KH-100615', 'Measles', 'SUSPECTED', 22], ['KH-100617', 'Crimean-Congo haemorrhagic fever', 'CONFIRMED', 25], ['KH-100614', 'Cholera', 'SUSPECTED', 27],
+  ];
+  const govOf = (khs: string) => people.find((p) => p[0] === khs)![6];
+  let r = 4100;
+  for (const [khs, disease, certainty, d] of reports) {
+    r += 17;
+    await prisma.diseaseNotification.create({ data: { reference: `NOT-${r}`, disease, certainty, patientId: pts[khs]!, facilityId: rizgary.id, reportedById: drAso.id, governorate: govOf(khs), onsetDate: daysAgo(d + 2), createdAt: daysAgo(d) } });
+  }
+  console.log('National demo data loaded: Rizgary hospital (doctor KRG-MD-30115), radiologist KRG-RD-60231, Ministry KRG-MOH-00001.');
+}

@@ -66,3 +66,30 @@ export function verifyTotp(base32Secret: string | null | undefined, code: string
   const step = Math.floor(now / 1000 / 30);
   return [-1, 0, 1].some((d) => hotp(secret, step + d) === code);
 }
+
+/** New random TOTP secret, base32 (160 bits), for an authenticator app. */
+export function newTotpSecret(): string {
+  const bytes = randomBytes(20);
+  let bits = 0;
+  let value = 0;
+  let out = '';
+  for (const b of bytes) {
+    value = (value << 8) | b;
+    bits += 8;
+    while (bits >= 5) {
+      out += B32[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += B32[(value << (5 - bits)) & 31];
+  return out;
+}
+
+/** Readable one-time password, e.g. "kx7m-p2qd-9wte". */
+export function tempPassword(): string {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const buf = randomBytes(12);
+  let s = '';
+  for (let i = 0; i < 12; i++) s += chars[buf[i]! % chars.length] + (i === 3 || i === 7 ? '-' : '');
+  return s;
+}

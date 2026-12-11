@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ClientIp, ClinicianOnly, CurrentUser } from '../auth/decorators';
 import type { AuthUser } from '../auth/auth.types';
 import { CLINICAL, StaffRoleGuard, StaffRoles } from '../staff/staff-role.guard';
-import { LabOrderDto, PrescribeDto, ReferralDecisionDto, ReferralDto } from './orders.dto';
+import { DiseaseNotificationDto, ImagingOrderDto, LabOrderDto, NOTIFIABLE, PrescribeDto, ReferralDecisionDto, ReferralDto } from './orders.dto';
 import { OrdersService } from './orders.service';
 
 @ApiTags('clinician orders')
@@ -28,6 +28,21 @@ export class OrdersController {
   @Post('patients/:id/prescriptions')
   prescribe(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: PrescribeDto, @ClientIp() ip?: string) {
     return this.svc.prescribe(u, id, dto, ip);
+  }
+
+  @Post('patients/:id/imaging-orders')
+  orderImaging(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ImagingOrderDto, @ClientIp() ip?: string) {
+    return this.svc.orderImaging(u, id, dto, ip);
+  }
+
+  @Get('notifiable-diseases')
+  notifiable() {
+    return NOTIFIABLE;
+  }
+
+  @Post('patients/:id/disease-notifications')
+  notify(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: DiseaseNotificationDto, @ClientIp() ip?: string) {
+    return this.svc.notifyDisease(u, id, dto, ip);
   }
 
   @Post('patients/:id/lab-orders')

@@ -45,14 +45,17 @@ export class ClinicianService {
    */
   async hasCareRelationship(user: AuthUser, patientId: string): Promise<boolean> {
     const facilityIds = await this.facilityIds(user.profileId);
-    const [appt, convo, glass] = await Promise.all([
+    const [appt, convo, glass, ed, adm] = await Promise.all([
       this.prisma.appointment.count({ where: { patientId, OR: [{ clinicianId: user.profileId }, { facilityId: { in: facilityIds } }] } }),
       this.prisma.conversation.count({ where: { patientId, facilityId: { in: facilityIds } } }),
       this.prisma.auditEvent.count({
         where: { actorId: user.userId, patientId, action: 'break-glass', createdAt: { gt: new Date(Date.now() - BREAK_GLASS_HOURS * 3600_000) } },
       }),
+      // Arriving at this hospital's emergency department, or being admitted here, makes the patient this team's patient.
+      this.prisma.edVisit.count({ where: { patientId, facilityId: { in: facilityIds } } }),
+      this.prisma.admission.count({ where: { patientId, facilityId: { in: facilityIds } } }),
     ]);
-    return appt + convo + glass > 0;
+    return appt + convo + glass + ed + adm > 0;
   }
 
   private async requireCare(user: AuthUser, patientId: string) {

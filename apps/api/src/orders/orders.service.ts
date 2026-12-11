@@ -6,7 +6,8 @@ import { StaffService } from '../staff/staff.service';
 import { iraqDateLabel, reference } from '../staff/staff-role.guard';
 import { ClinicianService } from '../clinician/clinician.service';
 import type { AuthUser } from '../auth/auth.types';
-import type { LabOrderDto, PrescribeDto, ReferralDecisionDto, ReferralDto } from './orders.dto';
+import type { DiseaseNotificationDto, ImagingOrderDto, LabOrderDto, PrescribeDto, ReferralDecisionDto, ReferralDto } from './orders.dto';
+import { MODALITY_LABEL } from '../radiology/radiology.service';
 
 /** Clinical orders: electronic prescriptions, lab tests and referrals. */
 @Injectable()
@@ -26,9 +27,9 @@ export class OrdersService {
 
   /** Facilities a clinician can send to: pharmacies, labs, hospitals and clinics. */
   async directory(kind: string) {
-    const kinds: FacilityKind[] = kind === 'pharmacy' ? ['PHARMACY'] : kind === 'lab' ? ['LAB'] : ['HOSPITAL', 'CLINIC', 'HEALTH_CENTRE', 'IMAGING'];
-    const rows = await this.prisma.facility.findMany({ where: { kind: { in: kinds } }, orderBy: [{ city: 'asc' }, { name: 'asc' }] });
-    return rows.map((f) => ({ id: f.id, name: f.name, typeLabel: f.typeLabel, sector: f.sector, city: f.city }));
+    const kinds: FacilityKind[] = kind === 'pharmacy' ? ['PHARMACY'] : kind === 'lab' ? ['LAB'] : kind === 'imaging' ? ['IMAGING', 'HOSPITAL'] : ['HOSPITAL', 'CLINIC', 'HEALTH_CENTRE', 'IMAGING'];
+    const rows = await this.prisma.facility.findMany({ where: { kind: { in: kinds }, active: true }, orderBy: [{ governorate: 'asc' }, { city: 'asc' }, { name: 'asc' }] });
+    return rows.map((f) => ({ id: f.id, name: f.name, typeLabel: f.typeLabel, sector: f.sector, city: f.city, governorate: f.governorate }));
   }
 
   async prescribe(user: AuthUser, patientId: string, dto: PrescribeDto, ip?: string) {
@@ -80,6 +81,39 @@ export class OrdersService {
     return { id: o.id, reference: o.reference, lab: lab.name };
   }
 
+  async orderImaging(user: AuthUser, patientId: string, dto: ImagingOrderDto, ip?: string) {
+    await this.requireCare(user, patientId);
+    const centre = await this.prisma.facility.findUnique({ where: { id: dto.centreId } });
+    if (!centre || !['IMAGING', 'HOSPITAL'].includes(centre.kind)) throw new BadRequestException('Choose an imaging department');
+    if (dto.pregnancyStatus === 'PREGNANT' && ['XRAY', 'CT', 'FLUOROSCOPY', 'MAMMOGRAPHY'].includes(dto.modality)) {
+      throw new BadRequestException('This scan uses X-rays and the patient is pregnant. Discuss with a radiologist or choose ultrasound or MRI.');
+    }
+    const { primary } = await this.staff.profile(user.profileId);
+    const o = await this.prisma.imagingOrder.create({
+      data: {
+        reference: reference('RAD'), patientId, orderedById: user.profileId, fromFacilityId: primary?.id ?? null, centreId: centre.id, modality: dto.modality,
+        bodyPart: dto.bodyPart.trim(), clinicalQuestion: dto.clinicalQuestion.trim(), priority: dto.priority, contrast: !!dto.contrast, pregnancyStatus: dto.pregnancyStatus ?? null,
+      },
+    });
+    await this.audit.record({ actor: user, action: 'order-imaging', resource: 'imaging-order', resourceId: o.id, patientId, ip });
+    return { id: o.id, reference: o.reference, centre: centre.name };
+  }
+
+  /** Report a notifiable disease to the Directorate of Health (public health surveillance). */
+  async notifyDisease(user: AuthUser, patientId: string, dto: DiseaseNotificationDto, ip?: string) {
+    await this.requireCare(user, patientId);
+    const { primary } = await this.staff.profile(user.profileId);
+    if (!primary) throw new BadRequestException('Your account is not linked to a facility');
+    const n = await this.prisma.diseaseNotification.create({
+      data: {
+        reference: reference('NOT'), disease: dto.disease, certainty: dto.certainty, patientId, facilityId: primary.id, reportedById: user.profileId,
+        governorate: primary.governorate, onsetDate: dto.onsetDate ? new Date(dto.onsetDate) : null, notes: dto.notes?.trim() || null,
+      },
+    });
+    await this.audit.record({ actor: user, action: 'notify', resource: 'disease-notification', resourceId: n.id, patientId, ip });
+    return { id: n.id, reference: n.reference, governorate: n.governorate };
+  }
+
   async refer(user: AuthUser, patientId: string, dto: ReferralDto, ip?: string) {
     await this.requireCare(user, patientId);
     const to = await this.prisma.facility.findUnique({ where: { id: dto.toFacilityId } });
@@ -105,14 +139,16 @@ export class OrdersService {
   /** Everything ordered for a patient: lab tests, referrals and electronic prescriptions. */
   async patientOrders(user: AuthUser, patientId: string) {
     await this.requireCare(user, patientId);
-    const [labs, refs, rx] = await Promise.all([
+    const [labs, refs, rx, scans] = await Promise.all([
       this.prisma.labOrder.findMany({ where: { patientId }, include: { lab: true, orderedBy: true }, orderBy: { createdAt: 'desc' }, take: 20 }),
       this.prisma.referral.findMany({ where: { patientId }, include: { toFacility: true, fromClinician: true }, orderBy: { createdAt: 'desc' }, take: 20 }),
       this.prisma.prescriptionRequest.findMany({ where: { patientId }, include: { pharmacy: true, items: { include: { prescription: true } } }, orderBy: { createdAt: 'desc' }, take: 20 }),
+      this.prisma.imagingOrder.findMany({ where: { patientId }, include: { centre: true }, orderBy: { createdAt: 'desc' }, take: 20 }),
     ]);
     return {
       labs: labs.map((o) => ({ id: o.id, reference: o.reference, tests: o.tests, status: o.status, priority: o.priority, lab: o.lab.name, by: o.orderedBy.fullName, createdAt: o.createdAt, results: o.results })),
       referrals: refs.map((r) => ({ id: r.id, reference: r.reference, specialty: r.specialty, to: r.toFacility.name, status: r.status, urgency: r.urgency, by: r.fromClinician.fullName, createdAt: r.createdAt })),
+      imaging: scans.map((o) => ({ id: o.id, reference: o.reference, modality: MODALITY_LABEL[o.modality], bodyPart: o.bodyPart, status: o.status, priority: o.priority, centre: o.centre.name, createdAt: o.createdAt, impression: o.impression, critical: o.critical })),
       prescriptions: rx.map((r) => ({ id: r.id, status: r.status, source: r.source, pharmacy: r.pharmacy?.name ?? null, createdAt: r.createdAt, medicines: r.items.map((i) => `${i.prescription.medicationName} ${i.prescription.dose}`) })),
     };
   }

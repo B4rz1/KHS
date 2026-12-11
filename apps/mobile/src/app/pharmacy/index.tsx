@@ -39,6 +39,12 @@ export default function Pharmacy() {
           {s?.pharmacy ? <Text color={colors.muted}>{tc(s.pharmacy.address?.includes(s.pharmacy.city) ? s.pharmacy.address : [s.pharmacy.address, s.pharmacy.city].filter(Boolean).join(', '))}</Text> : null}
         </View>
         <Notice tone="info">{t('pharmacy.intro')}</Notice>
+        {!wide ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            <Button title={t('stock.title')} kind="secondary" small onPress={() => router.push('/pharmacy/stock')} />
+            <Button title={t('medcheck.title')} kind="secondary" small onPress={() => router.push('/pharmacy/check')} />
+          </View>
+        ) : null}
         <Field label={t('pharmacy.search')} value={q} onChangeText={setQ} placeholder={t('pharmacy.searchPlaceholder')} />
         <StatusTabs<Status>
           value={tab}

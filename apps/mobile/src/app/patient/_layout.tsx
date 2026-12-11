@@ -28,6 +28,8 @@ function PatientFrame() {
         { href: '/patient/record', label: t('record.title'), icon: 'record', match: ['/patient/pacs'] },
       ]}
       extra={[
+        { href: '/patient/care', label: t('home.tileCare'), icon: 'activity' },
+        { href: '/patient/check-medicine', label: t('home.quickCheckMedicine'), icon: 'shield' },
         { href: '/patient/emergency-card', label: t('home.emergencyCard'), icon: 'medkit' },
         { href: '/patient/profile', label: t('menu.profile'), icon: 'user' },
         { href: '/patient/subscription', label: t('menu.subscription'), icon: 'card' },

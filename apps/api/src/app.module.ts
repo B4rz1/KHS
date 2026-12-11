@@ -32,6 +32,11 @@ function webDist(): string | null {
 
 const web = webDist();
 
+import { RadiologyModule } from './radiology/radiology.module';
+import { MedicinesModule } from './medicines/medicines.module';
+import { MinistryModule } from './ministry/ministry.module';
+import { CareModule } from './care/care.controller';
+import { FhirModule } from './fhir/fhir.controller';
 @Module({
   imports: [
     ConfigModule,
@@ -52,6 +57,11 @@ const web = webDist();
     ClinicianModule,
     PharmacyModule,
     LabModule,
+    RadiologyModule,
+    MedicinesModule,
+    MinistryModule,
+    CareModule,
+    FhirModule,
     RegistrationModule,
   ],
   controllers: [HealthController],

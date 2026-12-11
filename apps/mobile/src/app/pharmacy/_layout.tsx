@@ -9,7 +9,11 @@ export default function PharmacyLayout() {
   const t = useT();
   return (
     <StaffGate roles={['PHARMACIST']}>
-      <AppShell home="/pharmacy" subtitle={t('pharmacy.appName')} items={[{ href: '/pharmacy', label: t('pharmacy.queue'), icon: 'pill' }]}>
+      <AppShell home="/pharmacy" subtitle={t('pharmacy.appName')} items={[
+        { href: '/pharmacy', label: t('pharmacy.queue'), icon: 'pill' },
+        { href: '/pharmacy/stock', label: t('stock.title'), icon: 'box' },
+        { href: '/pharmacy/check', label: t('medcheck.title'), icon: 'shield' },
+      ]}>
         <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgMid } }} />
       </AppShell>
     </StaffGate>
