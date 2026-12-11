@@ -12,8 +12,8 @@ import { colors, Icon, Text } from '@/ui';
  * 1. sunrise over the mountains of Kurdistan, "Welcome back, <first name>";
  * 2. Erbil Citadel from the air;
  * 3. the Kurdistan flag, then the KHS title and "Your health, your Kurdistan".
- * Three segments at the top show progress. "Skip" is always there, a tap anywhere moves on,
- * and the film moves on by itself when it ends. It can be turned off in Profile.
+ * Three segments at the top show progress. "Skip" is the only way to leave early;
+ * otherwise the film plays to the end and moves on by itself. It can be turned off in Profile.
  */
 
 const TOTAL = 12200;
@@ -87,7 +87,7 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
     main.start();
     const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 24000, easing: Easing.linear, useNativeDriver: NATIVE }));
     loop.start();
-    // When the film ends it moves on by itself; a tap anywhere moves on sooner.
+    // When the film ends it moves on by itself; Skip moves on sooner.
     const id = setTimeout(finish, TOTAL);
     return () => { main.stop(); loop.stop(); clearTimeout(id); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -127,7 +127,7 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
   };
 
   return (
-    <Pressable onPress={finish} accessible={false} style={{ flex: 1, backgroundColor: '#000', overflow: 'hidden' }}>
+    <View style={{ flex: 1, backgroundColor: '#000', overflow: 'hidden' }}>
       {/* 1. Sunrise over the mountains: a slow push in and drift. */}
       <Shot photo={shots[0]!} W={W} H={H} onLoad={onLoad} opacity={shotOpacity(0)}
         scale={lin(0, 4000, 1.04, 1.2)} tx={lin(0, 4000, W * 0.025, -W * 0.025)} ty={lin(0, 4000, 0, -H * 0.01)} />
@@ -218,6 +218,6 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
           <Icon name="forward" size={16} color={colors.white} strokeWidth={2.6} />
         </Pressable>
       </View>
-    </Pressable>
+    </View>
   );
 }
