@@ -31,8 +31,8 @@ export const colors = {
   textSoft: '#3B4A53',
   muted: '#4C6272',
   muted2: '#4C6272',
-  border: '#D8DDE0',
-  border2: '#E8EDEE',
+  border: '#DCE3E7',
+  border2: '#E9EEF1',
   borderStrong: '#AEB7BD',
   inputBorder: '#4C6272',
   white: '#FFFFFF',
@@ -43,9 +43,9 @@ export const colors = {
   headerTo: '#004B28',
 
   /** Page background. */
-  bgFrom: '#F0F4F5',
-  bgMid: '#F0F4F5',
-  bgTo: '#F0F4F5',
+  bgFrom: '#F3F6F8',
+  bgMid: '#F3F6F8',
+  bgTo: '#F3F6F8',
 
   warnBg: '#FFF4D6',
   warnFg: '#6B4A00',
@@ -71,7 +71,7 @@ export const tileGradients = {
   documents: ['#00703C', '#00703C'],
 } as const;
 
-export const radii = { sm: 4, md: 6, lg: 8, xl: 8, pill: 999 } as const;
+export const radii = { sm: 6, md: 10, lg: 14, xl: 20, pill: 999 } as const;
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 /** Breakpoints for phone, tablet and desktop layouts. */

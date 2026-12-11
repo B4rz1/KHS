@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { PressableScale } from './Pressable';
 import { Text } from './Text';
-import { colors } from './theme';
+import { colors, shadow } from './theme';
 
 export interface ListRow {
   key: string;
@@ -18,19 +18,19 @@ export interface ListRow {
 /** A white panel of tappable rows separated by thin lines (the classic public-service link list). */
 export function LinkList({ rows }: { rows: ListRow[] }) {
   return (
-    <View style={{ backgroundColor: colors.white, borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+    <View style={[{ backgroundColor: colors.white, borderRadius: 14, borderWidth: 1, borderColor: colors.border2, overflow: 'hidden' }, shadow(1)]}>
       {rows.map((r, i) => (
         <Fragment key={r.key}>
-          {i > 0 ? <View style={{ height: 1, backgroundColor: colors.border, marginStart: r.icon ? 60 : 16 }} /> : null}
+          {i > 0 ? <View style={{ height: 1, backgroundColor: colors.border2, marginStart: r.icon ? 72 : 16 }} /> : null}
           <PressableScale onPress={r.onPress} accessibilityRole="link" accessibilityLabel={r.subtitle ? `${r.title}. ${r.subtitle}` : r.title}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 16, paddingVertical: 12 }}>
             {r.icon ? (
-              <View style={{ width: 30, alignItems: 'center' }}>
-                <Icon name={r.icon} color={r.danger ? colors.emergency : colors.primary} size={24} />
+              <View style={{ width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: r.danger ? colors.badBg : colors.primaryTint }}>
+                <Icon name={r.icon} color={r.danger ? colors.emergency : colors.primary} size={21} />
               </View>
             ) : null}
             <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="bodyStrong" color={r.danger ? colors.emergency : colors.link}>{r.title}</Text>
+              <Text variant="bodyStrong" color={r.danger ? colors.emergency : colors.text}>{r.title}</Text>
               {r.subtitle ? <Text variant="small" color={colors.muted}>{r.subtitle}</Text> : null}
             </View>
             {r.right ? <Text variant="smallStrong" color={colors.muted}>{r.right}</Text> : null}

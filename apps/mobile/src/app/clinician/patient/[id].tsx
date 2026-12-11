@@ -5,7 +5,10 @@ import { Linking, Pressable, TextInput, View } from 'react-native';
 import { api, ApiError } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import type { Profile, RecordSection } from '@/lib/queries';
-import { Avatar, Button, Card, Chip, colors, ErrorView, Field, Icon, Loading, Screen, SectionTitle, Text } from '@/ui';
+import { Avatar, Button, Card, Chip, colors, ErrorView, Field, Icon, Loading, Screen, StatusTabs, Text } from '@/ui';
+import { VaccinationPanel, VitalsPanel, VitalsSummary } from '@/features/ClinicalHealth';
+
+type ChartTab = 'summary' | 'vitals' | 'vax' | 'record';
 import { DiseaseForm, ImagingForm, LabOrderForm, OrderNotice, OrdersSummary, PrescribeForm, ReferralForm } from '@/features/OrderForms';
 
 const ENTRY_SECTIONS: [string, string][] = [
@@ -21,6 +24,7 @@ export default function ClinicianPatient() {
   const q = useQuery({ queryKey: ['clinician', 'patient', id], queryFn: () => api<{ profile: Profile; record: RecordSection[] }>(`/clinician/patients/${id}`), retry: false });
   const needsGlass = q.error instanceof ApiError && q.error.status === 403;
   const [open, setOpen] = useState<string | null>(null);
+  const [tab, setTab] = useState<ChartTab>('summary');
   const [mode, setMode] = useState<'none' | 'entry' | 'message' | 'rx' | 'lab' | 'refer' | 'scan' | 'disease'>('none');
   const [sent, setSent] = useState<string | null>(null);
   const done = (msg: string) => { setSent(msg); setMode('none'); };
@@ -28,7 +32,7 @@ export default function ClinicianPatient() {
   if (needsGlass) return <BreakGlass id={id} onDone={() => void q.refetch()} />;
   const p = q.data?.profile;
   return (
-    <Screen back maxWidth={960}>
+    <Screen back maxWidth={1120}>
       {q.isLoading ? <Loading /> : q.isError ? <ErrorView onRetry={() => void q.refetch()} /> : null}
       {p ? (
         <>
@@ -69,9 +73,21 @@ export default function ClinicianPatient() {
               <Button title={t('orders.reportDisease')} kind="secondary" onPress={() => { setSent(null); setMode('disease'); }} />
             </View>
           ) : null}
-          <OrdersSummary patientId={id} />
-          <SectionTitle>{t('record.title')}</SectionTitle>
-          {q.data?.record.map((s) => (
+          <StatusTabs<ChartTab> value={tab} onChange={setTab} options={[
+            { key: 'summary', label: t('chart.summary') },
+            { key: 'vitals', label: t('chart.measurements') },
+            { key: 'vax', label: t('vax.title') },
+            { key: 'record', label: t('record.title') },
+          ]} />
+          {tab === 'summary' ? (
+            <>
+              <VitalsSummary id={id} onOpen={() => setTab('vitals')} />
+              <OrdersSummary patientId={id} />
+            </>
+          ) : null}
+          {tab === 'vitals' ? <VitalsPanel id={id} /> : null}
+          {tab === 'vax' ? <VaccinationPanel id={id} /> : null}
+          {tab === 'record' ? q.data?.record.map((s) => (
             <Card key={s.id} style={{ gap: 8 }}>
               <Pressable onPress={() => setOpen(open === s.id ? null : s.id)} accessibilityRole="button" accessibilityState={{ expanded: open === s.id }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 }}>
                 <Text variant="bodyStrong" style={{ flex: 1 }}>{tc(s.label)}</Text>
@@ -94,7 +110,7 @@ export default function ClinicianPatient() {
                   )
                 : null}
             </Card>
-          ))}
+          )) : null}
         </>
       ) : null}
     </Screen>

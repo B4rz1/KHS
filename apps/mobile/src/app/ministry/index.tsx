@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
-import { Button, Card, colors, ErrorView, LinkList, Loading, Meter, PressableScale, Screen, SectionTitle, Stat, StatGrid, Text, useLayout } from '@/ui';
+import { api } from '@/lib/api';
+import { BarList, Button, Card, ColumnChart, colors, ErrorView, LinkList, Loading, Meter, PressableScale, Screen, SectionTitle, Stat, StatGrid, Text, useLayout } from '@/ui';
 import { BrandBar } from '@/features/Shell';
 import { GOVERNORATES, overviewQuery } from '@/features/ministry';
 
@@ -17,11 +18,16 @@ export default function MinistryHome() {
   const [gov, setGov] = useState<string | null>(null);
   const q = useQuery(overviewQuery(gov));
   const o = q.data;
+  const trends = useQuery({ queryKey: ['ministry', 'trends', gov], queryFn: () => api<Record<'diseases' | 'emergency' | 'admissions' | 'prescriptions', { weekStart: string; count: number }[]>>(`/ministry/trends${gov ? `?governorate=${encodeURIComponent(gov)}` : ''}`) });
+  const vax = useQuery({ queryKey: ['ministry', 'vaccination', gov], queryFn: () => api<{ children: number; upToDate: number; due: number; overdue: number; missed: { vaccine: string; name: string; children: number }[] }>(`/ministry/vaccination${gov ? `?governorate=${encodeURIComponent(gov)}` : ''}`) });
+  const { date } = useLang();
+  const wk = (x: string) => date(`${x}T00:00:00.000Z`);
+  const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
   const n = (x: number) => d(x.toLocaleString('en'));
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar subtitle={t('ministry.appName')} /> : null}
-      <Screen maxWidth={1240} refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
+      <Screen maxWidth={1240} refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void trends.refetch(); void vax.refetch(); }}>
         <View style={{ gap: 4 }}>
           <Text color={colors.muted}>{t('ministry.krg')}</Text>
           <Text variant={wide ? 'display' : 'h1'} accessibilityRole="header">{gov ? t('ministry.govTitle', { g: tc(gov) }) : t('ministry.nationalTitle')}</Text>
@@ -31,7 +37,7 @@ export default function MinistryHome() {
             const on = g === gov;
             return (
               <PressableScale key={g ?? 'all'} onPress={() => setGov(g)} accessibilityRole="tab" accessibilityState={{ selected: on }}
-                style={{ minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 20, borderWidth: 2, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.white }}>
+                style={{ minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 20, borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.white }}>
                 <Text variant="smallStrong" color={on ? colors.white : colors.text}>{g ? tc(g) : t('ministry.allRegion')}</Text>
               </PressableScale>
             );
@@ -42,18 +48,61 @@ export default function MinistryHome() {
           <>
             <SectionTitle>{t('ministry.pressureNow')}</SectionTitle>
             <StatGrid>
-              <Stat label={t('ministry.bedOccupancy')} value={`${d(String(o.beds.occupancy))}%`} hint={t('ministry.bedsLine', { occ: n(o.beds.occupied), total: n(o.beds.total) })} tone={o.beds.occupancy >= 90 ? 'bad' : o.beds.occupancy >= 75 ? 'warn' : 'good'} />
-              <Stat label={t('ministry.edWaiting')} value={n(o.emergency.waiting)} hint={t('ministry.edTreating', { n: n(o.emergency.inTreatment) })} tone={o.emergency.waiting > 20 ? 'bad' : 'default'} />
-              <Stat label={t('ministry.inpatients')} value={n(o.admitted)} />
-              <Stat label={t('ministry.notifications30')} value={n(o.diseases.reduce((a, x) => a + x.count, 0))} tone={o.diseases.length ? 'warn' : 'good'} onPress={() => router.push('/ministry/surveillance')} />
+              <Stat icon="bed" label={t('ministry.bedOccupancy')} value={`${d(String(o.beds.occupancy))}%`} hint={t('ministry.bedsLine', { occ: n(o.beds.occupied), total: n(o.beds.total) })} tone={o.beds.occupancy >= 90 ? 'bad' : o.beds.occupancy >= 75 ? 'warn' : 'good'} />
+              <Stat icon="ambulance" label={t('ministry.edWaiting')} value={n(o.emergency.waiting)} hint={t('ministry.edTreating', { n: n(o.emergency.inTreatment) })} tone={o.emergency.waiting > 20 ? 'bad' : 'default'} />
+              <Stat icon="users" label={t('ministry.inpatients')} value={n(o.admitted)} />
+              <Stat icon="activity" label={t('ministry.notifications30')} value={n(o.diseases.reduce((a, x) => a + x.count, 0))} tone={o.diseases.length ? 'warn' : 'good'} onPress={() => router.push('/ministry/surveillance')} />
             </StatGrid>
             <SectionTitle>{t('ministry.waitingFor')}</SectionTitle>
             <StatGrid>
-              <Stat label={t('ministry.referralsOpen')} value={n(o.waiting.referrals)} />
-              <Stat label={t('ministry.labPending')} value={n(o.waiting.lab)} />
-              <Stat label={t('ministry.imagingPending')} value={n(o.waiting.imaging)} />
-              <Stat label={t('ministry.rx30')} value={n(o.prescriptions.issued30)} hint={t('ministry.rxCollected', { n: n(o.prescriptions.collected30) })} />
+              <Stat icon="send" label={t('ministry.referralsOpen')} value={n(o.waiting.referrals)} />
+              <Stat icon="flask" label={t('ministry.labPending')} value={n(o.waiting.lab)} />
+              <Stat icon="xray" label={t('ministry.imagingPending')} value={n(o.waiting.imaging)} />
+              <Stat icon="pill" label={t('ministry.rx30')} value={n(o.prescriptions.issued30)} hint={t('ministry.rxCollected', { n: n(o.prescriptions.collected30) })} />
             </StatGrid>
+            <View style={{ flexDirection: desktop ? 'row' : 'column', gap: 16 }}>
+              <Card style={{ flex: 1, gap: 8 }}>
+                <Text variant="h3">{t('dash.edWeekly')}</Text>
+                <Text variant="small" color={colors.muted}>{t('dash.last12Weeks')}</Text>
+                {trends.data ? <ColumnChart data={trends.data.emergency.map((x) => ({ label: x.weekStart, value: x.count }))} color={colors.link} digits={d} xLabel={wk} /> : <Loading />}
+              </Card>
+              <Card style={{ flex: 1, gap: 8 }}>
+                <Text variant="h3">{t('dash.diseasesWeekly')}</Text>
+                <Text variant="small" color={colors.muted}>{t('dash.last12Weeks')}</Text>
+                {trends.data ? <ColumnChart data={trends.data.diseases.map((x) => ({ label: x.weekStart, value: x.count }))} color="#B35C00" digits={d} xLabel={wk} /> : <Loading />}
+              </Card>
+            </View>
+            {vax.data ? (
+              <>
+                <SectionTitle>{t('dash.vaxCoverage')}</SectionTitle>
+                <View style={{ flexDirection: desktop ? 'row' : 'column', gap: 16 }}>
+                  <Card style={{ flex: 1, gap: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                      <Text variant="display">{d(String(pct(vax.data.upToDate, vax.data.children)))}%</Text>
+                      <Text color={colors.muted}>{t('dash.vaxUpToDate', { n: n(vax.data.upToDate), total: n(vax.data.children) })}</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden', gap: 2, backgroundColor: colors.white }} accessibilityLabel={t('dash.vaxSplit', { a: n(vax.data.upToDate), b: n(vax.data.due), c: n(vax.data.overdue) })}>
+                      {vax.data.upToDate ? <View style={{ flex: vax.data.upToDate, backgroundColor: colors.primary }} /> : null}
+                      {vax.data.due ? <View style={{ flex: vax.data.due, backgroundColor: '#ED8B00' }} /> : null}
+                      {vax.data.overdue ? <View style={{ flex: vax.data.overdue, backgroundColor: colors.emergency }} /> : null}
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
+                      {([['vax.upToDate', vax.data.upToDate, colors.primary], ['vax.statusDUE', vax.data.due, '#ED8B00'], ['vax.statusOVERDUE', vax.data.overdue, colors.emergency]] as const).map(([k, v, c]) => (
+                        <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c }} />
+                          <Text variant="small">{t(k)} <Text variant="smallStrong">{n(v)}</Text></Text>
+                        </View>
+                      ))}
+                    </View>
+                    <Text variant="caption" color={colors.muted}>{t('dash.vaxNote')}</Text>
+                  </Card>
+                  <Card style={{ flex: 1, gap: 12 }}>
+                    <Text variant="h3">{t('dash.vaxMissed')}</Text>
+                    {vax.data.missed.length ? <BarList rows={vax.data.missed.slice(0, 6).map((m) => ({ key: m.vaccine, label: tc(m.name), value: m.children }))} color={colors.emergency} digits={d} /> : <Text color={colors.muted}>{t('dash.vaxNoneMissed')}</Text>}
+                  </Card>
+                </View>
+              </>
+            ) : null}
             <View style={{ flexDirection: desktop ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
               <View style={{ flex: 1, gap: 12, alignSelf: 'stretch' }}>
                 <SectionTitle>{t('ministry.facilities')}</SectionTitle>
@@ -81,12 +130,7 @@ export default function MinistryHome() {
                 <SectionTitle>{t('ministry.topDiseases')}</SectionTitle>
                 <Card style={{ gap: 10 }}>
                   {o.diseases.length === 0 ? <Text color={colors.muted}>{t('ministry.noReports')}</Text> : null}
-                  {o.diseases.slice(0, 6).map((x) => (
-                    <View key={x.disease} style={{ gap: 4 }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text>{tc(x.disease)}</Text><Text variant="bodyStrong">{n(x.count)}</Text></View>
-                      <Meter value={x.count} max={Math.max(...o.diseases.map((y) => y.count))} color={colors.link} />
-                    </View>
-                  ))}
+                  <BarList rows={o.diseases.slice(0, 6).map((x) => ({ key: x.disease, label: tc(x.disease), value: x.count }))} color={colors.link} digits={d} />
                 </Card>
               </View>
             </View>

@@ -6,6 +6,7 @@ import { StaffRoleGuard, StaffRoles } from '../staff/staff-role.guard';
 import { BatchDto, MedicineDto, MedicineStatusDto } from '../medicines/medicines.dto';
 import { NOTIFIABLE } from '../orders/orders.dto';
 import { MinistryService } from './ministry.service';
+import { VitalsService } from '../vitals/vitals.service';
 import { ActiveDto, FacilityDto, GOVERNORATES, StaffDto } from './ministry.dto';
 
 type U = AuthUser;
@@ -18,7 +19,10 @@ const id = () => Param('id', ParseUUIDPipe);
 @UseGuards(StaffRoleGuard)
 @Controller('ministry')
 export class MinistryController {
-  constructor(private readonly svc: MinistryService) {}
+  constructor(private readonly svc: MinistryService, private readonly vitals: VitalsService) {}
+
+  @Get('vaccination') vaccination(@Query('governorate') governorate?: string) { return this.vitals.coverage({ governorate }); }
+  @Get('trends') trends(@Query('governorate') governorate?: string) { return this.svc.trends(governorate); }
 
   @Get('reference') reference() { return { governorates: GOVERNORATES, diseases: NOTIFIABLE }; }
   @Get('overview') overview(@Query('governorate') g?: string) { return this.svc.overview(g); }

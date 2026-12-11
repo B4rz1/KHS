@@ -29,6 +29,8 @@ function PatientFrame() {
       ]}
       extra={[
         { href: '/patient/care', label: t('home.tileCare'), icon: 'activity' },
+        { href: '/patient/health', label: t('health.title'), icon: 'chart' },
+        { href: '/patient/vaccinations', label: t('vax.title'), icon: 'syringe' },
         { href: '/patient/check-medicine', label: t('home.quickCheckMedicine'), icon: 'shield' },
         { href: '/patient/emergency-card', label: t('home.emergencyCard'), icon: 'medkit' },
         { href: '/patient/profile', label: t('menu.profile'), icon: 'user' },

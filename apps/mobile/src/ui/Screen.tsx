@@ -88,7 +88,7 @@ export function Loading() {
 export function ErrorView({ onRetry }: { onRetry?: () => void }) {
   const t = useT();
   return (
-    <View style={{ padding: 16, gap: 8, borderStartWidth: 5, borderStartColor: colors.emergency, backgroundColor: colors.white }}>
+    <View style={{ padding: 16, gap: 8, borderStartWidth: 4, borderStartColor: colors.emergency, backgroundColor: colors.white, borderRadius: 10 }}>
       <Text variant="bodyStrong">{t('common.error')}</Text>
       {onRetry ? (
         <Pressable onPress={onRetry} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
@@ -107,7 +107,7 @@ export function SectionTitle({ children }: { children: string }) {
 export function Notice({ tone = 'info', title, children }: { tone?: 'info' | 'warn' | 'danger' | 'ok'; title?: string; children: ReactNode }) {
   const c = { info: [colors.link, colors.infoBg], warn: ['#FFB81C', colors.warnBg], danger: [colors.emergency, colors.badBg], ok: [colors.primary, colors.okBg] }[tone];
   return (
-    <View style={{ borderStartWidth: 8, borderStartColor: c[0], backgroundColor: c[1], padding: 16, gap: 4 }}>
+    <View style={{ borderStartWidth: 4, borderStartColor: c[0], backgroundColor: c[1], padding: 16, gap: 4, borderRadius: 10 }}>
       {title ? <Text variant="bodyStrong">{title}</Text> : null}
       {typeof children === 'string' ? <Text>{children}</Text> : children}
     </View>

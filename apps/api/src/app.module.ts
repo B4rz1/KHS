@@ -37,6 +37,7 @@ import { MedicinesModule } from './medicines/medicines.module';
 import { MinistryModule } from './ministry/ministry.module';
 import { CareModule } from './care/care.controller';
 import { FhirModule } from './fhir/fhir.controller';
+import { VitalsModule } from './vitals/vitals.controller';
 @Module({
   imports: [
     ConfigModule,
@@ -62,6 +63,7 @@ import { FhirModule } from './fhir/fhir.controller';
     MinistryModule,
     CareModule,
     FhirModule,
+    VitalsModule,
     RegistrationModule,
   ],
   controllers: [HealthController],

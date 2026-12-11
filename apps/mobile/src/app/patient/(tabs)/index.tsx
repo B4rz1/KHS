@@ -5,15 +5,17 @@ import { EMERGENCY_NUMBER } from '@khs/shared';
 import { useLang, useT } from '@/lib/i18n';
 import { useAppointments, useProfile } from '@/lib/queries';
 import { useSession } from '@/lib/session';
-import { Button, Card, colors, ErrorView, Icon, LinkList, Notice, Screen, SectionTitle, Text, useLayout } from '@/ui';
+import { Button, Card, colors, ErrorView, Icon, LinkList, Notice, Screen, SectionTitle, shadow, Text, useLayout } from '@/ui';
 import { AccountMenu } from '@/features/AccountMenu';
 import { PrivacySheet } from '@/features/PrivacySheet';
 import { BrandBar } from '@/features/Shell';
 import { personName } from '@/features/names';
 import { AppointmentWhen } from '@/features/appointment';
 import { GreetingCard } from '@/features/GreetingCard';
+import { useMyCare, useMyHealth } from '@/features/health';
+import { ActionCards, HealthGlance, ServiceGrid, useActions } from '@/features/PatientDashboard';
 
-/** Patient home: who you are, emergency help, next appointment, and links to every service. */
+/** Patient home: who you are, what needs attention, health at a glance, emergency help and every service. */
 export default function Home() {
   const t = useT();
   const { lang, tc, d } = useLang();
@@ -25,12 +27,15 @@ export default function Home() {
   const p = profile.data;
   const name = personName(p, lang, tc);
   const next = appts.data?.next;
+  const care = useMyCare();
+  const health = useMyHealth();
+  const actions = useActions(care.data, health.data);
 
   if (profile.isError) return <Screen><ErrorView onRetry={() => void profile.refetch()} /></Screen>;
 
   const accountButton = (
     <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t('menu.open')} accessibilityState={{ expanded: menu }}
-      style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderRadius: 4, borderWidth: 1, borderColor: wide ? colors.border : 'rgba(255,255,255,.5)', backgroundColor: wide ? colors.white : 'transparent' }}>
+      style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: wide ? colors.border : 'rgba(255,255,255,.5)', backgroundColor: wide ? colors.white : 'transparent' }}>
       <Icon name="user" color={wide ? colors.primary : colors.white} size={18} />
       <Text variant="smallStrong" color={wide ? colors.text : colors.white}>{p?.initials ?? ''}</Text>
       <Icon name="forward" color={wide ? colors.muted : colors.white} size={14} />
@@ -38,7 +43,7 @@ export default function Home() {
   );
 
   const emergency = (
-    <View style={{ backgroundColor: colors.white, borderRadius: 8, borderWidth: 1, borderColor: colors.border, borderTopWidth: 6, borderTopColor: colors.emergency, padding: 20, gap: 12 }}>
+    <View style={[{ backgroundColor: colors.white, borderRadius: 14, borderWidth: 1, borderColor: colors.emergencyBorder, borderTopWidth: 5, borderTopColor: colors.emergency, padding: 20, gap: 12 }, shadow(1)]}>
       <Text variant="h2">{t('home.emergencyTitle')}</Text>
       <Text color={colors.textSoft}>{d(t('home.emergencyText'))}</Text>
       <Button title={t('home.sosTitle')} kind="danger" full icon={<Icon name="alert" color={colors.white} size={18} />} onPress={() => router.push('/patient/sos')} />
@@ -70,32 +75,40 @@ export default function Home() {
     </Card>
   ) : null;
 
-  const health = (
-    <LinkList rows={[
-      { key: 'care', icon: 'activity', title: t('home.tileCare'), subtitle: t('home.hintCare'), onPress: () => router.push('/patient/care') },
-      { key: 'rx', icon: 'pill', title: t('home.tilePrescriptions'), subtitle: t('home.hintPrescriptions'), onPress: () => router.navigate('/patient/prescriptions') },
-      { key: 'ap', icon: 'calendar', title: t('home.tileAppointments'), subtitle: t('home.hintAppointments'), onPress: () => router.navigate('/patient/appointments') },
-      { key: 'lab', icon: 'flask', title: t('home.tileResults'), subtitle: t('home.hintResults'), onPress: () => router.push('/patient/record/labs') },
-      { key: 'vax', icon: 'syringe', title: t('home.tileVaccinations'), subtitle: t('home.hintVaccinations'), onPress: () => router.push('/patient/record/vax') },
-      { key: 'pmh', icon: 'heart', title: t('home.tileConditions'), subtitle: t('home.hintConditions'), onPress: () => router.push('/patient/record/pmh') },
-      { key: 'docs', icon: 'doc', title: t('home.tileDocuments'), subtitle: t('home.hintDocuments'), onPress: () => router.push('/patient/record/docs') },
+  const actionList = <ActionCards actions={actions} max={desktop ? 4 : 3} />;
+  const glance = health.data ? <HealthGlance h={health.data} /> : null;
+  const services = (
+    <ServiceGrid items={[
+      { key: 'care', icon: 'activity', title: t('home.tileCare'), subtitle: t('home.hintCare'), href: '/patient/care' },
+      { key: 'rx', icon: 'pill', title: t('home.tilePrescriptions'), subtitle: t('home.hintPrescriptions'), href: '/patient/prescriptions' },
+      { key: 'ap', icon: 'calendar', title: t('home.tileAppointments'), subtitle: t('home.hintAppointments'), href: '/patient/appointments' },
+      { key: 'health', icon: 'chart', title: t('health.title'), subtitle: t('health.hint'), href: '/patient/health' },
+      { key: 'lab', icon: 'flask', title: t('home.tileResults'), subtitle: t('home.hintResults'), href: '/patient/record/labs' },
+      { key: 'vax', icon: 'syringe', title: t('home.tileVaccinations'), subtitle: t('home.hintVaccinations'), href: '/patient/vaccinations' },
+      { key: 'pmh', icon: 'heart', title: t('home.tileConditions'), subtitle: t('home.hintConditions'), href: '/patient/record/pmh' },
+      { key: 'docs', icon: 'doc', title: t('home.tileDocuments'), subtitle: t('home.hintDocuments'), href: '/patient/record/docs' },
+      { key: 'check', icon: 'shield', title: t('home.quickCheckMedicine'), subtitle: t('home.hintCheckMedicine'), href: '/patient/check-medicine' },
     ]} />
   );
-
-  const services = (
+  const quick = (
     <LinkList rows={[
       { key: 'book', icon: 'plus', title: t('home.quickBook'), onPress: () => router.push('/patient/book') },
       { key: 'renew', icon: 'pill', title: t('home.quickRenew'), onPress: () => router.navigate('/patient/prescriptions') },
       { key: 'msg', icon: 'message', title: t('home.quickMessage'), onPress: () => router.navigate('/patient/messages') },
       { key: 'rec', icon: 'record', title: t('home.quickRecord'), onPress: () => router.navigate('/patient/record') },
-      { key: 'check', icon: 'shield', title: t('home.quickCheckMedicine'), subtitle: t('home.hintCheckMedicine'), onPress: () => router.push('/patient/check-medicine') },
     ]} />
+  );
+  const sectionHead = (title: string, href?: string) => (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 }}>
+      <SectionTitle>{title}</SectionTitle>
+      {href ? <Pressable onPress={() => router.push(href as never)} accessibilityRole="link" style={{ minHeight: 32, justifyContent: 'flex-end' }}><Text variant="smallStrong" color={colors.link}>{t('dash.seeAll')}</Text></Pressable> : null}
+    </View>
   );
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar right={accountButton} /> : null}
-      <Screen maxWidth={1120} refreshing={profile.isRefetching} onRefresh={() => { void profile.refetch(); void appts.refetch(); }}>
+      <Screen maxWidth={1120} refreshing={profile.isRefetching} onRefresh={() => { void profile.refetch(); void appts.refetch(); void care.refetch(); void health.refetch(); }}>
         {wide ? <View style={{ alignItems: 'flex-end' }}>{accountButton}</View> : null}
         <GreetingCard p={p} name={name} />
 
@@ -111,24 +124,32 @@ export default function Home() {
         {desktop ? (
           <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
             <View style={{ flex: 3, gap: 16 }}>
-              {nextCard}
-              <SectionTitle>{t('home.yourHealth')}</SectionTitle>
-              {health}
+              {sectionHead(t('dash.forYou'), '/patient/care')}
+              {actionList}
+              {glance ? sectionHead(t('dash.glance'), '/patient/health') : null}
+              {glance}
+              {sectionHead(t('home.yourHealth'))}
+              {services}
             </View>
             <View style={{ flex: 2, gap: 16 }}>
+              {nextCard}
               {emergency}
               <SectionTitle>{t('home.services')}</SectionTitle>
-              {services}
+              {quick}
             </View>
           </View>
         ) : (
           <>
             {emergency}
+            {sectionHead(t('dash.forYou'), '/patient/care')}
+            {actionList}
             {nextCard}
-            <SectionTitle>{t('home.yourHealth')}</SectionTitle>
-            {health}
-            <SectionTitle>{t('home.services')}</SectionTitle>
+            {glance ? sectionHead(t('dash.glance'), '/patient/health') : null}
+            {glance}
+            {sectionHead(t('home.yourHealth'))}
             {services}
+            <SectionTitle>{t('home.services')}</SectionTitle>
+            {quick}
           </>
         )}
         <Text variant="caption" color={colors.muted} align="center" style={{ marginTop: 8 }}>{d(t('common.demo'))}</Text>

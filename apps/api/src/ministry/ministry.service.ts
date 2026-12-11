@@ -200,4 +200,23 @@ export class MinistryService {
       patient: { fullName: n.patient.fullName, khsId: n.patient.khsId, sex: n.patient.sex, age: Math.floor((Date.now() - n.patient.dateOfBirth.getTime()) / (365.25 * DAY)), city: n.patient.city, phone: n.patient.phone },
     }));
   }
+
+  /** Weekly counts for the last 12 weeks: disease reports, emergency arrivals, admissions and prescriptions. */
+  async trends(governorate?: string) {
+    const weeks = 12;
+    const start = new Date(Date.now() - weeks * 7 * DAY);
+    const fac = governorate ? { facility: { governorate } } : {};
+    const [dis, ed, adm, rx] = await Promise.all([
+      this.prisma.diseaseNotification.findMany({ where: { createdAt: { gte: start }, ...(governorate ? { governorate } : {}) }, select: { createdAt: true } }),
+      this.prisma.edVisit.findMany({ where: { arrivedAt: { gte: start }, ...fac }, select: { arrivedAt: true } }),
+      this.prisma.admission.findMany({ where: { admittedAt: { gte: start }, ...fac }, select: { admittedAt: true } }),
+      this.prisma.prescriptionRequest.findMany({ where: { createdAt: { gte: start } }, select: { createdAt: true } }),
+    ]);
+    const bucket = (dates: Date[]) => {
+      const out = Array.from({ length: weeks }, (_, i) => ({ weekStart: new Date(start.getTime() + i * 7 * DAY).toISOString().slice(0, 10), count: 0 }));
+      for (const d of dates) { const i = Math.floor((d.getTime() - start.getTime()) / (7 * DAY)); if (i >= 0 && i < weeks) out[i]!.count++; }
+      return out;
+    };
+    return { diseases: bucket(dis.map((x) => x.createdAt)), emergency: bucket(ed.map((x) => x.arrivedAt)), admissions: bucket(adm.map((x) => x.admittedAt)), prescriptions: bucket(rx.map((x) => x.createdAt)) };
+  }
 }

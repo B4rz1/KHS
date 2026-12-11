@@ -15,3 +15,4 @@ export * from './QRCode';
 export * from './List';
 export * from './Tabs';
 export * from './Stat';
+export * from './Chart';

@@ -8,6 +8,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type FacilityKind, type Prisma, type RecordSection, type ServiceType, type Tone } from '../src/generated/prisma/client';
 import { hashPassword } from '../src/auth/crypto.util';
+import { EPI } from '../src/vitals/schedule';
 import {
   CLINIC_MESSAGES, CLINIC_PATIENTS, CLINIC_SCHEDULE, CONVERSATIONS, FACILITIES, MEDICINES, RECORD_ENTRIES, RX_REQUESTS,
 } from './demo-data';
@@ -97,6 +98,8 @@ const PRIVATE_FEES: Record<ServiceType, number> = { GENERAL: 25000, SPECIALIST: 
 async function reset() {
   // Children first.
   await prisma.auditEvent.deleteMany();
+  await prisma.observation.deleteMany();
+  await prisma.immunisation.deleteMany();
   await prisma.diseaseNotification.deleteMany();
   await prisma.stockItem.deleteMany();
   await prisma.medicineBatch.deleteMany();
@@ -162,11 +165,13 @@ async function main() {
     console.log('Demo data already present.');
     await seedPortals();
     await seedNational();
+    await seedHealth();
     return;
   }
   await seedBase();
   await seedPortals();
   await seedNational();
+  await seedHealth();
 }
 
 async function seedBase() {
@@ -681,4 +686,98 @@ async function seedNational() {
     await prisma.diseaseNotification.create({ data: { reference: `NOT-${r}`, disease, certainty, patientId: pts[khs]!, facilityId: rizgary.id, reportedById: drAso.id, governorate: govOf(khs), onsetDate: daysAgo(d + 2), createdAt: daysAgo(d) } });
   }
   console.log('National demo data loaded: Rizgary hospital (doctor KRG-MD-30115), radiologist KRG-RD-60231, Ministry KRG-MOH-00001.');
+}
+
+/** Health measurements, vaccinations and 12 weeks of activity, so trends and coverage have something to show. Idempotent. */
+async function seedHealth() {
+  const barz = await prisma.patient.findUnique({ where: { khsId: 'KH-100234' } });
+  if (!barz || (await prisma.observation.count({ where: { patientId: barz.id } }))) return;
+  const ronaki = await prisma.facility.findFirst({ where: { name: { contains: 'Ronaki' } } });
+  const hemin = await prisma.clinician.findFirst({ where: { licenceNumber: 'KRG-MD-10233' } });
+  const day = 86400_000;
+  const ago = (d: number) => new Date(Date.now() - d * day);
+  // Barz: blood pressure coming down on amlodipine, weight falling, HbA1c improving.
+  const visits: [number, number, number, number, number, number, number][] = [
+    // days ago, sys, dia, pulse, weight, glucose, hba1c
+    [360, 156, 98, 84, 91.4, 148, 7.6], [300, 151, 95, 82, 90.6, 139, 7.4], [240, 146, 93, 80, 89.8, 131, 7.1], [180, 141, 90, 78, 88.9, 127, 6.9],
+    [120, 138, 88, 76, 87.7, 122, 6.8], [75, 135, 86, 75, 86.9, 118, 6.6], [30, 133, 84, 74, 86.2, 114, 6.5], [6, 131, 83, 72, 85.8, 112, 6.4],
+  ];
+  const rows = visits.flatMap(([d, sys, dia, pulse, wt, glu, a1c]) => {
+    const takenAt = ago(d), base = { patientId: barz.id, takenAt, facilityId: ronaki?.id ?? null, clinicianId: hemin?.id ?? null };
+    const r = [
+      { ...base, code: 'BP_SYS', value: sys, unit: 'mmHg' }, { ...base, code: 'BP_DIA', value: dia, unit: 'mmHg' }, { ...base, code: 'PULSE', value: pulse, unit: 'bpm' },
+      { ...base, code: 'WEIGHT', value: wt, unit: 'kg' }, { ...base, code: 'GLUCOSE', value: glu, unit: 'mg/dL' },
+    ];
+    if (d % 60 === 0 || d === 6 || d === 75 || d === 360) r.push({ ...base, code: 'HBA1C', value: a1c, unit: '%' });
+    return r;
+  });
+  rows.push({ patientId: barz.id, takenAt: ago(6), facilityId: ronaki?.id ?? null, clinicianId: hemin?.id ?? null, code: 'HEIGHT', value: 176, unit: 'cm' });
+  rows.push({ patientId: barz.id, takenAt: ago(6), facilityId: ronaki?.id ?? null, clinicianId: hemin?.id ?? null, code: 'SPO2', value: 98, unit: '%' });
+  rows.push({ patientId: barz.id, takenAt: ago(30), facilityId: ronaki?.id ?? null, clinicianId: hemin?.id ?? null, code: 'CHOLESTEROL', value: 212, unit: 'mg/dL' });
+  rows.push({ patientId: barz.id, takenAt: ago(200), facilityId: ronaki?.id ?? null, clinicianId: hemin?.id ?? null, code: 'CHOLESTEROL', value: 238, unit: 'mg/dL' });
+  await prisma.observation.createMany({ data: rows });
+
+  // Vaccinations: Aram (5 years) is missing his 4-year boosters; a set of babies across the region.
+  const give = async (patientId: string, dob: Date, skip: (v: string, d: number, age: number) => boolean, facilityId: string | null) => {
+    const ageDays = (Date.now() - dob.getTime()) / day;
+    const data = EPI.filter((e) => e.ageDays <= ageDays && !skip(e.vaccine, e.dose, e.ageDays)).map((e) => ({ patientId, vaccine: e.vaccine, dose: e.dose, givenAt: new Date(dob.getTime() + (e.ageDays + 3) * day), facilityId, batchNo: `${e.vaccine}-${2020 + Math.floor(e.ageDays / 365)}-${e.dose}` }));
+    if (data.length) await prisma.immunisation.createMany({ data, skipDuplicates: true });
+  };
+  const aram = await prisma.patient.findUnique({ where: { khsId: 'KH-101342' } });
+  if (aram) await give(aram.id, aram.dateOfBirth, (v, _d, age) => age >= 1400, ronaki?.id ?? null);
+  const lana = await prisma.patient.findUnique({ where: { khsId: 'KH-100871' } });
+  if (lana) await give(lana.id, lana.dateOfBirth, () => false, ronaki?.id ?? null);
+  const centres = await prisma.facility.findMany({ where: { kind: 'HEALTH_CENTRE' } });
+  const babies: [string, string, string, string, number, string][] = [
+    // name, Sorani, Arabic, governorate, age in days, what is missing
+    ['Rozh Sherzad', 'ڕۆژ شێرزاد', 'روژ شيرزاد', 'Erbil', 40, ''],
+    ['Dilnya Hemn', 'دڵنیا هێمن', 'دلنيا هيمن', 'Erbil', 130, ''],
+    ['Ahmad Karwan', 'ئەحمەد کاروان', 'أحمد كاروان', 'Erbil', 200, 'PCV3'],
+    ['Lavin Saman', 'لاڤین سامان', 'لافين سامان', 'Sulaymaniyah', 75, ''],
+    ['Hoshyar Ari', 'هۆشیار ئاری', 'هوشيار آري', 'Sulaymaniyah', 300, 'MEASLES'],
+    ['Zhyar Bakr', 'ژیار بەکر', 'ژيار بكر', 'Sulaymaniyah', 420, ''],
+    ['Naz Rebin', 'ناز ڕێبین', 'ناز ريبين', 'Duhok', 160, 'HEXA2'],
+    ['Ali Farhad', 'عەلی فەرهاد', 'علي فرهاد', 'Duhok', 590, 'MMR2'],
+    ['Shene Omed', 'شنە ئومێد', 'شنه أوميد', 'Halabja', 250, ''],
+    ['Rawa Kamaran', 'ڕاوە کامەران', 'راوة كامران', 'Garmiyan', 100, 'ALL2M'],
+    ['Hana Diyar', 'هانا دیار', 'هانا ديار', 'Raparin', 380, 'MMR1'],
+    ['Sardar Yasin', 'سەردار یاسین', 'سردار ياسين', 'Raparin', 20, ''],
+  ];
+  let seq = 102001;
+  for (const [name, ckb, ar, gov, age, missing] of babies) {
+    const dob = ago(age);
+    const p = await prisma.patient.create({ data: { khsId: `KH-${seq++}`, fullName: name, fullNameCkb: ckb, fullNameAr: ar, dateOfBirth: dob, sex: seq % 2 ? 'Female' : 'Male', governorate: gov, city: gov === 'Raparin' ? 'Ranya' : gov === 'Garmiyan' ? 'Kalar' : gov, bloodType: 'O+' } });
+    const centre = centres.find((c) => c.governorate === gov) ?? centres[0];
+    await give(p.id, dob, (v, d, a) => missing === `${v}${d}` || (missing === 'ALL2M' && a >= 60) || (missing === 'PCV3' && v === 'PCV' && d === 3) || (missing === 'MEASLES' && v === 'MEASLES') || (missing === 'MMR2' && v === 'MMR' && d === 2) || (missing === 'MMR1' && v === 'MMR'), centre?.id ?? null);
+  }
+
+  // 12 weeks of activity so the Ministry trends are meaningful.
+  const rizgary = await prisma.facility.findFirst({ where: { name: 'Rizgary Teaching Hospital' } });
+  const drAso = await prisma.clinician.findFirst({ where: { licenceNumber: 'KRG-MD-30115' } });
+  const pts = await prisma.patient.findMany({ where: { khsId: { in: ['KH-100610', 'KH-100611', 'KH-100612', 'KH-100613', 'KH-100614', 'KH-100615', 'KH-100616', 'KH-100617'] } } });
+  const govs = ['Erbil', 'Sulaymaniyah', 'Duhok', 'Halabja', 'Garmiyan', 'Raparin'];
+  const diseases = ['Brucellosis', 'Leishmaniasis', 'Typhoid fever', 'Hepatitis A', 'Crimean-Congo haemorrhagic fever', 'Measles', 'Tuberculosis', 'Scabies outbreak'];
+  if (rizgary && drAso && pts.length) {
+    const reportedFrom = await prisma.facility.findMany({ where: { kind: { in: ['HOSPITAL', 'HEALTH_CENTRE'] } } });
+    const dn = [];
+    for (let w = 12; w >= 1; w--) {
+      const n = 3 + ((w * 7) % 6) + (w < 4 ? 4 : 0);
+      for (let i = 0; i < n; i++) {
+        const gov = govs[(w + i) % govs.length]!;
+        const f = reportedFrom.find((x) => x.governorate === gov) ?? rizgary;
+        dn.push({ reference: `DN-${w}${i}${Math.floor(Math.random() * 9000) + 1000}`, patientId: pts[(w + i) % pts.length]!.id, facilityId: f.id, reportedById: drAso.id, disease: diseases[(w * 3 + i) % diseases.length]!, certainty: i % 3 ? 'CONFIRMED' : 'SUSPECTED', governorate: gov, createdAt: ago(w * 7 - (i % 6)) });
+      }
+    }
+    await prisma.diseaseNotification.createMany({ data: dn as never });
+    const ed = [];
+    for (let d = 84; d >= 2; d--) {
+      const n = 2 + (d % 4) + (d % 7 === 5 ? 3 : 0);
+      for (let i = 0; i < n; i++) {
+        const arrivedAt = new Date(ago(d).getTime() + i * 2.5 * 3600_000);
+        ed.push({ reference: `ED-${d}${i}${Math.floor(Math.random() * 9000) + 1000}`, patientId: pts[(d + i) % pts.length]!.id, facilityId: rizgary.id, arrivalMode: i % 3 ? 'WALK_IN' : 'AMBULANCE', complaint: ['Chest pain for 1 hour', 'Dizziness', 'Cut to hand', 'Abdominal pain, vomiting', 'Child with cough and fever'][(d + i) % 5]!, triage: 2 + ((d + i) % 4), status: 'DISCHARGED', arrivedAt, seenAt: new Date(arrivedAt.getTime() + 40 * 60_000), seenById: drAso.id, outcomeAt: new Date(arrivedAt.getTime() + 3 * 3600_000), outcomeNote: 'Treated and discharged home.' });
+      }
+    }
+    await prisma.edVisit.createMany({ data: ed as never });
+  }
+  console.log('Health measurements, vaccinations and 12 weeks of activity loaded.');
 }

@@ -6,10 +6,10 @@ import type { ReactNode } from 'react';
 
 type Kind = 'primary' | 'secondary' | 'danger' | 'ghost' | 'white';
 
-/** Public-service buttons: solid, square-ish, with a darker bottom edge so they read as pressable. */
+/** Solid rounded buttons. Secondary buttons are outlined; ghost buttons read as links. */
 const KIND: Record<Kind, { bg: string; fg: string; border: string; edge: string }> = {
   primary: { bg: colors.primary, fg: colors.white, border: colors.primary, edge: colors.primaryDeeper },
-  secondary: { bg: colors.white, fg: colors.primary, border: colors.primary, edge: colors.primary },
+  secondary: { bg: colors.white, fg: colors.primaryDark, border: colors.border, edge: colors.border },
   danger: { bg: colors.emergency, fg: colors.white, border: colors.emergency, edge: colors.emergencyDark },
   ghost: { bg: 'transparent', fg: colors.link, border: 'transparent', edge: 'transparent' },
   white: { bg: colors.white, fg: colors.primary, border: colors.white, edge: '#C8D3CC' },
@@ -42,12 +42,10 @@ export function Button({
         {
           minHeight: small ? 40 : 48,
           paddingHorizontal: ghost ? 4 : small ? 14 : 22,
-          borderRadius: 6,
+          borderRadius: 10,
           backgroundColor: k.bg,
-          borderWidth: ghost ? 0 : 2,
-          borderColor: k.border,
-          borderBottomWidth: ghost ? 0 : 4,
-          borderBottomColor: k.edge,
+          borderWidth: ghost ? 0 : 1.5,
+          borderColor: kind === 'secondary' ? colors.border : k.border,
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',

@@ -117,6 +117,8 @@ model Patient {
   admissions          Admission[]
   edVisits            EdVisit[]
   notifications       DiseaseNotification[]
+  observations        Observation[]
+  immunisations       Immunisation[]
   consents            Consent[]
   nominatedPharmacy   Facility?             @relation("nominatedPharmacy", fields: [nominatedPharmacyId], references: [id])
   nominatedPharmacyId String?               @db.Uuid
@@ -251,6 +253,8 @@ model Facility {
   edVisits      EdVisit[]
   stock         StockItem[]
   notifications DiseaseNotification[]
+  observations  Observation[]
+  immunisations Immunisation[]
 }
 
 enum ClinicianRole {
@@ -291,6 +295,8 @@ model Clinician {
   admissions       Admission[]           @relation("attending")
   edSeen           EdVisit[]             @relation("edSeenBy")
   notifications    DiseaseNotification[]
+  observations     Observation[]
+  immunisations    Immunisation[]
 }
 
 model ClinicianFacility {
@@ -953,4 +959,42 @@ model DiseaseNotification {
   createdAt    DateTime  @default(now())
 
   @@index([disease, createdAt])
+}
+
+/// A structured measurement: blood pressure, weight, blood sugar and so on. Shown to the patient as trends.
+model Observation {
+  id          String     @id @default(uuid()) @db.Uuid
+  patientId   String     @db.Uuid
+  patient     Patient    @relation(fields: [patientId], references: [id])
+  /// BP_SYS, BP_DIA, PULSE, WEIGHT, HEIGHT, GLUCOSE, HBA1C, SPO2, TEMP, CHOLESTEROL
+  code        String
+  value       Float
+  unit        String
+  takenAt     DateTime   @default(now())
+  facilityId  String?    @db.Uuid
+  facility    Facility?  @relation(fields: [facilityId], references: [id])
+  clinicianId String?    @db.Uuid
+  clinician   Clinician? @relation(fields: [clinicianId], references: [id])
+  createdAt   DateTime   @default(now())
+
+  @@index([patientId, code, takenAt])
+}
+
+/// A vaccine dose given, by national schedule code (for example HEXA, dose 2).
+model Immunisation {
+  id          String     @id @default(uuid()) @db.Uuid
+  patientId   String     @db.Uuid
+  patient     Patient    @relation(fields: [patientId], references: [id])
+  vaccine     String
+  dose        Int
+  givenAt     DateTime
+  batchNo     String?
+  facilityId  String?    @db.Uuid
+  facility    Facility?  @relation(fields: [facilityId], references: [id])
+  clinicianId String?    @db.Uuid
+  clinician   Clinician? @relation(fields: [clinicianId], references: [id])
+  createdAt   DateTime   @default(now())
+
+  @@unique([patientId, vaccine, dose])
+  @@index([patientId])
 }
