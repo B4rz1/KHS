@@ -1338,5 +1338,14 @@
     "photo": "Photo",
     "tapToContinue": "Tap to continue",
     "never": "Don't show this again"
+  },
+  "install": {
+    "title": "Get the KHS app",
+    "text": "Add KHS to your Home Screen. It opens full screen, like any other app.",
+    "step1": "Tap the Share button in Safari",
+    "step2": "Scroll down and choose \"Add to Home Screen\"",
+    "step3": "Tap Add. KHS appears on your Home Screen.",
+    "button": "Install KHS",
+    "dismiss": "Not now"
   }
 }

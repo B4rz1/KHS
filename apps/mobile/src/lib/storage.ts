@@ -46,4 +46,6 @@ export const KEYS = {
   actingFor: 'khs.actingFor',
   /** '1' when the person chose not to see the Kurdistan intro after sign-in. */
   introOff: 'khs.introOff',
+  /** '1' when the person closed the "Add KHS to your Home Screen" card. */
+  installHintOff: 'khs.installHintOff',
 } as const;

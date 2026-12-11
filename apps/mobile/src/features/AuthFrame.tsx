@@ -6,6 +6,7 @@ import { useT } from '@/lib/i18n';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Card, colors, Icon, Notice, PressableScale, Text, useLayout, type IconName } from '@/ui';
 import { LogoMark } from './Shell';
+import { InstallHint } from './InstallHint';
 
 /** Soft glowing circles behind the brand panel. */
 function Glow() {
@@ -46,6 +47,7 @@ export function AuthFrame({ title, subtitle, children, clinician }: { title: str
         </View>
       ) : null}
       <Card level={wide ? 2 : 3} style={{ gap: 18, padding: wide ? 28 : 22 }}>{children}</Card>
+      {clinician ? null : <InstallHint />}
       <Notice tone="warn">{t('common.demo')}</Notice>
       {/* Emergency help is always one tap away, even before signing in. */}
       <PressableScale onPress={() => void Linking.openURL('tel:122')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.badBg }}>
