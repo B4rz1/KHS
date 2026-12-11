@@ -231,6 +231,10 @@ model Facility {
   licenceNumber String?
   /// Inpatient beds (hospitals).
   bedCount      Int?
+  /// Open day and night (hospitals, on-duty pharmacies).
+  open24h       Boolean      @default(false)
+  /// Service codes shown in the public directory, e.g. EMERGENCY, MATERNITY, CT.
+  services      String[]     @default([])
   active        Boolean      @default(true)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt

@@ -46,6 +46,13 @@ export default function MinistryHome() {
         {q.isLoading ? <Loading /> : q.isError ? <ErrorView onRetry={() => void q.refetch()} /> : null}
         {o ? (
           <>
+            <SectionTitle>{t('ministry.capacity')}</SectionTitle>
+            <StatGrid>
+              <Stat icon="building" label={t('ministry.allFacilities')} value={n(o.facilities.total)} hint={t('ministry.capacityHospitals', { n: n(o.facilities.publicHospitals + o.facilities.privateHospitals) })} onPress={() => router.push('/ministry/facilities')} />
+              <Stat icon="bed" label={t('ministry.licensedBeds')} value={n(o.beds.licensed)} hint={t('ministry.liveBeds', { n: n(o.beds.total) })} />
+              <Stat icon="pill" label={t('portal.pharmacies')} value={n(o.facilities.pharmacies)} hint={t('ministry.publicCount', { n: n(o.facilities.publicPharmacies) })} />
+              <Stat icon="users" label={t('ministry.patientsInKhs')} value={n(o.patients)} />
+            </StatGrid>
             <SectionTitle>{t('ministry.pressureNow')}</SectionTitle>
             <StatGrid>
               <Stat icon="bed" label={t('ministry.bedOccupancy')} value={`${d(String(o.beds.occupancy))}%`} hint={t('ministry.bedsLine', { occ: n(o.beds.occupied), total: n(o.beds.total) })} tone={o.beds.occupancy >= 90 ? 'bad' : o.beds.occupancy >= 75 ? 'warn' : 'good'} />
@@ -141,14 +148,14 @@ export default function MinistryHome() {
                   <ScrollView horizontal>
                     <View style={{ minWidth: '100%' }}>
                       <View style={{ flexDirection: 'row', backgroundColor: colors.bgMid, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                        {[t('ministry.governorate'), t('ministry.hospitals'), t('ministry.allFacilities'), t('ministry.beds'), t('ministry.inpatients'), t('ministry.edWaiting'), t('ministry.notifications30')].map((h, i) => (
+                        {[t('ministry.governorate'), t('ministry.hospitals'), t('ministry.allFacilities'), t('ministry.licensedBeds'), t('ministry.liveBedsShort'), t('ministry.inpatients'), t('ministry.edWaiting'), t('ministry.notifications30')].map((h, i) => (
                           <Text key={h} variant="smallStrong" style={{ width: i ? 120 : 160, padding: 12 }}>{h}</Text>
                         ))}
                       </View>
                       {o.byGovernorate.map((g) => (
                         <PressableScale key={g.governorate} onPress={() => setGov(g.governorate)} accessibilityRole="button" style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border }}>
                           <Text variant="bodyStrong" color={colors.link} style={{ width: 160, padding: 12 }}>{tc(g.governorate)}</Text>
-                          {[g.hospitals, g.facilities, g.beds, g.admitted, g.edWaiting, g.notifications].map((v, i) => <Text key={i} style={{ width: 120, padding: 12 }}>{n(v)}</Text>)}
+                          {[g.hospitals, g.facilities, g.licensedBeds, g.beds, g.admitted, g.edWaiting, g.notifications].map((v, i) => <Text key={i} style={{ width: 120, padding: 12 }}>{n(v)}</Text>)}
                         </PressableScale>
                       ))}
                     </View>

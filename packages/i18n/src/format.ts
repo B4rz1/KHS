@@ -24,7 +24,11 @@ export function localizeDigits(text: string, lang: LanguageCode): string {
   // Grouped numbers (ID and phone numbers such as 1979 4832 0177 65 or +964 750 ...) must read left to right.
   // Eastern digits count as "Arabic numbers" in the Unicode bidi rules, so the spaces between groups take the
   // right-to-left direction and the groups would show in reverse order. Isolate the number and force left to right.
-  return eastern.replace(/\+?[٠-٩]+(?: [٠-٩]+)+|\+[٠-٩]+/g, (m) => `\u2066\u202D${m}\u202C\u2069`);
+  // Numbers already isolated by an earlier pass are left as they are (no nesting).
+  return eastern
+    .split(/(\u2066\u202D[^\u202C]*\u202C\u2069)/)
+    .map((part, i) => (i % 2 ? part : part.replace(/\+?[٠-٩]+(?: [٠-٩]+)+|\+[٠-٩]+/g, (m) => `\u2066\u202D${m}\u202C\u2069`)))
+    .join('');
 }
 
 export function formatNumber(n: number, lang: LanguageCode): string {

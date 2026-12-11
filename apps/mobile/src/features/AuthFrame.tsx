@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/lib/i18n';
-import { Card, colors, Icon, Notice, Text, useLayout, type IconName } from '@/ui';
+import { router } from 'expo-router';
+import { Card, colors, Icon, Notice, PressableScale, Text, useLayout, type IconName } from '@/ui';
 import { LogoMark } from './Shell';
 
 /** Soft glowing circles behind the brand panel. */
@@ -45,6 +46,10 @@ export function AuthFrame({ title, subtitle, children, clinician }: { title: str
       ) : null}
       <Card level={wide ? 2 : 3} style={{ gap: 18, padding: wide ? 28 : 22 }}>{children}</Card>
       <Notice tone="warn">{t('common.demo')}</Notice>
+      <PressableScale onPress={() => router.push('/portal')} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingVertical: 8 }}>
+        <Icon name="home" size={16} color={colors.link} />
+        <Text variant="smallStrong" color={colors.link}>{t('portal.backHome')}</Text>
+      </PressableScale>
     </View>
   );
 

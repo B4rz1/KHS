@@ -17,6 +17,8 @@ test('grouped ID and phone numbers keep their left-to-right order in RTL text', 
   assert.equal(i18n.localizeDigits('Use 1979 4832 0177 65', 'ckb'), 'Use \u2066\u202D١٩٧٩ ٤٨٣٢ ٠١٧٧ ٦٥\u202C\u2069');
   assert.equal(i18n.localizeDigits('+964 750', 'ar'), '\u2066\u202D+٩٦٤ ٧٥٠\u202C\u2069');
   assert.equal(i18n.localizeDigits('code 123456', 'ar'), 'code ١٢٣٤٥٦');
+  const once = i18n.localizeDigits('Call 066 507 2007', 'ar');
+  assert.equal(i18n.localizeDigits(once, 'ar'), once);
 });
 
 test('RTL languages', () => {

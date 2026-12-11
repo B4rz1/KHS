@@ -12,6 +12,6 @@
     "lib": ["ES2023"],
     "types": ["node"]
   },
-  "include": ["src", "prisma/seed.ts", "prisma/demo-data.ts"],
+  "include": ["src", "prisma/seed.ts", "prisma/demo-data.ts", "prisma/directory-data.ts"],
   "exclude": ["node_modules", "dist", "test"]
 }

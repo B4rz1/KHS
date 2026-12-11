@@ -21,7 +21,7 @@ export class MinistryService {
     const inFac = g ? { facility: { governorate: g } } : {};
     const since30 = new Date(Date.now() - 30 * DAY);
     const [facilities, beds, occupied, edWaiting, edTreating, admitted, referralsOpen, labPending, imagingPending, rxIssued, rxCollected, patients, notes, medicines, recalledBatches, stock] = await Promise.all([
-      this.prisma.facility.groupBy({ by: ['kind', 'sector', 'governorate'], where: { ...fac, active: true }, _count: true }),
+      this.prisma.facility.groupBy({ by: ['kind', 'sector', 'governorate'], where: { ...fac, active: true }, _count: true, _sum: { bedCount: true } }),
       this.prisma.bed.count({ where: { ward: inFac } }),
       this.prisma.admission.count({ where: { ...inFac, status: 'ADMITTED', bedId: { not: null } } }),
       this.prisma.edVisit.findMany({ where: { ...inFac, status: 'WAITING' }, select: { facility: { select: { governorate: true } } } }),
@@ -49,7 +49,7 @@ export class MinistryService {
         healthCentres: sum((r) => r.kind === 'HEALTH_CENTRE'), clinics: sum((r) => r.kind === 'CLINIC'), pharmacies: sum((r) => r.kind === 'PHARMACY'),
         publicPharmacies: sum((r) => r.kind === 'PHARMACY' && r.sector === 'PUBLIC'), labs: sum((r) => r.kind === 'LAB'), imaging: sum((r) => r.kind === 'IMAGING'),
       },
-      beds: { total: beds, occupied, free: beds - occupied, occupancy: beds ? Math.round((occupied / beds) * 100) : 0 },
+      beds: { total: beds, occupied, free: beds - occupied, occupancy: beds ? Math.round((occupied / beds) * 100) : 0, licensed: facilities.reduce((a, r) => a + (r._sum.bedCount ?? 0), 0) },
       emergency: { waiting: edWaiting.length, inTreatment: edTreating },
       admitted: admitted.length,
       waiting: { referrals: referralsOpen, lab: labPending, imaging: imagingPending },
@@ -63,6 +63,8 @@ export class MinistryService {
         hospitals: sum((r) => r.governorate === gov && r.kind === 'HOSPITAL'),
         facilities: sum((r) => r.governorate === gov),
         beds: bedRows.filter((b) => b.ward.facility.governorate === gov).length,
+        licensedBeds: facilities.filter((r) => r.governorate === gov).reduce((a, r) => a + (r._sum.bedCount ?? 0), 0),
+        pharmacies: sum((r) => r.governorate === gov && r.kind === 'PHARMACY'),
         admitted: admitted.filter((a) => a.facility.governorate === gov).length,
         edWaiting: edWaiting.filter((e) => e.facility.governorate === gov).length,
         notifications: notes.filter((n) => n.governorate === gov).reduce((a, n) => a + n._count, 0),

@@ -61,7 +61,7 @@ export function AccountMenu({ open, onClose }: { open: boolean; onClose: () => v
             {item('globe', t('menu.language'), () => go('/patient/language'))}
             {item('card', t('menu.subscription'), () => go('/patient/subscription'))}
             {item('shield', t('menu.privacy'), () => go('/patient/privacy'))}
-            {item('logout', t('menu.signOut'), () => { onClose(); void signOut().then(() => router.replace('/sign-in')); }, true)}
+            {item('logout', t('menu.signOut'), () => { onClose(); void signOut().then(() => router.replace('/portal')); }, true)}
             <View style={{ height: 8 }} />
           </ScrollView>
         </Pressable>

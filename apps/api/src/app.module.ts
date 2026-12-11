@@ -12,6 +12,7 @@ import { AuthModule } from './auth/auth.module';
 import { HealthController } from './health/health.controller';
 import { PatientsModule } from './patients/patients.module';
 import { FacilitiesModule } from './facilities/facilities.module';
+import { DirectoryModule } from './directory/directory.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { MessagesModule } from './messages/messages.module';
@@ -49,6 +50,7 @@ import { VitalsModule } from './vitals/vitals.controller';
     AuthModule,
     PatientsModule,
     FacilitiesModule,
+    DirectoryModule,
     AppointmentsModule,
     PrescriptionsModule,
     MessagesModule,

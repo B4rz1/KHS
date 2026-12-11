@@ -13,7 +13,7 @@ export default function Welcome() {
   const insets = useSafeAreaInsets();
   const choose = async (code: LanguageCode) => {
     await setLang(code);
-    router.replace('/sign-in');
+    router.replace('/portal');
   };
   const arabic = { fontFamily: 'Vazirmatn_700Bold', writingDirection: 'rtl' } as const;
   return (

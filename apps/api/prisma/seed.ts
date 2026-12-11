@@ -9,6 +9,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type FacilityKind, type Prisma, type RecordSection, type ServiceType, type Tone } from '../src/generated/prisma/client';
 import { hashPassword } from '../src/auth/crypto.util';
 import { EPI } from '../src/vitals/schedule';
+import { DIRECTORY, EXISTING_SERVICES } from './directory-data';
 import {
   CLINIC_MESSAGES, CLINIC_PATIENTS, CLINIC_SCHEDULE, CONVERSATIONS, FACILITIES, MEDICINES, RECORD_ENTRIES, RX_REQUESTS,
 } from './demo-data';
@@ -166,12 +167,14 @@ async function main() {
     await seedPortals();
     await seedNational();
     await seedHealth();
+    await seedDirectory();
     return;
   }
   await seedBase();
   await seedPortals();
   await seedNational();
   await seedHealth();
+  await seedDirectory();
 }
 
 async function seedBase() {
@@ -780,4 +783,37 @@ async function seedHealth() {
     await prisma.edVisit.createMany({ data: ed as never });
   }
   console.log('Health measurements, vaccinations and 12 weeks of activity loaded.');
+}
+
+/**
+ * The national facility register (demo): adds public hospitals, health centres, pharmacies, laboratories and
+ * private clinics across all six governorates, and fills in services and opening for every facility.
+ * Safe to run on every start: facilities are matched by slug and only missing ones are created.
+ */
+async function seedDirectory() {
+  let lic = 5000;
+  for (const f of DIRECTORY) {
+    lic += 11;
+    // Landline area codes: 066 Erbil, 053 Sulaymaniyah (and Halabja, Garmiyan, Raparin), 062 Duhok.
+    const area = f.governorate === 'Erbil' ? '066' : f.governorate === 'Duhok' ? '062' : '053';
+    const made = { licenceNumber: `MOH-${f.sector === 'PUBLIC' ? 'G' : 'P'}-${lic}`, phone: `${area} ${200 + (lic % 700)} ${1000 + (lic % 9000)}` };
+    await prisma.facility.upsert({
+      where: { slug: f.slug },
+      update: { open24h: f.open24h, services: f.services, ...made },
+      create: { ...f, ...made },
+    });
+  }
+  for (const [slug, v] of Object.entries(EXISTING_SERVICES)) await prisma.facility.updateMany({ where: { slug }, data: v });
+  // Earlier seed steps gave every facility the Erbil area code.
+  await prisma.$executeRaw`UPDATE "Facility" SET phone = '062' || substr(phone, 4) WHERE phone LIKE '066 %' AND governorate = 'Duhok'`;
+  await prisma.$executeRaw`UPDATE "Facility" SET phone = '053' || substr(phone, 4) WHERE phone LIKE '066 %' AND governorate IN ('Sulaymaniyah', 'Halabja', 'Garmiyan', 'Raparin')`;
+  // Anything still without services gets the usual ones for its kind.
+  const byKind: Record<FacilityKind, string[]> = {
+    HOSPITAL: ['EMERGENCY', 'INPATIENT', 'OUTPATIENT', 'SURGERY', 'LAB', 'XRAY', 'PHARMACY'],
+    HEALTH_CENTRE: ['GP', 'VACCINATION', 'ANTENATAL', 'CHRONIC', 'LAB'],
+    CLINIC: ['OUTPATIENT', 'VIDEO'], PHARMACY: ['PRESCRIPTIONS'], LAB: ['LAB'], IMAGING: ['XRAY', 'ULTRASOUND'],
+  };
+  for (const kind of Object.keys(byKind) as FacilityKind[]) {
+    await prisma.facility.updateMany({ where: { kind, services: { isEmpty: true } }, data: { services: byKind[kind], ...(kind === 'HOSPITAL' ? { open24h: true } : {}) } });
+  }
 }
