@@ -4,16 +4,16 @@ import { Linking, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/lib/i18n';
 import { LanguageSwitch } from './LanguageSwitch';
-import { Card, colors, Icon, Notice, PressableScale, Text, useLayout, type IconName } from '@/ui';
-import { LogoMark } from './Shell';
+import { BrandLogo, Card, colors, Icon, Notice, PressableScale, Text, useLayout, type IconName } from '@/ui';
+import { BrandLockup } from './Shell';
 import { InstallHint } from './InstallHint';
 
 /** Soft glowing circles behind the brand panel. */
 function Glow() {
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', width: 520, height: 520, borderRadius: 260, backgroundColor: 'rgba(16,185,129,0.22)', top: -200, end: -220 }} />
-      <View pointerEvents="none" style={{ position: 'absolute', width: 380, height: 380, borderRadius: 190, backgroundColor: 'rgba(14,165,233,0.16)', bottom: -160, start: -120 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', width: 520, height: 520, borderRadius: 260, backgroundColor: 'rgba(22,146,79,0.30)', top: -200, end: -220 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', width: 380, height: 380, borderRadius: 190, backgroundColor: 'rgba(253,185,19,0.10)', bottom: -160, start: -120 }} />
     </>
   );
 }
@@ -61,16 +61,10 @@ export function AuthFrame({ title, subtitle, children, clinician }: { title: str
     return (
       <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
-          <LinearGradient colors={[colors.ink, colors.headerMid, '#0E7490']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+          <LinearGradient colors={[colors.ink, colors.headerMid, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
             style={{ paddingTop: insets.top + 20, paddingHorizontal: 22, paddingBottom: 64, gap: 18, overflow: 'hidden' }}>
             <Glow />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <LogoMark size={44} />
-              <View>
-                <Text variant="h3" color={colors.white} style={{ letterSpacing: 2 }}>{t('brand.khs')}</Text>
-                <Text variant="caption" color="rgba(255,255,255,.7)">{clinician ? t('clinician.appName') : t('brand.system')}</Text>
-              </View>
-            </View>
+            <BrandLockup subtitle={clinician ? t('clinician.appName') : t('brand.system')} height={42} />
             <View style={{ gap: 6 }}>
               <Text variant="h1" color={colors.white} accessibilityRole="header">{title}</Text>
               <Text color="rgba(255,255,255,.82)">{subtitle}</Text>
@@ -84,16 +78,11 @@ export function AuthFrame({ title, subtitle, children, clinician }: { title: str
 
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bgMid }}>
-      <LinearGradient colors={[colors.ink, colors.headerMid, '#0E7490']} locations={[0, 0.6, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      <LinearGradient colors={[colors.ink, colors.headerMid, colors.primary]} locations={[0, 0.6, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
         style={{ width: desktop ? '42%' : '40%', maxWidth: 600, padding: desktop ? 56 : 36, paddingTop: insets.top + (desktop ? 48 : 32), justifyContent: 'space-between', overflow: 'hidden' }}>
         <Glow />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <LogoMark size={52} />
-          <View>
-            <Text variant="h2" color={colors.white} style={{ letterSpacing: 3 }}>{t('brand.khs')}</Text>
-            <Text color="rgba(255,255,255,.72)">{t('brand.system')}</Text>
-          </View>
-        </View>
+        {/* The full logo is only used at 240px wide or more (logo pack rule). */}
+        <BrandLogo tone="dark" height={desktop ? 112 : 100} label={t('brand.khs') + ' – ' + t('brand.system')} />
         <View style={{ gap: 22, marginVertical: 32 }}>
           <FlagStrip />
           <Text variant="display" color={colors.white} style={desktop ? { fontSize: 46, lineHeight: 54 } : undefined}>{clinician ? t('clinician.appName') : t('brand.slogan')}</Text>

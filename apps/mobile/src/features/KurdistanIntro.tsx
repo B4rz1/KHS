@@ -4,7 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop, LinearGradient as SvgLinear } from 'react-native-svg';
 import { useLang, useT } from '@/lib/i18n';
-import { colors, Icon, Text } from '@/ui';
+import { BRAND, BrandSymbol, colors, Icon, Text } from '@/ui';
+import { WORD_EN, WORD_KHS, WORD_KU } from '@/ui/brand/marks';
 
 /**
  * The Kurdistan welcome animation after sign-in (about 12 seconds). Everything is drawn as vectors,
@@ -177,17 +178,18 @@ function Bird({ wing, size }: { wing: Animated.AnimatedInterpolation<number>; si
   );
 }
 
-/** The KHS mark: the gold sun with a white disc and a green medical cross (the app icon). */
-function Mark({ size }: { size: number }) {
+/** The KHS wordmark from the logo pack (KHS, then the English and Kurdish names), revealed line by line. */
+function Wordmark({ width, reveal }: { width: number; reveal: (i: number) => object }) {
+  const h = (width * 176) / 262;
+  const parts: [string, string][] = [[WORD_KHS, '#FFFFFF'], [WORD_EN, BRAND.reverseSub], [WORD_KU, BRAND.reverseSub]];
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Defs>
-        <SvgLinear id="mk" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFD54A" /><Stop offset="1" stopColor="#F5A300" /></SvgLinear>
-      </Defs>
-      <Path d={SUN} fill="url(#mk)" />
-      <Circle cx={12} cy={12.05} r={4.3} fill="#FFFFFF" />
-      <Path d="M10.9 9.6h2.2v1.35h1.35v2.2H13.1v1.35h-2.2v-1.35H9.55v-2.2h1.35z" fill="#0B6B3A" />
-    </Svg>
+    <View style={{ width, height: h }} accessibilityRole="image" accessibilityLabel="KHS – Kurdistan Health System">
+      {parts.map(([d, fill], i) => (
+        <Animated.View key={i} style={[StyleSheet.absoluteFill, reveal(i)]}>
+          <Svg width={width} height={h} viewBox="240 12 262 176"><Path d={d} fill={fill} /></Svg>
+        </Animated.View>
+      ))}
+    </View>
   );
 }
 
@@ -209,6 +211,29 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
   const flap = useRef(new Animated.Value(0)).current;
   const drift = useRef(new Animated.Value(0)).current;
   const done = useRef(false);
+
+  // One continuous picture: the area behind the clock and battery takes the sky's colour instead of a
+  // separate green band (Safari tints it from theme-color; the installed app's own strip is hidden).
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    let meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
+    const m = meta;
+    const before = m.content;
+    const strip = document.getElementById('khs-status-bar');
+    const bg = document.documentElement.style.backgroundColor;
+    if (strip) strip.style.display = 'none';
+    const paint = (c: string) => { m.content = c; document.documentElement.style.backgroundColor = c; document.body.style.backgroundColor = c; };
+    const steps: [number, string][] = [[0, '#0A1022'], [1800, '#1A2F62'], [3900, '#2C3E7A'], [8000, '#072E1B']];
+    const ids = steps.map(([ms, c]) => setTimeout(() => paint(c), ms));
+    return () => {
+      ids.forEach(clearTimeout);
+      m.content = before;
+      document.documentElement.style.backgroundColor = bg;
+      document.body.style.backgroundColor = '';
+      if (strip) strip.style.display = '';
+    };
+  }, []);
 
   const finish = () => {
     if (done.current) return;
@@ -401,7 +426,7 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
 
       {/* ---------- 3. The flag, then the KHS mark ---------- */}
       <Layer style={{ opacity: sceneOpacity(2) }}>
-        <LinearGradient colors={['#04241B', '#064E3B', '#0B6B3A']} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={['#072E1B', '#0B4A2B', '#0F7B42']} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
         <Layer>
           <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
             <Defs><RadialGradient id="halo" cx="50%" cy="45%" r="55%"><Stop offset="0" stopColor="#FDB913" stopOpacity="0.22" /><Stop offset="1" stopColor="#FDB913" stopOpacity="0" /></RadialGradient></Defs>
@@ -419,19 +444,12 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
         </Animated.View>
         {/* The flag's sun becomes the KHS mark, then the title. */}
         <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 }]} pointerEvents="none">
-          <Animated.View style={{ opacity: at(9400, 10000, 0, 1), transform: [{ scale: at(9400, 10400, 0.5, 1, Easing.out(Easing.back(1.4))) }, { rotate: spinDeg }] }}>
-            <Mark size={92 * big} />
+          <Animated.View style={{ opacity: at(9400, 10000, 0, 1), transform: [{ scale: at(9400, 10400, 0.5, 1, Easing.out(Easing.back(1.4))) }] }}>
+            <BrandSymbol size={104 * big} tone="dark" />
           </Animated.View>
-          <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', marginTop: 18 }}>
-            {['K', 'H', 'S'].map((ch, i) => (
-              <Animated.View key={ch} style={{ opacity: at(9900 + i * 140, 10500 + i * 140, 0, 1), transform: [{ translateY: at(9900 + i * 140, 10600 + i * 140, 22, 0) }] }}>
-                <Text variant="display" color={colors.white} style={[{ fontSize: 52 * big, lineHeight: 62 * big, marginHorizontal: 6 * big }, shadow]}>{ch}</Text>
-              </Animated.View>
-            ))}
+          <View style={{ marginTop: 22 }}>
+            <Wordmark width={200 * big} reveal={(i) => ({ opacity: at(9900 + i * 220, 10500 + i * 220, 0, 1), transform: [{ translateY: at(9900 + i * 220, 10600 + i * 220, 18, 0) }] })} />
           </View>
-          <Animated.View style={textIn(10350)}>
-            <Text variant="overline" color="rgba(255,255,255,.82)" align="center" style={[{ fontSize: 12 * big, letterSpacing: 2.6 }, shadow]}>{t('brand.system')}</Text>
-          </Animated.View>
           <Animated.View style={[{ marginTop: 22, alignItems: 'center' }, textIn(10700)]}>
             <View style={{ width: 44, height: 3, borderRadius: 2, backgroundColor: GOLD, marginBottom: 14 }} />
             <Text variant="h2" color={colors.white} align="center" style={[{ fontSize: 22 * big, lineHeight: 32 * big }, shadow]}>{t('brand.slogan')}</Text>

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 import { useLang, useT } from '@/lib/i18n';
 import type { Profile } from '@/lib/queries';
-import { Icon, Text, useLayout, type IconName } from '@/ui';
+import { colors, Icon, Text, useLayout, type IconName } from '@/ui';
 
 /** Hour of day in Iraq (UTC+3, no daylight saving). */
 const iraqHour = () => (new Date().getUTCHours() + 3) % 24;
@@ -53,7 +53,7 @@ export function GreetingCard({ p, name }: { p: Profile | undefined; name: string
   const greeting = t(h < 12 ? 'home.morning' : h < 17 ? 'home.afternoon' : 'home.evening');
   const mark = wide ? 200 : 140;
   return (
-    <LinearGradient colors={['#064E3B', '#047857', '#0E7490']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+    <LinearGradient colors={[colors.primaryDeeper, colors.primaryDark, colors.primary]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
       style={{ borderRadius: wide ? 28 : 24, paddingHorizontal: wide ? 36 : 22, paddingVertical: wide ? 32 : 24, overflow: 'hidden', gap: 6, boxShadow: '0 18px 40px rgba(4,120,87,0.28)' } as object}>
       <View pointerEvents="none" style={{ position: 'absolute', width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(110,231,183,0.18)', top: -220, [rtl ? 'left' : 'right']: -120 }} />
       <View pointerEvents="none" style={{ position: 'absolute', width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(56,189,248,0.16)', bottom: -190, [rtl ? 'right' : 'left']: '30%' }} />

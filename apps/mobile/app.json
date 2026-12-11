@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F3F6F4",
+    "backgroundColor": "#F3F7F4",
     "description": "Kurdistan Health System: appointments, prescriptions and your health record.",
     "ios": {
       "supportsTablet": true,
@@ -16,7 +16,7 @@
     "android": {
       "package": "iq.krg.khs",
       "adaptiveIcon": {
-        "backgroundColor": "#0B6B3A",
+        "backgroundColor": "#0F7B42",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -29,8 +29,8 @@
       "bundler": "metro",
       "name": "KHS - Kurdistan Health System",
       "shortName": "KHS",
-      "themeColor": "#0B6B3A",
-      "backgroundColor": "#F3F6F4"
+      "themeColor": "#072E1B",
+      "backgroundColor": "#F3F7F4"
     },
     "plugins": [
       [

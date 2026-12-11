@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LANGUAGES, type LanguageCode } from '@khs/i18n';
 import { useLang } from '@/lib/i18n';
-import { colors, Flag, Icon, PressableScale, rtlFont, Text, transition, useLayout } from '@/ui';
+import { BrandLogo, colors, Icon, PressableScale, rtlFont, Text, transition, useLayout } from '@/ui';
 import { loadScriptFonts } from '@/lib/fonts';
 
 /** First open: choose a language. Each option is written in its own language. */
@@ -22,18 +22,17 @@ export default function Welcome() {
   // Both right-to-left fonts are needed here: each language is written in its own font.
   const [fonts, setFonts] = useState(false);
   useEffect(() => { void Promise.all([loadScriptFonts('ckb'), loadScriptFonts('ar')]).then(() => setFonts(true)); }, []);
-  if (!fonts) return <LinearGradient colors={[colors.ink, colors.headerMid, '#0E7490']} style={{ flex: 1 }} />;
+  if (!fonts) return <LinearGradient colors={[colors.ink, colors.headerMid, colors.primary]} style={{ flex: 1 }} />;
   return (
-    <LinearGradient colors={[colors.ink, colors.headerMid, '#0E7490']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }}>
-      <View pointerEvents="none" style={{ position: 'absolute', width: 640, height: 640, borderRadius: 320, backgroundColor: 'rgba(16,185,129,0.2)', top: -260, right: -200 }} />
-      <View pointerEvents="none" style={{ position: 'absolute', width: 460, height: 460, borderRadius: 230, backgroundColor: 'rgba(14,165,233,0.16)', bottom: -200, left: -160 }} />
+    <LinearGradient colors={[colors.ink, colors.headerMid, colors.primary]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', width: 640, height: 640, borderRadius: 320, backgroundColor: 'rgba(15,123,66,0.2)', top: -260, right: -200 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', width: 460, height: 460, borderRadius: 230, backgroundColor: 'rgba(253,185,19,0.10)', bottom: -200, left: -160 }} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 32, paddingBottom: insets.bottom + 32 }}>
         <View style={{ width: '100%', maxWidth: 520, alignSelf: 'center', gap: 28 }}>
           <View style={{ alignItems: 'center', gap: 14 }}>
-            <View style={{ width: 96, height: 96, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', boxShadow: '0 20px 50px rgba(0,0,0,0.3)' } as object}>
-              <Flag width={60} />
+            <View style={{ paddingVertical: 8 }}>
+              <BrandLogo tone="dark" height={wide ? 120 : 104} />
             </View>
-            <Text variant="overline" color={colors.accentSoft} align="center" style={{ letterSpacing: 3 }}>KHS · Kurdistan Health System</Text>
             <Text variant="display" color={colors.white} align="center" accessibilityRole="header" style={wide ? { fontSize: 44, lineHeight: 52 } : undefined}>Welcome to KHS</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 18 }}>
               <Text variant="h3" color="rgba(255,255,255,0.9)" align="center" style={kurdish}>بەخێربێیت بۆ KHS</Text>

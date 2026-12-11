@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { staffMe, type StaffMe } from '@/features/clinician';
 import { initialsOf } from '@/features/names';
-import { Avatar, colors, Flag, Icon, Text, transition, useLayout, type IconName } from '@/ui';
+import { Avatar, BrandLogo, BrandSymbol, colors, Icon, Text, transition, useLayout, type IconName } from '@/ui';
 
 export interface NavItem {
   href: string;
@@ -20,28 +20,33 @@ export interface NavItem {
   match?: string[];
 }
 
-/** The flag in a small glass tile, as the KHS logo mark. */
+/** The KHS symbol (sun and plus) from the logo pack, reverse colours for dark green. */
 export function LogoMark({ size = 40 }: { size?: number }) {
   const t = useT();
+  return <BrandSymbol size={size} tone="dark" label={t('brand.khs')} />;
+}
+
+/** Compact KHS logo with a role or section name beside it, on dark green. */
+export function BrandLockup({ subtitle, height = 38 }: { subtitle?: string; height?: number }) {
+  const t = useT();
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
-      <Flag width={size * 0.62} label={t('brand.flagLabel')} />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 }}>
+      <BrandLogo layout="compact" tone="dark" height={height} label={t('brand.khs') + ' – ' + t('brand.system')} />
+      <View style={{ width: 1, alignSelf: 'stretch', marginVertical: height * 0.12, backgroundColor: 'rgba(255,255,255,0.22)' }} />
+      <Text variant="caption" weight={600} color="rgba(255,255,255,.82)" numberOfLines={2} style={{ flexShrink: 1, fontSize: 13, lineHeight: 17 }}>{subtitle ?? t('brand.system')}</Text>
     </View>
   );
 }
 
-/** The dark KHS bar with the flag: used at the top of the side menu and on phone home screens. */
+/** The dark green KHS bar with the logo: used on phone home screens. */
 export function BrandBar({ subtitle, right }: { subtitle?: string; right?: ReactNode }) {
-  const t = useT();
   // Reaches up behind the iPhone status bar (clock and battery) when KHS runs from the Home Screen.
   const insets = useSafeAreaInsets();
   return (
     <LinearGradient colors={[colors.headerFrom, colors.headerMid]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
       style={{ paddingHorizontal: 16, paddingTop: insets.top + 14, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <LogoMark />
       <View style={{ flex: 1 }}>
-        <Text variant="h3" color={colors.white} style={{ letterSpacing: 1.5 }}>{t('brand.khs')}</Text>
-        <Text variant="caption" color="rgba(255,255,255,.75)" numberOfLines={1}>{subtitle ?? t('brand.system')}</Text>
+        <BrandLockup subtitle={subtitle} />
       </View>
       {right}
     </LinearGradient>
@@ -88,7 +93,7 @@ export function AppShell({ items = [], extra, extraTitle, groups, home, subtitle
       <Pressable key={it.href} onPress={() => openFromMenu(it.href, path)} accessibilityRole="link" accessibilityState={{ selected: on }}
         style={(state) => [{
           flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 42, paddingVertical: 8, paddingHorizontal: 12, marginHorizontal: 12, marginVertical: 1, borderRadius: 12,
-          backgroundColor: on ? 'rgba(16,185,129,0.16)' : (state as { hovered?: boolean }).hovered ? 'rgba(255,255,255,0.06)' : 'transparent',
+          backgroundColor: on ? 'rgba(15,123,66,0.16)' : (state as { hovered?: boolean }).hovered ? 'rgba(255,255,255,0.06)' : 'transparent',
         }, transition]}>
         {on ? <View style={{ position: 'absolute', start: -12, top: 10, bottom: 10, width: 4, borderRadius: 2, backgroundColor: colors.accent }} /> : null}
         <Icon name={it.icon} color={on ? colors.accentSoft : 'rgba(255,255,255,0.62)'} size={19} strokeWidth={on ? 2.3 : 1.9} />
@@ -106,14 +111,10 @@ export function AppShell({ items = [], extra, extraTitle, groups, home, subtitle
 
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bgMid }}>
-      <LinearGradient colors={[colors.ink, colors.inkSoft, '#0B3A35']} locations={[0, 0.6, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }}
+      <LinearGradient colors={[colors.ink, colors.inkSoft, colors.headerMid]} locations={[0, 0.6, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }}
         style={{ width: desktop ? 280 : 240, paddingTop: insets.top }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 18 }}>
-          <LogoMark size={42} />
-          <View style={{ flex: 1 }}>
-            <Text variant="h3" color={colors.white} style={{ letterSpacing: 2, fontSize: 20 }}>{t('brand.khs')}</Text>
-            <Text variant="caption" color="rgba(255,255,255,.6)" numberOfLines={1}>{subtitle ?? t('brand.system')}</Text>
-          </View>
+        <View style={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 20 }}>
+          <BrandLockup subtitle={subtitle} height={40} />
         </View>
         <ScrollView contentContainerStyle={{ paddingVertical: 6 }}>
           {(groups ?? [{ items }, ...(extra?.length ? [{ title: extraTitle, items: extra }] : [])]).map((g, i) => (

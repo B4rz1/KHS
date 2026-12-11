@@ -62,8 +62,8 @@ function Hero() {
   const t = useT();
   const { wide, desktop } = useLayout();
   return (
-    <LinearGradient colors={[colors.ink, colors.headerMid, '#0E7490']} locations={[0, 0.6, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ overflow: 'hidden', borderRadius: wide ? 28 : 22 }}>
-      <View pointerEvents="none" style={{ position: 'absolute', width: 720, height: 720, borderRadius: 360, backgroundColor: 'rgba(16,185,129,0.16)', top: -320, end: -240 }} />
+    <LinearGradient colors={[colors.ink, colors.headerMid, colors.primary]} locations={[0, 0.6, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ overflow: 'hidden', borderRadius: wide ? 28 : 22 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', width: 720, height: 720, borderRadius: 360, backgroundColor: 'rgba(15,123,66,0.16)', top: -320, end: -240 }} />
       <View pointerEvents="none" style={{ position: 'absolute', width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(14,165,233,0.14)', bottom: -220, start: -120 }} />
       <Container style={{ padding: wide ? 40 : 22, gap: wide ? 24 : 18 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', paddingHorizontal: 12, height: 30, borderRadius: 15, backgroundColor: 'rgba(110,231,183,0.14)', borderWidth: 1, borderColor: 'rgba(110,231,183,0.3)' }}>

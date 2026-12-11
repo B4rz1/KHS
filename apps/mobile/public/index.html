@@ -48,12 +48,13 @@
     <style id="khs-app-feel">
       /* Feel like an app, not a web page: no grey flash on tap, no long-press menus on buttons,
          no double-tap zoom, no page bounce, no accidental text selection of buttons and labels. */
-      html, body { background: #F4F7FA; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      html, body { background: #F3F7F4; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       body { -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
       input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
       img { -webkit-user-drag: none; }
       /* Behind the iPhone status bar (clock, battery) when opened from the Home Screen: the KHS green. */
-      #khs-status-bar { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #04241B; z-index: 2147483647; pointer-events: none; }
+      html.khs-installed, html.khs-installed body, html.khs-installed #root { height: var(--khs-h, 100%); }
+      #khs-status-bar { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #072E1B; z-index: 2147483647; pointer-events: none; }
     </style>
   </head>
 
@@ -75,6 +76,19 @@
         if (installed) {
           document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
           document.documentElement.classList.add('khs-installed');
+        }
+        // iPhone Home Screen apps can report a page height shorter than the screen (by about the status
+        // bar's height), which leaves a blank band under the tab bar. Fill the whole screen instead.
+        if (navigator.standalone === true) {
+          var fit = function () {
+            var portrait = window.innerHeight >= window.innerWidth;
+            var full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+            var root = document.documentElement.style;
+            if (window.innerHeight < full) root.setProperty('--khs-h', full + 'px'); else root.removeProperty('--khs-h');
+          };
+          fit();
+          window.addEventListener('resize', function () { setTimeout(fit, 50); });
+          window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
         }
       })();
       // Keep KHS working with a weak or no connection: the service worker keeps the app's own files.

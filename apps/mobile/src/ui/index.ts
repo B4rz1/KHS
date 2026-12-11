@@ -17,3 +17,4 @@ export * from './Tabs';
 export * from './Stat';
 export * from './Chart';
 export * from './IconTile';
+export * from './brand/Brand';

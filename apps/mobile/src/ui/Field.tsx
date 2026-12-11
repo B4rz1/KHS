@@ -25,7 +25,7 @@ export function Field({ label, locked, hint, error, ...rest }: TextInputProps & 
           {
             minHeight: 50, borderRadius: 12, borderWidth: focus ? 2 : 1, paddingHorizontal: focus ? 13 : 14, fontSize: 16,
             borderColor: error ? colors.emergency : focus ? colors.primary : colors.inputBorder,
-            ...(focus ? ({ outlineWidth: 0, boxShadow: '0 0 0 4px rgba(16,185,129,0.22)' } as object) : {}),
+            ...(focus ? ({ outlineWidth: 0, boxShadow: '0 0 0 4px rgba(15,123,66,0.22)' } as object) : {}),
             backgroundColor: locked ? colors.neutralBg : colors.white,
             color: locked ? colors.muted : colors.text,
             fontFamily: inputFont(lang),

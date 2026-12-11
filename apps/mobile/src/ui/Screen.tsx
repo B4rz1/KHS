@@ -63,7 +63,7 @@ export function Screen({
   const width: ViewStyle = { maxWidth, width: '100%', alignSelf: 'center' };
   return (
     <Enter from={back ? 'side' : 'below'} style={{ flex: 1, backgroundColor: colors.bgMid }}>
-      <LinearGradient pointerEvents="none" colors={['rgba(16,185,129,0.12)', 'rgba(59,130,246,0.05)', 'rgba(244,247,250,0)']} locations={[0, 0.5, 1]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }}
+      <LinearGradient pointerEvents="none" colors={['rgba(15,123,66,0.12)', 'rgba(253,185,19,0.04)', 'rgba(244,247,250,0)']} locations={[0, 0.5, 1]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 380 }} />
       <View style={{ paddingTop: topInset ? insets.top : 0 }}>{stripe ? <Stripe height={4} /> : null}</View>
       {scroll ? (

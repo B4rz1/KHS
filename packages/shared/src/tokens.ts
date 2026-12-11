@@ -1,33 +1,34 @@
 /**
  * KHS design tokens: a calm, accessible public-service style (inspired by the NHS design system),
- * in the KHS green. Change values here and every app picks them up.
+ * in the KHS brand colours from the logo pack: Zagros Green, Deep Forest, Roj Gold (the sun only,
+ * never text), Newroz Red (urgent and emergency only) and Mist. Change values here and every app picks them up.
  * Colour pairs meet WCAG 2.2 AA contrast for text.
  */
 export const colors = {
-  /** Brand emerald: buttons, active navigation, key headings. */
-  primary: '#047857',
-  primaryDark: '#065F46',
-  primaryDeeper: '#064E3B',
-  primaryTint: '#E3F5EC',
-  primaryTint2: '#F0FAF5',
+  /** Zagros Green: buttons, active navigation, the plus in the logo. */
+  primary: '#0F7B42',
+  primaryDark: '#0C6436',
+  primaryDeeper: '#0B4A2B',
+  primaryTint: '#E3F2E9',
+  primaryTint2: '#F1F8F3',
   /** Bright accent used in gradients and on dark surfaces. */
-  accent: '#10B981',
-  accentSoft: '#6EE7B7',
+  accent: '#16924F',
+  accentSoft: '#8FD4A8',
   /** Links and secondary actions. */
   link: '#2563EB',
   linkVisited: '#6D28D9',
   /** Keyboard focus (high-visibility yellow). */
   focus: '#FACC15',
 
-  emergency: '#DC2626',
+  emergency: '#E3232C',
   emergencyLight: '#EF4444',
   emergencyDark: '#B91C1C',
   emergencyBorder: '#FECACA',
 
-  flagRed: '#ED2024',
+  flagRed: '#E3232C',
   flagWhite: '#FFFFFF',
-  flagGreen: '#278E43',
-  sunGold: '#FEBD11',
+  flagGreen: '#0F7B42',
+  sunGold: '#FDB913',
   sunGold2: '#FDB913',
 
   text: '#0F172A',
@@ -41,16 +42,16 @@ export const colors = {
   white: '#FFFFFF',
 
   /** Dark surfaces: side menu, hero banners, sign-in panel. */
-  headerFrom: '#04241B',
-  headerMid: '#064E3B',
-  headerTo: '#0E4B5A',
-  ink: '#071A14',
-  inkSoft: '#0C2A21',
+  headerFrom: '#072E1B',
+  headerMid: '#0B4A2B',
+  headerTo: '#0F7B42',
+  ink: '#05200F',
+  inkSoft: '#0A3520',
 
   /** Page background. */
-  bgFrom: '#F4F7FA',
-  bgMid: '#F4F7FA',
-  bgTo: '#F4F7FA',
+  bgFrom: '#F3F7F4',
+  bgMid: '#F3F7F4',
+  bgTo: '#F3F7F4',
 
   warnBg: '#FEF3C7',
   warnFg: '#92400E',
@@ -59,7 +60,7 @@ export const colors = {
   neutralBg: '#EEF2F6',
   neutralFg: '#334155',
   okBg: '#D1FAE5',
-  okFg: '#065F46',
+  okFg: '#0C6436',
   infoBg: '#DBEAFE',
   infoFg: '#1E40AF',
   goldBg: '#FEF3C7',
@@ -68,7 +69,7 @@ export const colors = {
 
 /** Gradient pairs (light to deep) for icon tiles. White icons sit on the deep end. */
 export const hues = {
-  emerald: ['#10B981', '#047857'],
+  emerald: ['#16924F', '#0F7B42'],
   teal: ['#14B8A6', '#0F766E'],
   sky: ['#0EA5E9', '#0369A1'],
   blue: ['#3B82F6', '#1D4ED8'],

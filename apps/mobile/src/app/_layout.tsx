@@ -22,7 +22,7 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
   css.textContent = [
     `${roles.join(',')},${roles.map((r) => `${r} *`).join(',')}{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}`,
     ':focus:not(:focus-visible){outline:none}',
-    ':focus-visible{outline:3px solid rgba(16,185,129,.55);outline-offset:2px}',
+    ':focus-visible{outline:3px solid rgba(15,123,66,.55);outline-offset:2px}',
     'html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}',
   ].join('\n');
   document.head.appendChild(css);

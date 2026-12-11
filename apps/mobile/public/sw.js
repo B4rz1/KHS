@@ -2,7 +2,7 @@
  * KHS service worker: keeps the app's own files so it opens fast from the Home Screen and still
  * opens with a weak or no connection. Health data (/api) is never stored here: it always goes to the server.
  */
-const CACHE = 'khs-app-v1';
+const CACHE = 'khs-app-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
