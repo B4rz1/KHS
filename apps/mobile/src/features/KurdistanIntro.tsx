@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,15 +35,12 @@ function Sun({ size, spin, opacity = 1 }: { size: number; spin: Animated.Value; 
   );
 }
 
-export function KurdistanIntro({ firstName, onDone, onNeverAgain }: { firstName: string; onDone: () => void; onNeverAgain: (off: boolean) => void }) {
+export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDone: () => void }) {
   const t = useT();
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
   const clock = useRef(new Animated.Value(0)).current;
   const spin = useRef(new Animated.Value(0)).current;
-  const pulse = useRef(new Animated.Value(0)).current;
-  const [ended, setEnded] = useState(false);
-  const [never, setNever] = useState(false);
   const done = useRef(false);
 
   const finish = () => {
@@ -57,15 +54,10 @@ export function KurdistanIntro({ firstName, onDone, onNeverAgain }: { firstName:
     main.start();
     const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 16000, easing: Easing.linear, useNativeDriver: NATIVE }));
     loop.start();
-    const id = setTimeout(() => {
-      setEnded(true);
-      Animated.loop(Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: NATIVE }),
-        Animated.timing(pulse, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: NATIVE }),
-      ])).start();
-    }, END);
+    // When the film ends it moves on by itself; a tap anywhere moves on sooner.
+    const id = setTimeout(finish, TOTAL);
     return () => { main.stop(); loop.stop(); clearTimeout(id); };
-  }, [clock, spin, pulse]);
+  }, [clock, spin]);
 
   /** A value that moves from `from` to `to` between two moments (ms) and holds after. */
   const at = (t0: number, t1: number, from: number, to: number) =>
@@ -94,7 +86,7 @@ export function KurdistanIntro({ firstName, onDone, onNeverAgain }: { firstName:
   ], []);
 
   return (
-    <Pressable onPress={ended ? finish : undefined} accessible={false} style={{ flex: 1, backgroundColor: '#0A3D24', overflow: 'hidden' }}>
+    <Pressable onPress={finish} accessible={false} style={{ flex: 1, backgroundColor: '#0A3D24', overflow: 'hidden' }}>
       {/* Scene 1: the flag forms, the sun grows, KHS appears. */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: scene1 }]}>
         {stripes.map((s) => (
@@ -192,27 +184,11 @@ export function KurdistanIntro({ firstName, onDone, onNeverAgain }: { firstName:
         <Icon name="forward" size={16} color={colors.white} strokeWidth={2.6} />
       </Pressable>
 
-      {/* Bottom: tap to continue (at the end), progress, and "don't show again". */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 20, alignItems: 'center', gap: 16, paddingHorizontal: 32 }}>
-        {ended ? (
-          <Animated.View style={{ transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.05] }) }] }}>
-            <Pressable onPress={finish} accessibilityRole="button"
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, height: 54, paddingHorizontal: 28, borderRadius: 27, backgroundColor: pressed ? '#F0F0F0' : colors.white, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } })}>
-              <Text variant="bodyStrong" color={colors.primaryDeeper}>{t('intro.tapToContinue')}</Text>
-              <Icon name="forward" size={18} color={colors.primaryDeeper} strokeWidth={2.6} />
-            </Pressable>
-          </Animated.View>
-        ) : null}
+      {/* Bottom: progress. */}
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 28, alignItems: 'center', paddingHorizontal: 32 }}>
         <View style={{ width: '100%', maxWidth: 420, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}>
           <Animated.View style={{ height: 4, width: '100%', backgroundColor: GOLD, transform: [{ scaleX: bar }], transformOrigin: 'left' } as object} />
         </View>
-        <Pressable onPress={() => { setNever(!never); onNeverAgain(!never); }} accessibilityRole="checkbox" accessibilityState={{ checked: never }}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: 'rgba(0,0,0,.22)' }}>
-          <View style={{ width: 18, height: 18, borderRadius: 5, borderWidth: 1.5, borderColor: colors.white, backgroundColor: never ? colors.white : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-            {never ? <Icon name="check" size={13} color={colors.primaryDeeper} strokeWidth={3} /> : null}
-          </View>
-          <Text variant="small" color={colors.white}>{t('intro.never')}</Text>
-        </Pressable>
       </View>
     </Pressable>
   );

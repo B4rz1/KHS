@@ -7,7 +7,7 @@ import { KEYS, prefs } from '@/lib/storage';
 import { personName } from '@/features/names';
 import { KurdistanIntro } from '@/features/KurdistanIntro';
 
-/** After sign-in: the Kurdistan intro (skip any time; can be turned off), then home. */
+/** After sign-in: the Kurdistan intro (tap anywhere or Skip to move on; can be turned off in Profile), then home. */
 export default function Splash() {
   const { lang, tc } = useLang();
   const me = useProfile();
@@ -24,7 +24,6 @@ export default function Splash() {
     <KurdistanIntro
       firstName={first}
       onDone={() => router.replace('/patient')}
-      onNeverAgain={(off) => void (off ? prefs.set(KEYS.introOff, '1') : prefs.remove(KEYS.introOff))}
     />
   );
 }
