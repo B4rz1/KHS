@@ -107,4 +107,6 @@ export const fonts = {
   bodyBold: 'Inter_700Bold',
   arabic: 'Vazirmatn_400Regular',
   arabicBold: 'Vazirmatn_700Bold',
+  kurdish: 'NotoKufiArabic_400Regular',
+  kurdishBold: 'NotoKufiArabic_700Bold',
 } as const;

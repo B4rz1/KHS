@@ -2,15 +2,16 @@ import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { api, ApiError, type Tokens } from '@/lib/api';
-import { useT } from '@/lib/i18n';
-import { useSession } from '@/lib/session';
-import { Button, colors, Field, Text } from '@/ui';
+import { useLang, useT } from '@/lib/i18n';
+import { STAFF_IDLE_MINUTES, useSession } from '@/lib/session';
+import { Button, colors, Field, Notice, Text } from '@/ui';
 import { AuthFrame } from '@/features/AuthFrame';
 
 /** Clinician sign-in: licence number + password + authenticator code. Accounts are made by the facility admin. */
 export default function ClinicianSignIn() {
   const t = useT();
-  const { signIn } = useSession();
+  const { signIn, idleSignedOut } = useSession();
+  const { d } = useLang();
   const [licence, setLicence] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -33,6 +34,7 @@ export default function ClinicianSignIn() {
 
   return (
     <AuthFrame title={t('auth.clinicianTitle')} subtitle={t('auth.clinicianSub')} clinician>
+      {idleSignedOut ? <Notice tone="info" title={t('access.idleTitle')}>{t('access.idleText', { n: d(String(STAFF_IDLE_MINUTES)) })}</Notice> : null}
       <Field label={t('auth.licence')} value={licence} onChangeText={setLicence} autoCapitalize="characters" autoComplete="username" placeholder="KRG-MD-00000" />
       <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
       <Field label={t('auth.securityCode')} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} />

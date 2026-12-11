@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "ConsentKind" ADD VALUE 'SHARE_PRIVATE_SECTOR';

@@ -4,6 +4,7 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import compression from 'compression';
 import helmet from 'helmet';
 import { AppModule, WEB_DIST } from './app.module';
 import { loadEnv } from './config/env';
@@ -16,6 +17,8 @@ async function bootstrap() {
   // Railway sits behind a proxy: trust it so client IPs in the audit log are real.
   app.set('trust proxy', 1);
   app.setGlobalPrefix('api');
+  // Gzip responses: the web app's code and fonts shrink to about a third.
+  app.use(compression());
   app.enableShutdownHooks();
   app.use(
     helmet({

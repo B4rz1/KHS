@@ -26,11 +26,13 @@ export class OrdersController {
   }
 
   @Post('patients/:id/prescriptions')
+  @StaffRoles('DOCTOR')
   prescribe(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: PrescribeDto, @ClientIp() ip?: string) {
     return this.svc.prescribe(u, id, dto, ip);
   }
 
   @Post('patients/:id/imaging-orders')
+  @StaffRoles('DOCTOR')
   orderImaging(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ImagingOrderDto, @ClientIp() ip?: string) {
     return this.svc.orderImaging(u, id, dto, ip);
   }
@@ -46,11 +48,13 @@ export class OrdersController {
   }
 
   @Post('patients/:id/lab-orders')
+  @StaffRoles('DOCTOR')
   orderLab(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: LabOrderDto, @ClientIp() ip?: string) {
     return this.svc.orderLab(u, id, dto, ip);
   }
 
   @Post('patients/:id/referrals')
+  @StaffRoles('DOCTOR')
   refer(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ReferralDto, @ClientIp() ip?: string) {
     return this.svc.refer(u, id, dto, ip);
   }
@@ -62,6 +66,7 @@ export class OrdersController {
   }
 
   @Post('referrals/:id/decide')
+  @StaffRoles('DOCTOR')
   @HttpCode(200)
   decide(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ReferralDecisionDto, @ClientIp() ip?: string) {
     return this.svc.decideReferral(u, id, dto, ip);

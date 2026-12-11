@@ -7,6 +7,7 @@ import { RecordsModule } from '../records/records.module';
 import { PatientsModule } from '../patients/patients.module';
 import { OrdersController } from '../orders/orders.controller';
 import { OrdersService } from '../orders/orders.service';
+import { MinistryAccessController, PatientAccessController, StaffAccessController } from '../access/access.controller';
 
-@Module({ imports: [RecordsModule, PatientsModule], controllers: [ClinicianController, OrdersController, HospitalController], providers: [ClinicianService, OrdersService, HospitalService], exports: [ClinicianService] })
+@Module({ imports: [RecordsModule, PatientsModule], controllers: [ClinicianController, OrdersController, HospitalController, PatientAccessController, StaffAccessController, MinistryAccessController], providers: [ClinicianService, OrdersService, HospitalService], exports: [ClinicianService] })
 export class ClinicianModule {}

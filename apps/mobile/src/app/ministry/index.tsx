@@ -169,6 +169,7 @@ export default function MinistryHome() {
                 { key: 's', icon: 'users', title: t('ministry.staff'), onPress: () => router.push('/ministry/staff') },
                 { key: 'm', icon: 'pill', title: t('ministry.medicines'), onPress: () => router.push('/ministry/medicines') },
                 { key: 'v', icon: 'activity', title: t('ministry.surveillance'), onPress: () => router.push('/ministry/surveillance') },
+                { key: 'a', icon: 'lock', title: t('access.auditTitle'), onPress: () => router.push('/ministry/access') },
               ]} />
             ) : null}
             <Text variant="caption" color={colors.muted}>{t('ministry.liveNote')}</Text>

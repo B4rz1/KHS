@@ -8,8 +8,10 @@ import type { Profile, RecordSection } from '@/lib/queries';
 import { Avatar, Button, Card, Chip, colors, ErrorView, Field, Icon, Loading, Screen, StatusTabs, Text } from '@/ui';
 import { initialsOf } from '@/features/names';
 import { VaccinationPanel, VitalsPanel, VitalsSummary } from '@/features/ClinicalHealth';
+import { Timeline, type TimelineEvent } from '@/features/access';
+import { clinicianMe } from '@/features/clinician';
 
-type ChartTab = 'summary' | 'vitals' | 'vax' | 'record';
+type ChartTab = 'summary' | 'timeline' | 'vitals' | 'vax' | 'record';
 import { DiseaseForm, ImagingForm, LabOrderForm, OrderNotice, OrdersSummary, PrescribeForm, ReferralForm } from '@/features/OrderForms';
 
 const ENTRY_SECTIONS: [string, string][] = [
@@ -26,6 +28,9 @@ export default function ClinicianPatient() {
   const needsGlass = q.error instanceof ApiError && q.error.status === 403;
   const [open, setOpen] = useState<string | null>(null);
   const [tab, setTab] = useState<ChartTab>('summary');
+  const me = useQuery(clinicianMe);
+  // Prescribing, tests, scans and referrals are for doctors (enforced by the server too).
+  const isDoctor = me.data?.role === 'DOCTOR';
   const [mode, setMode] = useState<'none' | 'entry' | 'message' | 'rx' | 'lab' | 'refer' | 'scan' | 'disease'>('none');
   const [sent, setSent] = useState<string | null>(null);
   const done = (msg: string) => { setSent(msg); setMode('none'); };
@@ -66,16 +71,21 @@ export default function ClinicianPatient() {
           {mode === 'entry' ? <EntryForm id={id} onDone={() => { setMode('none'); void q.refetch(); }} /> : null}
           {mode === 'none' || mode === 'message' ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-              <Button title={t('orders.prescribe')} onPress={() => { setSent(null); setMode('rx'); }} icon={<Icon name="pill" color={colors.white} size={18} />} />
-              <Button title={t('orders.orderTests')} onPress={() => { setSent(null); setMode('lab'); }} icon={<Icon name="flask" color={colors.white} size={18} />} />
-              <Button title={t('orders.orderImaging')} onPress={() => { setSent(null); setMode('scan'); }} icon={<Icon name="xray" color={colors.white} size={18} />} />
-              <Button title={t('orders.refer')} onPress={() => { setSent(null); setMode('refer'); }} icon={<Icon name="forward" color={colors.white} size={18} />} />
+              {isDoctor ? (
+                <>
+                  <Button title={t('orders.prescribe')} onPress={() => { setSent(null); setMode('rx'); }} icon={<Icon name="pill" color={colors.white} size={18} />} />
+                  <Button title={t('orders.orderTests')} onPress={() => { setSent(null); setMode('lab'); }} icon={<Icon name="flask" color={colors.white} size={18} />} />
+                  <Button title={t('orders.orderImaging')} onPress={() => { setSent(null); setMode('scan'); }} icon={<Icon name="xray" color={colors.white} size={18} />} />
+                  <Button title={t('orders.refer')} onPress={() => { setSent(null); setMode('refer'); }} icon={<Icon name="forward" color={colors.white} size={18} />} />
+                </>
+              ) : null}
               <Button title={t('record.addEntry')} kind="secondary" onPress={() => { setSent(null); setMode('entry'); }} />
               <Button title={t('orders.reportDisease')} kind="secondary" onPress={() => { setSent(null); setMode('disease'); }} />
             </View>
           ) : null}
           <StatusTabs<ChartTab> value={tab} onChange={setTab} options={[
             { key: 'summary', label: t('chart.summary') },
+            { key: 'timeline', label: t('timeline.short') },
             { key: 'vitals', label: t('chart.measurements') },
             { key: 'vax', label: t('vax.title') },
             { key: 'record', label: t('record.title') },
@@ -86,6 +96,7 @@ export default function ClinicianPatient() {
               <OrdersSummary patientId={id} />
             </>
           ) : null}
+          {tab === 'timeline' ? <PatientTimeline id={id} /> : null}
           {tab === 'vitals' ? <VitalsPanel id={id} /> : null}
           {tab === 'vax' ? <VaccinationPanel id={id} /> : null}
           {tab === 'record' ? q.data?.record.map((s) => (
@@ -219,4 +230,11 @@ function MessageBox({ id, onDone }: { id: string; onDone: () => void }) {
       </View>
     </Card>
   );
+}
+
+function PatientTimeline({ id }: { id: string }) {
+  const q = useQuery({ queryKey: ['clinician', 'timeline', id], queryFn: () => api<TimelineEvent[]>(`/clinician/patients/${id}/timeline`) });
+  if (q.isLoading) return <Loading />;
+  if (q.isError) return <ErrorView onRetry={() => void q.refetch()} />;
+  return <Timeline events={q.data ?? []} />;
 }

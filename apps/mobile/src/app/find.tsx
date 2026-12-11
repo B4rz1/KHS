@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { useLang, useT } from '@/lib/i18n';
-import { Button, colors, ErrorView, FONT, Icon, IconTile, Loading, PressableScale, surface, Text, transition, useLayout } from '@/ui';
+import { Button, colors, ErrorView, Icon, inputFont, IconTile, Loading, PressableScale, surface, Text, transition, useLayout } from '@/ui';
 import { Container, PublicFrame } from '@/features/PublicFrame';
 import { GOVERNORATES, KIND_ICON, KINDS, listDirectory, SERVICE_FILTERS, SERVICE_ICON, type DirFilter } from '@/features/directory';
 import { FacilityCard } from '@/features/DirectoryCards';
@@ -30,7 +30,7 @@ function FilterGroup({ title, children, row }: { title: string; children: ReactN
 /** Find care: the public directory of every registered health facility, with search and filters. */
 export default function Find() {
   const t = useT();
-  const { rtl, tc, d } = useLang();
+  const { rtl, tc, d, lang } = useLang();
   const { wide, desktop } = useLayout();
   const params = useLocalSearchParams<{ q?: string; kind?: string; governorate?: string; service?: string; sector?: string }>();
   const [text, setText] = useState(params.q ?? '');
@@ -89,7 +89,7 @@ export default function Find() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: 760, minHeight: 54, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.white }}>
             <Icon name="search" size={20} color={colors.muted} />
             <TextInput value={text} onChangeText={setText} placeholder={t('portal.searchPlaceholder')} placeholderTextColor="#8391A3" accessibilityLabel={t('portal.searchLabel')} returnKeyType="search"
-              style={{ flex: 1, minHeight: 52, fontSize: 16, color: colors.text, fontFamily: rtl ? FONT.arabic[400] : FONT.inter[400], textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', outlineWidth: 0 } as object} />
+              style={{ flex: 1, minHeight: 52, fontSize: 16, color: colors.text, fontFamily: inputFont(lang), textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', outlineWidth: 0 } as object} />
             {text ? <PressableScale onPress={() => setText('')} accessibilityRole="button" accessibilityLabel={t('dir.clear')}><Icon name="close" size={18} color={colors.muted} /></PressableScale> : null}
           </View>
         </Container>

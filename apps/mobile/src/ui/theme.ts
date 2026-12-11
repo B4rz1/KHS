@@ -7,9 +7,23 @@ export type { Hue };
 export const FONT = {
   inter: { 400: 'Inter_400Regular', 500: 'Inter_500Medium', 600: 'Inter_600SemiBold', 700: 'Inter_700Bold' },
   display: { 600: 'PlusJakartaSans_600SemiBold', 700: 'PlusJakartaSans_700Bold', 800: 'PlusJakartaSans_800ExtraBold' },
-  /** Vazirmatn: a modern font covering every Sorani Kurdish letter (ڕ ڵ ێ ۆ ە ڤ) and Arabic. */
+  /** Arabic: Vazirmatn. */
   arabic: { 400: 'Vazirmatn_400Regular', 500: 'Vazirmatn_500Medium', 600: 'Vazirmatn_600SemiBold', 700: 'Vazirmatn_700Bold', 800: 'Vazirmatn_800ExtraBold' },
+  /** Sorani Kurdish: Noto Kufi Arabic, a modern Kufi with every Kurdish letter (ڕ ڵ ێ ۆ ە ڤ) designed in. */
+  kurdish: { 400: 'NotoKufiArabic_400Regular', 500: 'NotoKufiArabic_500Medium', 600: 'NotoKufiArabic_600SemiBold', 700: 'NotoKufiArabic_700Bold', 800: 'NotoKufiArabic_800ExtraBold' },
 } as const;
+
+export type Weight = 400 | 500 | 600 | 700 | 800;
+
+/** The script font for a right-to-left language. */
+export function rtlFont(lang: string, weight: Weight = 400): string {
+  return (lang === 'ckb' ? FONT.kurdish : FONT.arabic)[weight];
+}
+
+/** Font for typed text (fields, search boxes) in the current language. */
+export function inputFont(lang: string): string {
+  return lang === 'ckb' ? FONT.kurdish[400] : lang === 'ar' ? FONT.arabic[400] : FONT.inter[400];
+}
 
 /** Soft, layered elevation (two shadows: a tight contact shadow and a wide ambient one). */
 export function shadow(level: 1 | 2 | 3 = 1, tint = '15,23,42'): ViewStyle {

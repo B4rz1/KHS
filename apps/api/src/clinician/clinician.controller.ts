@@ -73,6 +73,7 @@ export class ClinicianController {
     return this.svc.rxRequests(u.profileId);
   }
 
+  @StaffRoles('DOCTOR')
   @Post('rx-requests/:id/decide')
   @HttpCode(200)
   decide(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: DecideDto, @ClientIp() ip?: string) {

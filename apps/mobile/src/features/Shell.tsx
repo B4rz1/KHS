@@ -46,6 +46,17 @@ export function BrandBar({ subtitle, right }: { subtitle?: string; right?: React
   );
 }
 
+/**
+ * Menu links switch the page rather than stacking a new copy on top of the last one: go back to the
+ * area's first screen, then open the chosen page. Keeps one page alive at a time, so switching is instant
+ * and the browser's back button does not replay every page visited.
+ */
+export function openFromMenu(href: string, path: string) {
+  if (path === href) return;
+  if (router.canDismiss()) router.dismissAll();
+  router.navigate(href as never);
+}
+
 function isActive(path: string, item: NavItem, home: string) {
   if (item.href === home) return path === home || path === `${home}/`;
   return [item.href, ...(item.match ?? [])].some((h) => path === h || path.startsWith(`${h}/`));
@@ -55,8 +66,10 @@ function isActive(path: string, item: NavItem, home: string) {
  * Responsive frame. On iPad and PC a fixed side menu holds the navigation; on phones the
  * screens use bottom tabs instead and this renders only its children.
  */
-export function AppShell({ items, extra, extraTitle, home, subtitle, user, children }: { items: NavItem[]; extra?: NavItem[]; extraTitle?: string; home: string; subtitle?: string; user?: { name: string; detail?: string }; children: ReactNode }) {
-  const { wide } = useLayout();
+export interface NavGroup { title?: string; items: NavItem[] }
+
+export function AppShell({ items = [], extra, extraTitle, groups, home, subtitle, user, children }: { items?: NavItem[]; extra?: NavItem[]; extraTitle?: string; groups?: NavGroup[]; home: string; subtitle?: string; user?: { name: string; detail?: string }; children: ReactNode }) {
+  const { wide, desktop } = useLayout();
   const insets = useSafeAreaInsets();
   const path = usePathname();
   const t = useT();
@@ -70,7 +83,7 @@ export function AppShell({ items, extra, extraTitle, home, subtitle, user, child
   const link = (it: NavItem) => {
     const on = isActive(path, it, home);
     return (
-      <Pressable key={it.href} onPress={() => router.navigate(it.href as never)} accessibilityRole="link" accessibilityState={{ selected: on }}
+      <Pressable key={it.href} onPress={() => openFromMenu(it.href, path)} accessibilityRole="link" accessibilityState={{ selected: on }}
         style={(state) => [{
           flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 42, paddingVertical: 8, paddingHorizontal: 12, marginHorizontal: 12, marginVertical: 1, borderRadius: 12,
           backgroundColor: on ? 'rgba(16,185,129,0.16)' : (state as { hovered?: boolean }).hovered ? 'rgba(255,255,255,0.06)' : 'transparent',
@@ -92,7 +105,7 @@ export function AppShell({ items, extra, extraTitle, home, subtitle, user, child
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bgMid }}>
       <LinearGradient colors={[colors.ink, colors.inkSoft, '#0B3A35']} locations={[0, 0.6, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }}
-        style={{ width: 280, paddingTop: insets.top }}>
+        style={{ width: desktop ? 280 : 240, paddingTop: insets.top }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 18 }}>
           <LogoMark size={42} />
           <View style={{ flex: 1 }}>
@@ -101,9 +114,12 @@ export function AppShell({ items, extra, extraTitle, home, subtitle, user, child
           </View>
         </View>
         <ScrollView contentContainerStyle={{ paddingVertical: 6 }}>
-          {items.map(link)}
-          {extra?.length ? (extraTitle ? <Text variant="overline" color="rgba(255,255,255,0.45)" style={{ marginTop: 22, marginBottom: 8, marginHorizontal: 24 }}>{extraTitle}</Text> : <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 14, marginHorizontal: 24 }} />) : null}
-          {extra?.map(link)}
+          {(groups ?? [{ items }, ...(extra?.length ? [{ title: extraTitle, items: extra }] : [])]).map((g, i) => (
+            <View key={g.title ?? `g${i}`} accessibilityRole="list">
+              {i ? (g.title ? <Text variant="overline" color="rgba(255,255,255,0.45)" style={{ marginTop: 18, marginBottom: 6, marginHorizontal: 24 }}>{g.title}</Text> : <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 12, marginHorizontal: 24 }} />) : null}
+              {g.items.map(link)}
+            </View>
+          ))}
         </ScrollView>
         <View style={{ padding: 14, gap: 12, paddingBottom: 16 + insets.bottom }}>
           {who ? (

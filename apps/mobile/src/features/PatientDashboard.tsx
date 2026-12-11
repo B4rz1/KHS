@@ -1,3 +1,6 @@
+import { useSession } from '@/lib/session';
+import { api } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useLang, useT } from '@/lib/i18n';
@@ -23,7 +26,12 @@ const Chevron = () => (
 export function useActions(care: Care | undefined, health: HealthSummary | undefined): Action[] {
   const t = useT();
   const { tc, d, dateTime } = useLang();
+  const { actingFor } = useSession();
+  const sharing = useQuery({ queryKey: ['sharing', actingFor ?? 'self'], queryFn: () => api<{ emergencyAccess: { at: string; who: string }[] }>('/record/sharing'), staleTime: 60_000 });
   const out: (Action & { rank: number })[] = [];
+  // Someone opened the record with emergency access in the last week: the patient should know.
+  const glass = sharing.data?.emergencyAccess.filter((e) => Date.now() - new Date(e.at).getTime() < 7 * 86400_000) ?? [];
+  if (glass.length) out.push({ rank: 1, key: 'glass', icon: 'lock', tone: 'warn', title: t('dash.emergencyOpened', { n: d(String(glass.length)) }), detail: `${tc(glass[0]!.who)} · ${dateTime(glass[0]!.at)}`, href: '/patient/sharing' });
   for (const v of care?.emergency ?? []) out.push({ rank: 0, key: `ed${v.id}`, icon: 'ambulance', tone: 'bad', title: t('care.inEmergency', { place: tc(v.hospital) }), detail: t(v.status === 'WAITING' ? 'care.edWaiting' : 'care.edBeingSeen'), href: '/patient/care' });
   const vac = health?.vaccinations;
   if (vac?.applies && vac.counts.overdue) out.push({ rank: 1, key: 'vax-over', icon: 'syringe', tone: 'bad', title: t('dash.vaxOverdue', { n: d(String(vac.counts.overdue)) }), detail: t('dash.vaxOverdueText'), href: '/patient/vaccinations' });
@@ -55,13 +63,13 @@ export function ActionCards({ actions, max = 4 }: { actions: Action[]; max?: num
     );
   }
   return (
-    <View style={{ flexDirection: wide ? 'row' : 'column', flexWrap: 'wrap', gap: 12 }}>
+    <View style={{ gap: 10 }}>
       {actions.slice(0, max).map((a) => {
         const c = TONE[a.tone];
         return (
           <PressableScale key={a.key} onPress={() => router.push(a.href as never)} accessibilityRole="link" accessibilityLabel={`${a.title}. ${a.detail}`}
             lift
-            style={[surface(1), { flexGrow: 1, flexBasis: wide ? '45%' : 'auto', flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, paddingStart: 20, overflow: 'hidden' }]}>
+            style={[surface(1), { flexDirection: 'row', alignItems: 'center', gap: 14, padding: wide ? 16 : 14, paddingStart: 20, overflow: 'hidden' }]}>
             <View style={{ position: 'absolute', start: 0, top: 0, bottom: 0, width: 4, backgroundColor: c.strip }} />
             <IconTile name={a.icon} size={46} hue={c.hue} />
             <View style={{ flex: 1, gap: 2 }}>

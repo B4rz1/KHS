@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/ui';
@@ -14,7 +15,7 @@ export default function PharmacyLayout() {
         { href: '/pharmacy/stock', label: t('stock.title'), icon: 'box' },
         { href: '/pharmacy/check', label: t('medcheck.title'), icon: 'shield' },
       ]}>
-        <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgMid } }} />
+        <Stack screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? 'none' : 'fade', contentStyle: { backgroundColor: colors.bgMid } }} />
       </AppShell>
     </StaffGate>
   );

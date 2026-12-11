@@ -3,10 +3,10 @@ import { TextInput, View, type TextInputProps } from 'react-native';
 import { useLang } from '@/lib/i18n';
 import { Icon } from './Icon';
 import { Text } from './Text';
-import { colors, FONT } from './theme';
+import { colors, inputFont } from './theme';
 
 export function Field({ label, locked, hint, error, ...rest }: TextInputProps & { label: string; locked?: boolean; hint?: string; error?: string }) {
-  const { rtl } = useLang();
+  const { rtl, lang } = useLang();
   const [focus, setFocus] = useState(false);
   return (
     <View style={{ gap: 6, flex: 1 }}>
@@ -28,7 +28,7 @@ export function Field({ label, locked, hint, error, ...rest }: TextInputProps & 
             ...(focus ? ({ outlineWidth: 0, boxShadow: '0 0 0 4px rgba(16,185,129,0.22)' } as object) : {}),
             backgroundColor: locked ? colors.neutralBg : colors.white,
             color: locked ? colors.muted : colors.text,
-            fontFamily: rtl ? FONT.arabic[400] : FONT.inter[400],
+            fontFamily: inputFont(lang),
             textAlign: rtl ? 'right' : 'left',
             writingDirection: rtl ? 'rtl' : 'ltr',
           },

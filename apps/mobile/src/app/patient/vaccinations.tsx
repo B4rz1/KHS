@@ -20,10 +20,10 @@ export default function Vaccinations() {
             <Text color={colors.textSoft}>{t('vax.intro')}</Text>
             {v.counts.overdue ? <Notice tone="danger" title={t('vax.overdueTitle')}>{t('vax.overdueText')}</Notice> : null}
             <View style={{ flexDirection: desktop ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
-              <View style={{ flex: 2, gap: 12, width: '100%' }}>
+              <View style={{ flex: desktop ? 2 : undefined, gap: 12, width: '100%' }}>
                 <VaccinationSchedule doses={v.doses} />
               </View>
-              <View style={{ flex: 1, gap: 12, width: '100%' }}>
+              <View style={{ flex: desktop ? 1 : undefined, gap: 12, width: '100%' }}>
                 <VaccinationProgress counts={v.counts} />
                 {v.next ? (
                   <Card accent={v.next.status === 'OVERDUE' ? colors.emergency : colors.primary} style={{ gap: 4 }}>

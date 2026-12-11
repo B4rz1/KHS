@@ -57,6 +57,8 @@ export function AccountMenu({ open, onClose }: { open: boolean; onClose: () => v
             ))}
             {item('plus', t('menu.addChild'), addChild)}
             <View style={{ height: 1, backgroundColor: colors.border2, marginVertical: 6 }} />
+            {item('layers', t('timeline.title'), () => go('/patient/timeline'))}
+            {item('lock', t('sharing.title'), () => go('/patient/sharing'))}
             {item('user', t('menu.profile'), () => go('/patient/profile'))}
             {item('globe', t('menu.language'), () => go('/patient/language'))}
             {item('card', t('menu.subscription'), () => go('/patient/subscription'))}

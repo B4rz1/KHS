@@ -1,3 +1,5 @@
+import { AccessService } from '../access/access.service';
+import { ACCESS_POLICY } from '../access/access.policy';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -7,7 +9,7 @@ import type { AuthUser } from '../auth/auth.types';
 import type { AddEntryDto, SessionDto } from './clinician.dto';
 
 const IRAQ_OFFSET_MS = 3 * 3600_000;
-const BREAK_GLASS_HOURS = 24;
+const BREAK_GLASS_HOURS = ACCESS_POLICY.BREAK_GLASS_HOURS;
 const SLOT_MINUTES = 20;
 
 function iraqMidnight(offsetDays = 0, from = new Date()): Date {
@@ -25,6 +27,7 @@ export class ClinicianService {
     private readonly audit: AuditService,
     private readonly records: RecordsService,
     private readonly patients: PatientsService,
+    private readonly access: AccessService,
   ) {}
 
   private async facilityIds(clinicianId: string): Promise<string[]> {
@@ -43,22 +46,12 @@ export class ClinicianService {
    * Care relationship: the patient has an appointment with this clinician or at one of their
    * facilities, or a conversation with one of their facilities, or a recent break-glass.
    */
+  /** Care relationship rules live in AccessService (see access.policy.ts). */
   async hasCareRelationship(user: AuthUser, patientId: string): Promise<boolean> {
-    const facilityIds = await this.facilityIds(user.profileId);
-    const [appt, convo, glass, ed, adm] = await Promise.all([
-      this.prisma.appointment.count({ where: { patientId, OR: [{ clinicianId: user.profileId }, { facilityId: { in: facilityIds } }] } }),
-      this.prisma.conversation.count({ where: { patientId, facilityId: { in: facilityIds } } }),
-      this.prisma.auditEvent.count({
-        where: { actorId: user.userId, patientId, action: 'break-glass', createdAt: { gt: new Date(Date.now() - BREAK_GLASS_HOURS * 3600_000) } },
-      }),
-      // Arriving at this hospital's emergency department, or being admitted here, makes the patient this team's patient.
-      this.prisma.edVisit.count({ where: { patientId, facilityId: { in: facilityIds } } }),
-      this.prisma.admission.count({ where: { patientId, facilityId: { in: facilityIds } } }),
-    ]);
-    return appt + convo + glass + ed + adm > 0;
+    return this.access.hasCareRelationship(user, patientId, await this.facilityIds(user.profileId));
   }
 
-  private async requireCare(user: AuthUser, patientId: string) {
+  async requireCare(user: AuthUser, patientId: string) {
     if (!(await this.hasCareRelationship(user, patientId))) {
       throw new ForbiddenException({ code: 'NEEDS_BREAK_GLASS', message: 'You have no care relationship with this patient. Use emergency access with a reason.' });
     }

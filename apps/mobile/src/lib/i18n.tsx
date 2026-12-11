@@ -6,6 +6,7 @@ import {
   DEFAULT_LANGUAGE, formatDate, formatDateTimeLong, formatIQD, formatTime, isLanguage, isRTL, localizeDigits, resources,
   translateContent, type LanguageCode,
 } from '@khs/i18n';
+import { loadScriptFonts, preloadAllScriptFonts } from './fonts';
 import { KEYS, prefs } from './storage';
 
 void i18next.use(initReactI18next).init({
@@ -51,16 +52,19 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     (async () => {
       const saved = await prefs.get(KEYS.language);
       if (isLanguage(saved)) {
+        await loadScriptFonts(saved);
         setLangState(saved);
         setChosen(true);
         await i18next.changeLanguage(saved);
         applyDocument(saved);
-      }
+      } else await loadScriptFonts(isLanguage(envDefault) ? envDefault : DEFAULT_LANGUAGE);
       setReady(true);
+      preloadAllScriptFonts();
     })();
   }, []);
 
   const setLang = useCallback(async (l: LanguageCode) => {
+    await loadScriptFonts(l);
     await i18next.changeLanguage(l);
     await prefs.set(KEYS.language, l);
     applyDocument(l);

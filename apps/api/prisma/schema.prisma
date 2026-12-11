@@ -184,6 +184,8 @@ enum ConsentKind {
   ANONYMOUS_ANALYTICS
   COOKIES_PREFERENCES
   COOKIES_STATISTICS
+  /// Private hospitals and clinics may see the record through visits, messages and admissions. Default on; the patient can turn it off.
+  SHARE_PRIVATE_SECTOR
 }
 
 model Consent {

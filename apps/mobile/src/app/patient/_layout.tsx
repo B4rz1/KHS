@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { Redirect, Stack } from 'expo-router';
 import { useT } from '@/lib/i18n';
 import { useConversations } from '@/lib/queries';
@@ -20,25 +21,34 @@ function PatientFrame() {
   return (
     <AppShell
       home="/patient"
-      items={[
-        { href: '/patient', label: t('tabs.home'), icon: 'home' },
-        { href: '/patient/appointments', label: t('tabs.appointments'), icon: 'calendar', match: ['/patient/book'] },
-        { href: '/patient/prescriptions', label: t('tabs.prescriptions'), icon: 'pill' },
-        { href: '/patient/messages', label: t('tabs.messages'), icon: 'message', badge: unread || undefined, match: ['/patient/conversation'] },
-        { href: '/patient/record', label: t('record.title'), icon: 'record', match: ['/patient/pacs'] },
-      ]}
-      extra={[
-        { href: '/patient/care', label: t('home.tileCare'), icon: 'activity' },
-        { href: '/patient/health', label: t('health.title'), icon: 'chart' },
-        { href: '/patient/vaccinations', label: t('vax.title'), icon: 'syringe' },
-        { href: '/patient/check-medicine', label: t('home.quickCheckMedicine'), icon: 'shield' },
-        { href: '/patient/emergency-card', label: t('home.emergencyCard'), icon: 'medkit' },
-        { href: '/patient/profile', label: t('menu.profile'), icon: 'user' },
-        { href: '/patient/subscription', label: t('menu.subscription'), icon: 'card' },
-        { href: '/patient/privacy', label: t('menu.privacy'), icon: 'shield' },
+      groups={[
+        { items: [
+          { href: '/patient', label: t('tabs.home'), icon: 'home' },
+          { href: '/patient/messages', label: t('tabs.messages'), icon: 'message', badge: unread || undefined, match: ['/patient/conversation'] },
+        ] },
+        { title: t('nav.groupHealth'), items: [
+          { href: '/patient/record', label: t('record.title'), icon: 'record', match: ['/patient/pacs'] },
+          { href: '/patient/timeline', label: t('timeline.title'), icon: 'layers' },
+          { href: '/patient/health', label: t('health.title'), icon: 'chart' },
+          { href: '/patient/vaccinations', label: t('vax.title'), icon: 'syringe' },
+        ] },
+        { title: t('nav.groupCare'), items: [
+          { href: '/patient/appointments', label: t('tabs.appointments'), icon: 'calendar', match: ['/patient/book'] },
+          { href: '/patient/care', label: t('home.tileCare'), icon: 'activity' },
+          { href: '/patient/prescriptions', label: t('tabs.prescriptions'), icon: 'pill' },
+          { href: '/patient/check-medicine', label: t('home.quickCheckMedicine'), icon: 'shield' },
+          { href: '/find', label: t('portal.navFind'), icon: 'search' },
+        ] },
+        { title: t('nav.groupAccount'), items: [
+          { href: '/patient/emergency-card', label: t('home.emergencyCard'), icon: 'medkit' },
+          { href: '/patient/sharing', label: t('sharing.title'), icon: 'lock' },
+          { href: '/patient/profile', label: t('menu.profile'), icon: 'user' },
+          { href: '/patient/subscription', label: t('menu.subscription'), icon: 'card' },
+          { href: '/patient/privacy', label: t('menu.privacy'), icon: 'doc' },
+        ] },
       ]}
     >
-      <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgMid } }} />
+      <Stack screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? 'none' : 'fade', contentStyle: { backgroundColor: colors.bgMid } }} />
     </AppShell>
   );
 }

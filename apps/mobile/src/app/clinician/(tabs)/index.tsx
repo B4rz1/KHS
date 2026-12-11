@@ -103,12 +103,13 @@ export default function Clinic() {
         </View>
       ) : (
         <>
-      {isHospital && hs.data ? (
-        <LinkList rows={[
-          { key: 'ed', icon: 'ambulance', title: t('hospital.edTitle'), subtitle: t('hospital.edLine', { waiting: d(String(hs.data.waiting)), over: d(String(hs.data.overTarget)) }), onPress: () => router.push('/clinician/emergency') },
-          { key: 'wards', icon: 'bed', title: t('hospital.wardsTitle'), subtitle: t('hospital.wardsLine', { free: d(String(hs.data.free)), total: d(String(hs.data.beds)) }), onPress: () => router.push('/clinician/wards') },
-        ]} />
-      ) : null}
+      <LinkList rows={[
+        ...(isHospital && hs.data ? [
+          { key: 'ed', icon: 'ambulance' as const, title: t('hospital.edTitle'), subtitle: t('hospital.edLine', { waiting: d(String(hs.data.waiting)), over: d(String(hs.data.overTarget)) }), onPress: () => router.push('/clinician/emergency') },
+          { key: 'wards', icon: 'bed' as const, title: t('hospital.wardsTitle'), subtitle: t('hospital.wardsLine', { free: d(String(hs.data.free)), total: d(String(hs.data.beds)) }), onPress: () => router.push('/clinician/wards') },
+        ] : []),
+        { key: 'access', icon: 'lock' as const, title: t('access.myAccess'), subtitle: t('access.mySubtitleShort'), onPress: () => router.push('/clinician/access') },
+      ]} />
       <Field label={t('clinician.search')} value={q} onChangeText={setQ} placeholder={t('clinician.searchPlaceholder')} />
       {q.trim().length >= 2 ? (
         <View style={{ gap: 8 }}>

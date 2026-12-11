@@ -4,14 +4,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, TextInput, View } from 'react-native';
 import { useLang, useT } from '@/lib/i18n';
-import { colors, FONT, Icon, IconTile, PressableScale, shadow, surface, Text, transition, useLayout, type Hue, type IconName } from '@/ui';
+import { colors, inputFont, Icon, IconTile, PressableScale, shadow, surface, Text, transition, useLayout, type Hue, type IconName } from '@/ui';
 import { Container, PublicFrame, SectionHead } from '@/features/PublicFrame';
 import { statsQuery } from '@/features/directory';
 
 /** Search box: hospitals, clinics, pharmacies or towns. Opens Find care with the words typed. */
 function HeroSearch() {
   const t = useT();
-  const { rtl } = useLang();
+  const { rtl, lang } = useLang();
   const { wide } = useLayout();
   const [q, setQ] = useState('');
   const go = () => router.push(`/find${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}` as never);
@@ -20,7 +20,7 @@ function HeroSearch() {
       <View style={{ paddingHorizontal: 10 }}><Icon name="search" size={22} color={colors.muted} /></View>
       <TextInput value={q} onChangeText={setQ} onSubmitEditing={go} returnKeyType="search" placeholder={t('portal.searchPlaceholder')} placeholderTextColor="#8391A3"
         accessibilityLabel={t('portal.searchLabel')}
-        style={{ flex: 1, minHeight: 52, fontSize: wide ? 17 : 16, color: colors.text, fontFamily: rtl ? FONT.arabic[400] : FONT.inter[400], textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', outlineWidth: 0 } as object} />
+        style={{ flex: 1, minHeight: 52, fontSize: wide ? 17 : 16, color: colors.text, fontFamily: inputFont(lang), textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', outlineWidth: 0 } as object} />
       <PressableScale onPress={go} accessibilityRole="button" hoverStyle={{ backgroundColor: colors.primaryDark }}
         style={[{ height: 52, paddingHorizontal: wide ? 26 : 16, borderRadius: 14, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }, transition]}>
         {wide ? <Text variant="bodyStrong" color={colors.white}>{t('portal.searchButton')}</Text> : <Icon name="forward" size={20} color={colors.white} />}

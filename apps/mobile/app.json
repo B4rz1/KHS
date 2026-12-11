@@ -33,7 +33,15 @@
       "backgroundColor": "#F3F6F4"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": {
+            "web": false,
+            "default": "development"
+          }
+        }
+      ],
       "expo-secure-store",
       "expo-font"
     ],

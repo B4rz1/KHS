@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LANGUAGES } from '@khs/i18n';
 import { useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
-import { Button, colors, Flag, Icon, PressableScale, Text, transition, useLayout, type IconName } from '@/ui';
+import { Button, colors, rtlFont, Flag, Icon, PressableScale, Text, transition, useLayout, type IconName } from '@/ui';
 
 export const PAGE_MAX = 1200;
 
@@ -37,7 +37,7 @@ function LanguageSwitch({ dark }: { dark?: boolean }) {
           <PressableScale key={l.code} onPress={() => void setLang(l.code)} accessibilityRole="button" accessibilityLabel={l.native} accessibilityState={{ selected: on }}
             style={{ minWidth: 34, height: 30, paddingHorizontal: 8, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (dark ? colors.white : colors.white) : 'transparent', ...(on && !dark ? { boxShadow: '0 1px 3px rgba(15,23,42,0.12)' } : {}) } as object}>
             <Text variant="smallStrong" color={on ? colors.primaryDeeper : dark ? 'rgba(255,255,255,0.8)' : colors.textSoft}
-              style={l.dir === 'rtl' ? { fontFamily: 'Vazirmatn_700Bold', writingDirection: 'rtl' } : { fontFamily: 'Inter_600SemiBold' }}>
+              style={l.dir === 'rtl' ? { fontFamily: rtlFont(l.code, 700), writingDirection: 'rtl' } : { fontFamily: 'Inter_600SemiBold' }}>
               {l.code === 'en' ? 'EN' : l.code === 'ckb' ? 'کوردی' : 'عربي'}
             </Text>
           </PressableScale>

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/ui';
@@ -18,9 +19,10 @@ export default function MinistryLayout() {
           { href: '/ministry/staff', label: t('ministry.staff'), icon: 'users' },
           { href: '/ministry/medicines', label: t('ministry.medicines'), icon: 'pill' },
           { href: '/ministry/surveillance', label: t('ministry.surveillance'), icon: 'activity' },
+          { href: '/ministry/access', label: t('access.auditTitle'), icon: 'lock' },
         ]}
       >
-        <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgMid } }} />
+        <Stack screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? 'none' : 'fade', contentStyle: { backgroundColor: colors.bgMid } }} />
       </AppShell>
     </StaffGate>
   );

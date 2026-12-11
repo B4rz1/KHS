@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { useT } from '@/lib/i18n';
 import { colors } from '@/ui';
@@ -10,7 +11,7 @@ export default function LabLayout() {
   return (
     <StaffGate roles={['LAB']}>
       <AppShell home="/lab" subtitle={t('lab.appName')} items={[{ href: '/lab', label: t('lab.worklist'), icon: 'flask' }]}>
-        <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgMid } }} />
+        <Stack screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? 'none' : 'fade', contentStyle: { backgroundColor: colors.bgMid } }} />
       </AppShell>
     </StaffGate>
   );
