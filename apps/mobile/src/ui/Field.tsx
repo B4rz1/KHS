@@ -11,7 +11,7 @@ export function Field({ label, locked, hint, error, ...rest }: TextInputProps & 
   return (
     <View style={{ gap: 6, flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Text variant="smallStrong" color={colors.textSoft}>{label}</Text>
+        <Text variant="bodyStrong" color={colors.text}>{label}</Text>
         {locked ? <Icon name="lock" size={14} color={colors.muted} /> : null}
       </View>
       <TextInput
@@ -19,13 +19,14 @@ export function Field({ label, locked, hint, error, ...rest }: TextInputProps & 
         editable={!locked && rest.editable !== false}
         onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }}
         onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
-        placeholderTextColor="#8A948F"
+        placeholderTextColor="#768692"
         accessibilityLabel={label}
         style={[
           {
-            minHeight: 50, borderRadius: 14, borderWidth: 1.5, paddingHorizontal: 14, fontSize: 16,
-            borderColor: error ? colors.emergency : focus ? colors.primary : colors.border,
-            backgroundColor: locked ? '#F2F5F3' : colors.white,
+            minHeight: 48, borderRadius: 4, borderWidth: 2, paddingHorizontal: 12, fontSize: 16,
+            borderColor: error ? colors.emergency : focus ? colors.text : colors.inputBorder,
+            ...(focus ? ({ outlineColor: colors.focus, outlineWidth: 3, outlineStyle: 'solid' } as object) : {}),
+            backgroundColor: locked ? colors.neutralBg : colors.white,
             color: locked ? colors.muted : colors.text,
             fontFamily: rtl ? FONT.arabic[400] : FONT.inter[400],
             textAlign: rtl ? 'right' : 'left',

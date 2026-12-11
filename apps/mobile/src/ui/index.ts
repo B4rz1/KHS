@@ -12,5 +12,4 @@ export * from './Pressable';
 export * from './Screen';
 export * from './Field';
 export * from './QRCode';
-export * from './Doctor';
-export * from './useTicker';
+export * from './List';

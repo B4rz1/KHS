@@ -169,7 +169,7 @@ async function main() {
   const barzUser = await prisma.user.create({ data: { accountType: 'PATIENT', phone: '+9647500000001' } });
   const barz = await prisma.patient.create({
     data: {
-      userId: barzUser.id, khsId: 'KH-100234', fullName: 'Barz Luqman', fullNameCkb: 'بەرز لوقمان', fullNameKmr: 'Barz Luqman', fullNameAr: 'برز لقمان',
+      userId: barzUser.id, khsId: 'KH-100234', fullName: 'Barz Luqman', fullNameCkb: 'بەرز لوقمان', fullNameAr: 'برز لقمان',
       dateOfBirth: new Date('1979-05-04'), sex: 'Male', nationalIdNumber: '19794832017765', placeOfBirth: 'Erbil', bloodType: 'O+',
       governorate: 'Erbil', city: 'Erbil', address: 'Ankawa, Erbil', phone: '+9647500000001', preferredLanguage: 'en',
       occupation: 'Teacher', emergencyContact: 'Avan Luqman (wife) +964 750 000 0002', nominatedPharmacyId: shifa.id,

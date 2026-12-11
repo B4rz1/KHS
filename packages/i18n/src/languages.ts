@@ -1,4 +1,4 @@
-export type LanguageCode = 'en' | 'ckb' | 'kmr' | 'ar';
+export type LanguageCode = 'en' | 'ckb' | 'ar';
 
 export interface Language {
   code: LanguageCode;
@@ -15,7 +15,6 @@ export interface Language {
 export const LANGUAGES: readonly Language[] = [
   { code: 'en', native: 'English', english: 'English', badge: 'EN', dir: 'ltr', locale: 'en-GB' },
   { code: 'ckb', native: 'کوردی (سۆرانی)', english: 'Kurdish, Sorani', badge: 'کو', dir: 'rtl', locale: 'ckb-IQ' },
-  { code: 'kmr', native: 'Kurdî (Kurmancî)', english: 'Kurdish, Kurmanji', badge: 'KU', dir: 'ltr', locale: 'kmr' },
   { code: 'ar', native: 'العربية', english: 'Arabic', badge: 'ع', dir: 'rtl', locale: 'ar-IQ' },
 ];
 

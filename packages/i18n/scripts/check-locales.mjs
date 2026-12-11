@@ -13,6 +13,6 @@ function walk(ref, other, path, l) {
     if (ph(ref[k]) !== ph(v)) { console.log(`${l}: placeholder mismatch in ${p}`); bad++; }
   }
 }
-for (const l of ['ckb', 'kmr', 'ar']) walk(en, load(l), '', l);
+for (const l of ['ckb', 'ar']) walk(en, load(l), '', l);
 if (bad) process.exit(1);
 console.log('Locales OK');

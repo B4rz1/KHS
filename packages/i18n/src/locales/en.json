@@ -31,20 +31,6 @@
     "slogan": "Your health, your Kurdistan",
     "flagLabel": "Flag of Kurdistan"
   },
-  "welcome": {
-    "hello": "سڵاو! Hello!",
-    "chooseLanguage": "Choose your language",
-    "chooseLanguageSub": "You can change it at any time.",
-    "start": "Get started",
-    "doctor": "I am a doctor or nurse",
-    "skip": "Skip",
-    "slide1Title": "Book any hospital or clinic",
-    "slide1Body": "Public and private, across Erbil, Sulaymaniyah, Duhok and Halabja. Pick a time in a few taps.",
-    "slide2Title": "Your full health record",
-    "slide2Body": "Visits, lab results, imaging, prescriptions and your history, all in one place.",
-    "slide3Title": "Emergency card, always ready",
-    "slide3Body": "Blood type, allergies and medicines for doctors and paramedics, even without internet."
-  },
   "auth": {
     "patientTitle": "Sign in to KHS",
     "patientSub": "Use your national ID number or phone number. We will send you a code by SMS.",
@@ -66,7 +52,9 @@
     "clinicianInstead": "I am a doctor or nurse",
     "invalid": "These details did not match. Check them and try again.",
     "demoPatient": "Demo: use 1979 4832 0177 65 and code 123456.",
-    "demoClinician": "Demo: licence KRG-MD-20417, password khs-demo, code 123456."
+    "demoClinician": "Demo: licence KRG-MD-20417, password khs-demo, code 123456.",
+    "panelPatient": "See your health record, book appointments, renew prescriptions and message your hospital, clinic or pharmacy, in English, Kurdish or Arabic.",
+    "panelClinician": "For doctors, nurses and staff of public and private hospitals and clinics. Access is recorded and audited."
   },
   "register": {
     "title": "Create your KHS account",
@@ -95,15 +83,7 @@
     "placeOfBirth": "Place of birth"
   },
   "splash": {
-    "welcomeBack": "Welcome back, {{name}}",
-    "mountains": "From the mountains of Kurdistan to every clinic",
-    "citadel": "Erbil Citadel",
-    "tapToSkip": "Tap to continue"
-  },
-  "salute": {
-    "heading": "To our heroes, the Peshmerga",
-    "line1": "Thank you very much.",
-    "line2": "We are here today because of you."
+    "skip": "Continue"
   },
   "tabs": {
     "home": "Home",
@@ -138,7 +118,19 @@
     "quickLabs": "Lab results",
     "quickRecord": "My health record",
     "managing": "You are managing {{name}}’s account",
-    "switchBack": "Switch back"
+    "switchBack": "Switch back",
+    "emergencyTitle": "Emergency",
+    "emergencyText": "If someone is seriously ill or injured and their life is at risk, call 122 or press the button below. It is free and always works.",
+    "nextAppointmentTitle": "Next appointment",
+    "khsNumber": "KHS number",
+    "services": "Services",
+    "quickMessage": "Message your hospital, clinic or pharmacy",
+    "hintPrescriptions": "Repeat medicines and requests",
+    "hintAppointments": "View, book and cancel",
+    "hintResults": "Blood tests and other results",
+    "hintVaccinations": "Every vaccine you have had",
+    "hintConditions": "Illnesses you have now or have had",
+    "hintDocuments": "Letters, sick notes and referrals"
   },
   "menu": {
     "open": "Account menu",
@@ -166,7 +158,6 @@
     "emergencyContact": "Emergency contact",
     "occupation": "Occupation",
     "lockedNote": "Name, date of birth, gender and ID come from your scanned national ID.",
-    "peshmergaGreeting": "Show the Peshmerga greeting when the app opens",
     "editable": "Details you can change",
     "clinicalNote": "Allergies and conditions are updated by your doctor."
   },

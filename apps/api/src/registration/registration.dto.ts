@@ -15,7 +15,7 @@ export class RegisterDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(300) chronicConditions?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) emergencyContact?: string;
   @ApiPropertyOptional({ enum: OCCUPATIONS }) @IsOptional() @IsIn([...OCCUPATIONS]) occupation?: string;
-  @ApiProperty({ enum: ['en', 'ckb', 'kmr', 'ar'] }) @IsIn(['en', 'ckb', 'kmr', 'ar']) preferredLanguage: string;
+  @ApiProperty({ enum: ['en', 'ckb', 'ar'] }) @IsIn(['en', 'ckb', 'ar']) preferredLanguage: string;
   @ApiProperty() @Equals(true, { message: 'You must accept the terms and privacy policy' }) consentTerms: boolean;
   @ApiProperty() @Equals(true, { message: 'Clinicians treating you must be able to see your record' }) consentShare: boolean;
   @ApiProperty() @Equals(true, { message: 'Confirm the document details are yours' }) consentDocument: boolean;

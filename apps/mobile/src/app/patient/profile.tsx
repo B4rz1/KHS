@@ -6,7 +6,6 @@ import { useLang, useT } from '@/lib/i18n';
 import { useInvalidate, useProfile } from '@/lib/queries';
 import { useSession } from '@/lib/session';
 import { Button, colors, ErrorView, Field, Loading, Screen, SectionTitle, Text } from '@/ui';
-import { ToggleRow } from '@/features/controls';
 import { OccupationPicker } from '@/features/pickers';
 import { personName } from '@/features/names';
 
@@ -18,11 +17,11 @@ export default function Profile() {
   const q = useProfile();
   const invalidate = useInvalidate();
   const p = q.data;
-  const [form, setForm] = useState({ phone: '', address: '', emergencyContact: '', bloodType: '', occupation: '', peshmergaGreetingOn: true });
+  const [form, setForm] = useState({ phone: '', address: '', emergencyContact: '', bloodType: '', occupation: '' });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => {
-    if (p) setForm({ phone: p.phone ?? '', address: p.address ?? '', emergencyContact: p.emergencyContact ?? '', bloodType: p.bloodType ?? '', occupation: p.occupation ?? '', peshmergaGreetingOn: p.peshmergaGreetingOn });
+    if (p) setForm({ phone: p.phone ?? '', address: p.address ?? '', emergencyContact: p.emergencyContact ?? '', bloodType: p.bloodType ?? '', occupation: p.occupation ?? '' });
   }, [p]);
 
   const save = async () => {
@@ -31,7 +30,7 @@ export default function Profile() {
     try {
       await api('/me', {
         method: 'PATCH',
-        body: { phone: form.phone || undefined, address: form.address || undefined, emergencyContact: form.emergencyContact || undefined, bloodType: form.bloodType || undefined, occupation: form.occupation || undefined, peshmergaGreetingOn: form.peshmergaGreetingOn },
+        body: { phone: form.phone || undefined, address: form.address || undefined, emergencyContact: form.emergencyContact || undefined, bloodType: form.bloodType || undefined, occupation: form.occupation || undefined },
       });
       await invalidate('me', 'emergency', 'family');
       setMsg({ ok: true, text: t('common.saved') });
@@ -78,9 +77,6 @@ export default function Profile() {
           {!actingFor ? (
             <>
               <OccupationPicker value={form.occupation} onChange={(v) => setForm({ ...form, occupation: v })} />
-              {form.occupation === 'Peshmerga' ? (
-                <ToggleRow title={t('profile.peshmergaGreeting')} value={form.peshmergaGreetingOn} onChange={(v) => setForm({ ...form, peshmergaGreetingOn: v })} />
-              ) : null}
             </>
           ) : null}
           {msg ? <Text color={msg.ok ? colors.primary : colors.emergency}>{msg.text}</Text> : null}

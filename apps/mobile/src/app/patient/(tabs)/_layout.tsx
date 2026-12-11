@@ -2,9 +2,11 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useT } from '@/lib/i18n';
 import { useConversations } from '@/lib/queries';
 import { TabBar } from '@/features/TabBar';
+import { useLayout } from '@/ui';
 
 export default function PatientTabs() {
   const t = useT();
+  const { wide } = useLayout();
   const convos = useConversations();
   const unread = convos.data?.reduce((n, c) => n + c.unread, 0) ?? 0;
   const items = [
@@ -17,7 +19,7 @@ export default function PatientTabs() {
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={({ state, navigateToTab }) => (
+      tabBar={({ state, navigateToTab }) => wide ? null : (
         <TabBar
           items={items}
           active={state.routes[state.index]?.name ?? 'index'}

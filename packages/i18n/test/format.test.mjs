@@ -10,13 +10,13 @@ test('Eastern Arabic digits for Sorani and Arabic, but IDs and doses stay Latin'
   assert.equal(i18n.localizeDigits('12 days', 'ckb'), '١٢ days');
   assert.equal(i18n.localizeDigits('KHS ID KH-100234', 'ar'), 'KHS ID KH-100234');
   assert.equal(i18n.localizeDigits('5mg', 'ar'), '5mg');
-  assert.equal(i18n.localizeDigits('12', 'kmr'), '12');
+  assert.equal(i18n.localizeDigits('12', 'en'), '12');
 });
 
 test('RTL languages', () => {
   assert.ok(i18n.isRTL('ckb'));
   assert.ok(i18n.isRTL('ar'));
-  assert.ok(!i18n.isRTL('kmr'));
+  assert.ok(!i18n.isRTL('en'));
 });
 
 test('times are shown in Iraq time (UTC+3)', () => {

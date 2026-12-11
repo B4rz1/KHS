@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { api } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
-import { Avatar, Card, Chip, colors, ErrorView, FadeUp, Field, Flag, Icon, Loading, PressableScale, Screen, SectionTitle, Text } from '@/ui';
+import { Avatar, Card, Chip, colors, ErrorView, FadeUp, Field, Flag, Icon, Loading, PressableScale, Screen, SectionTitle, Text, useLayout } from '@/ui';
 import { clinicianMe, clinicianSchedule, dobIso } from '@/features/clinician';
 import { Row } from '@/features/controls';
 
@@ -16,6 +16,7 @@ export default function Clinic() {
   const t = useT();
   const { tc, time, date, d } = useLang();
   const { signOut } = useSession();
+  const { wide } = useLayout();
   const me = useQuery(clinicianMe);
   const sched = useQuery(clinicianSchedule);
   const [q, setQ] = useState('');
@@ -26,9 +27,9 @@ export default function Clinic() {
   });
 
   return (
-    <Screen refreshing={sched.isRefetching} onRefresh={() => void sched.refetch()}>
+    <Screen maxWidth={960} refreshing={sched.isRefetching} onRefresh={() => void sched.refetch()}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Flag width={36} />
+        {!wide ? <Flag width={36} /> : null}
         <View style={{ flex: 1 }}>
           <Text variant="overline" color={colors.primary}>{t('clinician.appName')}</Text>
           {me.data ? <Text variant="h2">{tc(me.data.fullName)}</Text> : null}
@@ -68,7 +69,7 @@ export default function Clinic() {
           </PressableScale>
         </FadeUp>
       ))}
-      <Row title={t('menu.signOut')} icon="logout" danger onPress={() => void signOut().then(() => router.replace('/clinician-sign-in'))} />
+      {!wide ? <Row title={t('menu.signOut')} icon="logout" danger onPress={() => void signOut().then(() => router.replace('/clinician-sign-in'))} /> : null}
     </Screen>
   );
 }

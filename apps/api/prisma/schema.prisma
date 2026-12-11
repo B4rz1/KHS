@@ -80,7 +80,6 @@ model Patient {
   /// Name exactly as printed on the scanned document (locked).
   fullName            String
   fullNameCkb         String?
-  fullNameKmr         String?
   fullNameAr          String?
   dateOfBirth         DateTime  @db.Date
   sex                 String

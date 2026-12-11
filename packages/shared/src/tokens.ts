@@ -1,17 +1,25 @@
 /**
- * KHS design tokens. Taken from the reference designs in /design-source.
- * Change colours here and both apps pick them up.
+ * KHS design tokens: a calm, accessible public-service style (inspired by the NHS design system),
+ * in the KHS green. Change values here and every app picks them up.
+ * Colour pairs meet WCAG 2.2 AA contrast for text.
  */
 export const colors = {
-  primary: '#0B6B3A',
-  primaryDark: '#08502B',
-  primaryDeeper: '#0A5530',
-  primaryTint: '#E3F1E8',
-  primaryTint2: '#E6F2EA',
+  /** Brand green: buttons, active navigation, key headings. */
+  primary: '#00703C',
+  primaryDark: '#005A30',
+  primaryDeeper: '#004B28',
+  primaryTint: '#E6F2EC',
+  primaryTint2: '#EEF6F1',
+  /** Links and secondary actions. */
+  link: '#005EB8',
+  linkVisited: '#330072',
+  /** Keyboard focus (high-visibility yellow, as public-service sites use). */
+  focus: '#FFEB3B',
 
-  emergency: '#C8102E',
-  emergencyLight: '#E0313F',
-  emergencyBorder: '#F2C4C9',
+  emergency: '#D5281B',
+  emergencyLight: '#D5281B',
+  emergencyDark: '#AA2016',
+  emergencyBorder: '#F2C4C0',
 
   flagRed: '#ED2024',
   flagWhite: '#FFFFFF',
@@ -19,55 +27,59 @@ export const colors = {
   sunGold: '#FEBD11',
   sunGold2: '#FDB913',
 
-  text: '#17211E',
-  textSoft: '#3F4A44',
-  muted: '#5B6662',
-  muted2: '#56625C',
-  border: '#E3E8E5',
-  border2: '#E6EBE8',
-  borderStrong: '#CAD3CD',
+  text: '#212B32',
+  textSoft: '#3B4A53',
+  muted: '#4C6272',
+  muted2: '#4C6272',
+  border: '#D8DDE0',
+  border2: '#E8EDEE',
+  borderStrong: '#AEB7BD',
+  inputBorder: '#4C6272',
   white: '#FFFFFF',
 
-  /** Patient home header gradient ("the bluish nice colour"). */
-  headerFrom: '#276F5C',
-  headerMid: '#2A7488',
-  headerTo: '#2C5BB8',
+  /** Top bar of the app. */
+  headerFrom: '#004B28',
+  headerMid: '#004B28',
+  headerTo: '#004B28',
 
-  /** Soft app background: green-to-blue tint. */
-  bgFrom: '#EAF2EE',
-  bgMid: '#F3F6F4',
-  bgTo: '#EEF2F9',
+  /** Page background. */
+  bgFrom: '#F0F4F5',
+  bgMid: '#F0F4F5',
+  bgTo: '#F0F4F5',
 
-  warnBg: '#FBEBD3',
-  warnFg: '#7A4600',
+  warnBg: '#FFF4D6',
+  warnFg: '#6B4A00',
   badBg: '#FBE9E7',
   badFg: '#8C1D18',
-  neutralBg: '#E8EEEA',
-  neutralFg: '#3F4845',
-  okBg: '#E3F1E8',
-  okFg: '#0A5530',
-  infoBg: '#E4ECF8',
-  infoFg: '#24539E',
-  goldBg: '#FDF1D6',
-  goldFg: '#7A5200',
+  neutralBg: '#E8EDEE',
+  neutralFg: '#3B4A53',
+  okBg: '#E6F2EC',
+  okFg: '#004B28',
+  infoBg: '#E6EFF8',
+  infoFg: '#003D78',
+  goldBg: '#FFF4D6',
+  goldFg: '#6B4A00',
 } as const;
 
-/** Coloured "Your health" tiles: [from, to] gradients. */
+/** Kept for compatibility; the professional design uses one colour for icons. */
 export const tileGradients = {
-  prescriptions: ['#1C9A5B', '#0B6B3A'],
-  appointments: ['#4F86E8', '#2C5BB8'],
-  results: ['#9B6BE0', '#6B3FB5'],
-  vaccinations: ['#33AE98', '#1F7A6B'],
-  conditions: ['#F04E62', '#C8102E'],
-  documents: ['#E0A32E', '#A86A00'],
+  prescriptions: ['#00703C', '#00703C'],
+  appointments: ['#00703C', '#00703C'],
+  results: ['#00703C', '#00703C'],
+  vaccinations: ['#00703C', '#00703C'],
+  conditions: ['#00703C', '#00703C'],
+  documents: ['#00703C', '#00703C'],
 } as const;
 
-export const radii = { sm: 10, md: 14, lg: 18, xl: 20, pill: 999 } as const;
-export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
+export const radii = { sm: 4, md: 6, lg: 8, xl: 8, pill: 999 } as const;
+export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+
+/** Breakpoints for phone, tablet and desktop layouts. */
+export const breakpoints = { tablet: 768, desktop: 1024 } as const;
 
 export const fonts = {
-  heading: 'PlusJakartaSans_800ExtraBold',
-  headingSemi: 'PlusJakartaSans_700Bold',
+  heading: 'Inter_700Bold',
+  headingSemi: 'Inter_600SemiBold',
   body: 'Inter_400Regular',
   bodyMedium: 'Inter_500Medium',
   bodySemi: 'Inter_600SemiBold',

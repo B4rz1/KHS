@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -7,11 +6,14 @@ import { useT } from '@/lib/i18n';
 import { Icon } from './Icon';
 import { Stripe } from './Stripe';
 import { Text } from './Text';
-import { colors } from './theme';
+import { colors, useLayout } from './theme';
 
-/** Page frame: soft green-to-blue background, flag stripe, optional back bar and title. */
+/**
+ * Page frame: plain grey-white background, optional "Back" link, page title and summary.
+ * Content is limited to a readable width on tablets and computers.
+ */
 export function Screen({
-  children, title, subtitle, back, scroll = true, stripe = true, right, contentStyle, refreshing, onRefresh, padded = true,
+  children, title, subtitle, back, scroll = true, stripe = false, right, contentStyle, refreshing, onRefresh, padded = true, maxWidth = 760,
 }: {
   children: ReactNode;
   title?: string;
@@ -24,32 +26,41 @@ export function Screen({
   refreshing?: boolean;
   onRefresh?: () => void;
   padded?: boolean;
+  /** Widest the content may be. Dashboards pass a larger value. */
+  maxWidth?: number;
 }) {
   const insets = useSafeAreaInsets();
   const t = useT();
+  const { wide } = useLayout();
   const goBack = typeof back === 'function' ? back : () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const header = (back || title) && (
-    <View style={{ gap: 4, marginBottom: 6 }}>
+  const header = (back || title || right) && (
+    <View style={{ gap: 6, marginBottom: 4 }}>
       {back ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={t('common.back')} style={{ minHeight: 44, minWidth: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Icon name="back" color={colors.primary} size={20} strokeWidth={2.2} />
-            <Text variant="bodyStrong" color={colors.primary}>{t('common.back')}</Text>
+          <Pressable onPress={goBack} accessibilityRole="link" accessibilityLabel={t('common.back')} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Icon name="back" color={colors.link} size={18} strokeWidth={2.4} />
+            <Text variant="body" color={colors.link} style={{ textDecorationLine: 'underline' }}>{t('common.back')}</Text>
           </Pressable>
           {right}
         </View>
       ) : null}
-      {title ? <Text variant="h1" accessibilityRole="header">{title}</Text> : null}
-      {subtitle ? <Text variant="body" color={colors.muted}>{subtitle}</Text> : null}
+      {title ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Text variant={wide ? 'display' : 'h1'} accessibilityRole="header" style={{ flex: 1 }}>{title}</Text>
+          {!back ? right : null}
+        </View>
+      ) : null}
+      {subtitle ? <Text variant="body" color={colors.muted} style={{ fontSize: wide ? 18 : 16, lineHeight: wide ? 28 : 24 }}>{subtitle}</Text> : null}
     </View>
   );
-  const pad: ViewStyle = padded ? { padding: 20, paddingBottom: 28 + insets.bottom, gap: 16 } : {};
+  const pad: ViewStyle = padded ? { paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 32 : 20, paddingBottom: 32 + insets.bottom, gap: 16 } : {};
+  const width: ViewStyle = { maxWidth, width: '100%', alignSelf: 'center' };
   return (
-    <LinearGradient colors={[colors.bgFrom, colors.bgMid, colors.bgTo]} locations={[0, 0.38, 1]} style={{ flex: 1 }}>
-      <View style={{ paddingTop: insets.top }}>{stripe ? <Stripe /> : null}</View>
+    <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
+      <View style={{ paddingTop: insets.top }}>{stripe ? <Stripe height={4} /> : null}</View>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[pad, { maxWidth: 640, width: '100%', alignSelf: 'center' }, contentStyle]}
+          contentContainerStyle={[pad, width, contentStyle]}
           keyboardShouldPersistTaps="handled"
           refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined}
         >
@@ -57,12 +68,12 @@ export function Screen({
           {children}
         </ScrollView>
       ) : (
-        <View style={[{ flex: 1, maxWidth: 640, width: '100%', alignSelf: 'center' }, pad, contentStyle]}>
+        <View style={[{ flex: 1 }, width, pad, contentStyle]}>
           {header}
           {children}
         </View>
       )}
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -77,12 +88,11 @@ export function Loading() {
 export function ErrorView({ onRetry }: { onRetry?: () => void }) {
   const t = useT();
   return (
-    <View style={{ padding: 24, alignItems: 'center', gap: 12 }}>
-      <Icon name="alert" color={colors.emergency} size={28} />
-      <Text align="center" color={colors.muted}>{t('common.error')}</Text>
+    <View style={{ padding: 16, gap: 8, borderStartWidth: 5, borderStartColor: colors.emergency, backgroundColor: colors.white }}>
+      <Text variant="bodyStrong">{t('common.error')}</Text>
       {onRetry ? (
         <Pressable onPress={onRetry} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text variant="bodyStrong" color={colors.primary}>{t('common.retry')}</Text>
+          <Text variant="body" color={colors.link} style={{ textDecorationLine: 'underline' }}>{t('common.retry')}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -90,5 +100,16 @@ export function ErrorView({ onRetry }: { onRetry?: () => void }) {
 }
 
 export function SectionTitle({ children }: { children: string }) {
-  return <Text variant="h3" style={{ marginTop: 6, marginBottom: -4 }} accessibilityRole="header">{children}</Text>;
+  return <Text variant="h2" style={{ marginTop: 12, marginBottom: -4 }} accessibilityRole="header">{children}</Text>;
+}
+
+/** Coloured information panel (NHS "inset text" / "warning callout" style). */
+export function Notice({ tone = 'info', title, children }: { tone?: 'info' | 'warn' | 'danger' | 'ok'; title?: string; children: ReactNode }) {
+  const c = { info: [colors.link, colors.infoBg], warn: ['#FFB81C', colors.warnBg], danger: [colors.emergency, colors.badBg], ok: [colors.primary, colors.okBg] }[tone];
+  return (
+    <View style={{ borderStartWidth: 8, borderStartColor: c[0], backgroundColor: c[1], padding: 16, gap: 4 }}>
+      {title ? <Text variant="bodyStrong">{title}</Text> : null}
+      {typeof children === 'string' ? <Text>{children}</Text> : children}
+    </View>
+  );
 }

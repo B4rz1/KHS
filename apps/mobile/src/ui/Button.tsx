@@ -6,12 +6,13 @@ import type { ReactNode } from 'react';
 
 type Kind = 'primary' | 'secondary' | 'danger' | 'ghost' | 'white';
 
-const KIND: Record<Kind, { bg: string; fg: string; border: string }> = {
-  primary: { bg: colors.primary, fg: colors.white, border: colors.primary },
-  secondary: { bg: colors.white, fg: colors.text, border: colors.borderStrong },
-  danger: { bg: colors.emergency, fg: colors.white, border: colors.emergency },
-  ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
-  white: { bg: colors.white, fg: colors.primary, border: colors.white },
+/** Public-service buttons: solid, square-ish, with a darker bottom edge so they read as pressable. */
+const KIND: Record<Kind, { bg: string; fg: string; border: string; edge: string }> = {
+  primary: { bg: colors.primary, fg: colors.white, border: colors.primary, edge: colors.primaryDeeper },
+  secondary: { bg: colors.white, fg: colors.primary, border: colors.primary, edge: colors.primary },
+  danger: { bg: colors.emergency, fg: colors.white, border: colors.emergency, edge: colors.emergencyDark },
+  ghost: { bg: 'transparent', fg: colors.link, border: 'transparent', edge: 'transparent' },
+  white: { bg: colors.white, fg: colors.primary, border: colors.white, edge: '#C8D3CC' },
 };
 
 export function Button({
@@ -30,6 +31,7 @@ export function Button({
 }) {
   const k = KIND[kind];
   const off = disabled || loading;
+  const ghost = kind === 'ghost';
   return (
     <PressableScale
       onPress={off ? undefined : onPress}
@@ -38,23 +40,26 @@ export function Button({
       accessibilityState={{ disabled: !!off }}
       style={[
         {
-          minHeight: small ? 38 : 50,
-          paddingHorizontal: small ? 14 : 20,
-          borderRadius: 999,
-          backgroundColor: off && kind === 'primary' ? '#9DB8A9' : k.bg,
-          borderWidth: 1.5,
-          borderColor: off && kind === 'primary' ? '#9DB8A9' : k.border,
+          minHeight: small ? 40 : 48,
+          paddingHorizontal: ghost ? 4 : small ? 14 : 22,
+          borderRadius: 6,
+          backgroundColor: k.bg,
+          borderWidth: ghost ? 0 : 2,
+          borderColor: k.border,
+          borderBottomWidth: ghost ? 0 : 4,
+          borderBottomColor: k.edge,
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
           gap: 8,
           alignSelf: full ? 'stretch' : 'flex-start',
+          opacity: off && !loading ? 0.5 : 1,
         },
         style,
       ]}
     >
       {loading ? <ActivityIndicator color={k.fg} /> : icon ? <View>{icon}</View> : null}
-      <Text variant={small ? 'smallStrong' : 'bodyStrong'} color={k.fg} align="center">
+      <Text variant={small ? 'smallStrong' : 'bodyStrong'} color={k.fg} align="center" style={ghost ? { textDecorationLine: 'underline' } : undefined}>
         {title}
       </Text>
     </PressableScale>

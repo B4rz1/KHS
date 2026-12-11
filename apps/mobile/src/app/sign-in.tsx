@@ -64,9 +64,9 @@ export default function PatientSignIn() {
       <View style={{ alignItems: 'center', gap: 14, marginTop: 8 }}>
         <Text color={colors.muted}>
           {t('auth.noAccount')}{' '}
-          <Link href="/register" style={{ color: colors.primary, fontWeight: '700' }}>{t('auth.createAccount')}</Link>
+          <Link href="/register" style={{ color: colors.link, textDecorationLine: 'underline' }}>{t('auth.createAccount')}</Link>
         </Text>
-        <Link href="/clinician-sign-in" style={{ color: colors.primary, fontWeight: '600', minHeight: 44 }}>{t('auth.clinicianInstead')}</Link>
+        <Link href="/clinician-sign-in" style={{ color: colors.link, textDecorationLine: 'underline', minHeight: 44, fontSize: 16 }}>{t('auth.clinicianInstead')}</Link>
       </View>
     </AuthFrame>
   );

@@ -26,7 +26,7 @@ export class PatientsService {
       id: p.id,
       khsId: p.khsId,
       fullName: p.fullName,
-      names: { en: p.fullName, ckb: p.fullNameCkb, kmr: p.fullNameKmr, ar: p.fullNameAr },
+      names: { en: p.fullName, ckb: p.fullNameCkb, ar: p.fullNameAr },
       initials: initials(p.fullName),
       dateOfBirth: p.dateOfBirth.toISOString().slice(0, 10),
       age: ageOn(p.dateOfBirth),

@@ -9,7 +9,7 @@ export class UpdateProfileDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) address?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) emergencyContact?: string;
   @ApiPropertyOptional({ enum: OCCUPATIONS }) @IsOptional() @IsIn([...OCCUPATIONS]) occupation?: string;
-  @ApiPropertyOptional() @IsOptional() @IsIn(['en', 'ckb', 'kmr', 'ar']) preferredLanguage?: string;
+  @ApiPropertyOptional() @IsOptional() @IsIn(['en', 'ckb', 'ar']) preferredLanguage?: string;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() peshmergaGreetingOn?: boolean;
 }
 

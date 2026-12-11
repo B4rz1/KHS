@@ -4,18 +4,19 @@ import { colors, FONT } from './theme';
 
 type Variant = 'display' | 'h1' | 'h2' | 'h3' | 'title' | 'body' | 'bodyStrong' | 'small' | 'smallStrong' | 'caption' | 'overline';
 
-const SIZES: Record<Variant, { size: number; line: number; weight: 400 | 500 | 600 | 700 | 800; heading?: boolean }> = {
-  display: { size: 30, line: 34, weight: 800, heading: true },
-  h1: { size: 26, line: 32, weight: 800, heading: true },
-  h2: { size: 20, line: 26, weight: 700, heading: true },
-  h3: { size: 17, line: 22, weight: 700, heading: true },
-  title: { size: 16, line: 22, weight: 600 },
-  body: { size: 15, line: 22, weight: 400 },
-  bodyStrong: { size: 15, line: 22, weight: 600 },
-  small: { size: 13, line: 18, weight: 400 },
-  smallStrong: { size: 13, line: 18, weight: 600 },
-  caption: { size: 12, line: 16, weight: 500 },
-  overline: { size: 12, line: 16, weight: 700 },
+/** Type scale: large, clear text for every age group. */
+const SIZES: Record<Variant, { size: number; line: number; weight: 400 | 500 | 600 | 700 | 800 }> = {
+  display: { size: 32, line: 40, weight: 700 },
+  h1: { size: 28, line: 36, weight: 700 },
+  h2: { size: 22, line: 30, weight: 700 },
+  h3: { size: 19, line: 26, weight: 700 },
+  title: { size: 17, line: 24, weight: 600 },
+  body: { size: 16, line: 24, weight: 400 },
+  bodyStrong: { size: 16, line: 24, weight: 600 },
+  small: { size: 14, line: 20, weight: 400 },
+  smallStrong: { size: 14, line: 20, weight: 600 },
+  caption: { size: 13, line: 18, weight: 400 },
+  overline: { size: 13, line: 18, weight: 600 },
 };
 
 export interface KTextProps extends TextProps {
@@ -25,15 +26,12 @@ export interface KTextProps extends TextProps {
   align?: 'auto' | 'left' | 'right' | 'center' | 'start';
 }
 
-/** Text that picks the right font for the language (Noto Sans Arabic for Sorani and Arabic). */
+/** Text in the right font for the language: Inter, or Noto Sans Arabic for Kurdish and Arabic. */
 export function Text({ variant = 'body', color = colors.text, weight, align = 'start', style, ...rest }: KTextProps) {
   const { rtl } = useLang();
   const v = SIZES[variant];
   const w = weight ?? v.weight;
-  let fontFamily: string;
-  if (rtl) fontFamily = FONT.arabic[w];
-  else if (v.heading) fontFamily = FONT.jakarta[w >= 800 ? 800 : w >= 700 ? 700 : 600];
-  else fontFamily = FONT.inter[w >= 700 ? 700 : (w as 400 | 500 | 600)];
+  const fontFamily = rtl ? FONT.arabic[w] : FONT.inter[w >= 700 ? 700 : (w as 400 | 500 | 600)];
   const textAlign: TextStyle['textAlign'] = align === 'start' ? (rtl ? 'right' : 'left') : align;
   return (
     <RNText
@@ -46,7 +44,6 @@ export function Text({ variant = 'body', color = colors.text, weight, align = 's
           color,
           textAlign,
           writingDirection: rtl ? 'rtl' : 'ltr',
-          letterSpacing: variant === 'overline' && !rtl ? 0.8 : 0,
         },
         style,
       ]}

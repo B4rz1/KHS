@@ -40,7 +40,7 @@ export default function ClinicianSignIn() {
       <Button title={t('auth.signIn')} onPress={() => void submit()} disabled={!licence || password.length < 6 || code.length !== 6} loading={busy} full />
       {error ? <Text color={colors.emergency}>{error}</Text> : null}
       <View style={{ alignItems: 'center', marginTop: 8 }}>
-        <Link href="/sign-in" style={{ color: colors.primary, fontWeight: '600', minHeight: 44 }}>{t('auth.patientInstead')}</Link>
+        <Link href="/sign-in" style={{ color: colors.link, textDecorationLine: 'underline', minHeight: 44, fontSize: 16 }}>{t('auth.patientInstead')}</Link>
       </View>
     </AuthFrame>
   );

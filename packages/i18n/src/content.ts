@@ -11,7 +11,7 @@ import { localizeDigits } from './format.js';
  * demo data and anything not yet translated in the database switch language.
  */
 const DICT = CONTENT as unknown as Record<string, [string, string, string]>;
-const INDEX: Record<Exclude<LanguageCode, 'en'>, number> = { ckb: 0, kmr: 1, ar: 2 };
+const INDEX: Record<Exclude<LanguageCode, 'en'>, number> = { ckb: 0, ar: 1 };
 
 function lookup(text: string, lang: Exclude<LanguageCode, 'en'>): string | undefined {
   return DICT[text]?.[INDEX[lang]];
@@ -27,7 +27,7 @@ export function translateContent(text: string | null | undefined, lang: Language
   if (text.includes(', ')) {
     const parts = text.split(', ');
     if (parts.every((p) => lookup(p, lang))) {
-      const comma = lang === 'kmr' ? ', ' : '، ';
+      const comma = '، ';
       return parts.map((p) => localizeDigits(lookup(p, lang)!, lang)).join(comma);
     }
   }
