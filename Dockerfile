@@ -30,7 +30,7 @@ COPY --from=build /app/packages/shared/package.json packages/shared/
 COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/packages/i18n/package.json packages/i18n/
 COPY --from=build /app/packages/i18n/dist packages/i18n/dist
-COPY --from=build /app/apps/api/package.json /app/apps/api/prisma.config.ts apps/api/
+COPY --from=build /app/apps/api/package.json /app/apps/api/prisma.config.ts /app/apps/api/start.sh apps/api/
 COPY --from=build /app/apps/api/prisma apps/api/prisma
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/apps/mobile/dist apps/mobile/dist
@@ -38,4 +38,4 @@ USER node
 EXPOSE 8080
 WORKDIR /app/apps/api
 # Apply database migrations, add demo data when DEMO_MODE is not false (idempotent), then start.
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/prisma/seed.js && node dist/src/main.js"]
+CMD ["sh", "start.sh"]
