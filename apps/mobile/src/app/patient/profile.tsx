@@ -8,6 +8,8 @@ import { useSession } from '@/lib/session';
 import { Button, colors, ErrorView, Field, Loading, Screen, SectionTitle, Text } from '@/ui';
 import { OccupationPicker } from '@/features/pickers';
 import { personName } from '@/features/names';
+import { ToggleRow } from '@/features/controls';
+import { KEYS, prefs } from '@/lib/storage';
 
 /** Profile: identity fields are locked (they come from the scanned ID); the rest can be edited. */
 export default function Profile() {
@@ -81,8 +83,21 @@ export default function Profile() {
           ) : null}
           {msg ? <Text color={msg.ok ? colors.primary : colors.emergency}>{msg.text}</Text> : null}
           <Button title={t('common.save')} loading={busy} onPress={() => void save()} full />
+          <SectionTitle>{t('intro.settingsTitle')}</SectionTitle>
+          <IntroSetting />
         </>
       ) : null}
     </Screen>
+  );
+}
+
+/** Play the Kurdistan intro after sign-in. Stored on this device. */
+function IntroSetting() {
+  const t = useT();
+  const [on, setOn] = useState(true);
+  useEffect(() => { void prefs.get(KEYS.introOff).then((v) => setOn(v !== '1')); }, []);
+  return (
+    <ToggleRow title={t('intro.settingTitle')} subtitle={t('intro.settingText')} value={on}
+      onChange={(v) => { setOn(v); void (v ? prefs.remove(KEYS.introOff) : prefs.set(KEYS.introOff, '1')); }} />
   );
 }

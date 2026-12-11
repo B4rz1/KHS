@@ -44,4 +44,6 @@ export const KEYS = {
   session: 'khs.session',
   cookies: 'khs.cookies',
   actingFor: 'khs.actingFor',
+  /** '1' when the person chose not to see the Kurdistan intro after sign-in. */
+  introOff: 'khs.introOff',
 } as const;
