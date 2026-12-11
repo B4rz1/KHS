@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.expo
+**/.env
+**/.env.*
+!**/.env.example
+apps/api/src/generated
+.git
+.github
+design-source
+docs
+coverage
+*.log

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KHS clinician app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B6B3A}a:hover{color:#08502B}
+button{font-family:inherit;cursor:pointer}
+h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-.3px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F3F6F4;font-family:Inter,system-ui,sans-serif;color:#17211E;overflow:hidden">
+<div style="flex:none;background:#0A3D24;color:#FFFFFF;padding:18px 20px;display:flex;justify-content:space-between;align-items:center">
+<div>
+<div style="display:flex;align-items:center;gap:8px"><svg width="27" height="18" viewBox="0 0 36 24" role="img" aria-label="Flag of Kurdistan" style="flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12)"><rect width="36" height="8" fill="#ED2024"></rect><rect y="8" width="36" height="8" fill="#FFFFFF"></rect><rect y="16" width="36" height="8" fill="#278E43"></rect><path d="M12.00 2.00 L12.92 5.87 L14.95 2.44 L14.69 6.41 L17.63 3.74 L16.22 7.46 L19.82 5.77 L17.37 8.90 L21.31 8.35 L18.04 10.62 L21.97 11.25 L18.18 12.46 L21.75 14.23 L17.77 14.27 L20.66 17.00 L16.85 15.87 L18.80 19.33 L15.49 17.12 L16.34 21.01 L13.83 17.92 L13.49 21.89 L12.00 18.20 L10.51 21.89 L10.17 17.92 L7.66 21.01 L8.51 17.12 L5.20 19.33 L7.15 15.87 L3.34 17.00 L6.23 14.27 L2.25 14.23 L5.82 12.46 L2.03 11.25 L5.96 10.62 L2.69 8.35 L6.63 8.90 L4.18 5.77 L7.78 7.46 L6.37 3.74 L9.31 6.41 L9.05 2.44 L11.08 5.87Z" fill="#FEBD11" transform="translate(18 12) scale(0.6) translate(-12 -12)"></path></svg><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px;letter-spacing:1px">KHS <span style="font-weight:600;opacity:.8;letter-spacing:0">Clinician</span></div></div>
+<div style="font-size:13px;opacity:.85">Dr Barz Luqman · Ronaki Health Centre, Erbil</div>
+</div>
+<div aria-label="Dr Barz Luqman" style="width:40px;height:40px;border-radius:20px;background:#17573A;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px">BL</div>
+</div>
+<div aria-hidden="true" style="flex:none;display:flex;flex-direction:column;height:6px"><div style="flex:1;background:#ED2024"></div><div style="flex:1;background:#FFFFFF"></div><div style="flex:1;background:#278E43"></div></div>
+<div style="flex:1;overflow-y:auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{showToday}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h1 style="margin:0;font-size:26px">Tuesday 15 December</h1>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div style="background:#FFFFFF;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05)"><div style="font-size:22px;font-weight:700">{{todayCount}}</div><div style="font-size:12px;color:#5B6662">Appointments</div></div>
+<button onClick="{{goReq}}" style="text-align:left;background:#FFFFFF;border:0;border-radius:16px;padding:14px;color:#17211E;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05)"><div style="font-size:22px;font-weight:700;color:#7A4600">{{pendingCount}}</div><div style="font-size:12px;color:#5B6662">Prescriptions to review</div></button>
+<button onClick="{{goAvail}}" style="text-align:left;background:#FFFFFF;border:0;border-radius:16px;padding:14px;color:#17211E;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05)"><div style="font-size:22px;font-weight:700">{{openCount}}</div><div style="font-size:12px;color:#5B6662">Open slots this week</div></button>
+</div>
+<h2 style="margin:6px 0 0;font-size:18px">Clinic list</h2>
+<sc-for list="{{schedule}}" as="a" hint-placeholder-count="5">
+<button onClick="{{a.open}}" style="text-align:left;background:#FFFFFF;border:1px solid #E6EBE8;border-radius:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);padding:12px 14px;display:flex;gap:14px;align-items:center;color:#17211E;min-height:64px">
+<div style="flex:none;width:52px;font-weight:700;font-size:15px">{{a.time}}</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px">
+<span style="font-weight:600;font-size:15px">{{a.name}}</span>
+<span style="font-size:13px;color:#5B6662">{{a.kind}} · {{a.reason}}</span>
+</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6662" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{showAvail}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<h1 style="margin:0;font-size:26px">My availability</h1>
+<div style="font-size:14px;color:#5B6662">Tap a slot to open or block it. Open slots can be booked by patients.</div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="5">
+<button onClick="{{d.pick}}" style="min-height:64px;border-radius:12px;background:{{d.bg}};color:{{d.fg}};border:1.5px solid {{d.border}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0">
+<span style="font-size:12px">{{d.short}}</span>
+<span style="font-size:18px;font-weight:700">{{d.num}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display:flex;gap:16px;font-size:13px;color:#5B6662">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#E3F1E8;border:1.5px solid #0B6B3A"></span>Open</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#0A3D24"></span>Booked</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#E4E6E5;border:1.5px dashed #8A938F"></span>Blocked</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{slots}}" as="sl" hint-placeholder-count="9">
+<button onClick="{{sl.toggle}}" disabled="{{sl.booked}}" style="min-height:56px;border-radius:12px;background:{{sl.bg}};color:{{sl.fg}};border:1.5px {{sl.borderStyle}} {{sl.border}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
+<span style="font-weight:700;font-size:15px">{{sl.t}}</span>
+<span style="font-size:11px">{{sl.label}}</span>
+</button>
+</sc-for>
+</div>
+<button style="min-height:48px;border-radius:24px;border:1.5px solid #0B6B3A;background:#FFFFFF;color:#0B6B3A;font-weight:600;font-size:15px">Add a clinic session</button>
+</div>
+</sc-if>
+
+<sc-if value="{{showReq}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h1 style="margin:0;font-size:26px">Prescription requests</h1>
+<div style="font-size:14px;color:#5B6662">{{pendingCount}} waiting for review</div>
+<sc-for list="{{requests}}" as="r" hint-placeholder-count="3">
+<div style="background:#FFFFFF;border:1px solid #E6EBE8;border-radius:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px">
+<div style="font-weight:600;font-size:16px">{{r.patient}}</div>
+<div style="font-size:12px;color:#5B6662">{{r.sent}}</div>
+</div>
+<div style="font-size:15px">{{r.meds}}</div>
+<div style="font-size:13px;color:{{r.noteFg}}">{{r.note}}</div>
+<sc-if value="{{r.pending}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px;margin-top:4px">
+<button onClick="{{r.approve}}" style="flex:1;min-height:44px;border-radius:22px;border:0;background:#0B6B3A;color:#FFFFFF;font-weight:600;font-size:14px">Approve</button>
+<button onClick="{{r.reject}}" style="flex:1;min-height:44px;border-radius:22px;border:1.5px solid #E3E8E5;background:#FFFFFF;color:#17211E;font-weight:600;font-size:14px">Decline</button>
+<button onClick="{{r.open}}" style="flex:1;min-height:44px;border-radius:22px;border:1.5px solid #E3E8E5;background:#FFFFFF;color:#0B6B3A;font-weight:600;font-size:14px">Record</button>
+</div>
+</sc-if>
+<sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;background:{{r.bg}};color:{{r.fg}}">{{r.statusLabel}}</div>
+<button onClick="{{r.undo}}" style="min-height:44px;border:0;background:transparent;color:#0B6B3A;font-weight:600;font-size:14px">Undo</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{showMsgs}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h1 style="margin:0;font-size:26px">Messages</h1>
+<div style="font-size:14px;color:#5B6662">Patient messages to Ronaki Health Centre. Replies are sent in the clinic's name, in the KHS app and by SMS.</div>
+<div style="background:#FFFFFF;border:1px solid #E6EBE8;border-radius:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);overflow:hidden">
+<sc-for list="{{convos}}" as="cv" hint-placeholder-count="3">
+<button onClick="{{cv.open}}" style="width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid #EEF1EF;background:#FFFFFF;color:#17211E;display:flex;gap:12px;align-items:center">
+<span style="flex:none;width:44px;height:44px;border-radius:22px;background:#E6F2EA;color:#0B6B3A;display:flex;align-items:center;justify-content:center;font-weight:700" aria-hidden="true">{{cv.initials}}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+<span style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:{{cv.weight}};font-size:15px">{{cv.name}}</span><span style="flex:none;font-size:12px;color:#5B6662">{{cv.when}}</span></span>
+<span style="font-size:14px;color:{{cv.prevFg}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{cv.preview}}</span>
+</span>
+<sc-if value="{{cv.unread}}"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:#C8102E" aria-label="Unread"></span></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showPatients}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h1 style="margin:0;font-size:26px">Patients</h1>
+<label for="psearch" style="font-size:14px;font-weight:600">Search by name or date of birth</label>
+<input id="psearch" type="search" placeholder="For example: Taylor" style="min-height:46px;font-family:inherit;font-size:15px;padding:0 14px;border-radius:12px;border:1.5px solid #C2C9C5;background:#FFFFFF">
+<sc-for list="{{patients}}" as="p" hint-placeholder-count="4">
+<button onClick="{{p.open}}" style="text-align:left;background:#FFFFFF;border:1px solid #E6EBE8;border-radius:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;color:#17211E;min-height:60px">
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">{{p.name}}</span><span style="font-size:13px;color:#5B6662">Born {{p.dob}}</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6662" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{showRecord}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<button onClick="{{closeRecord}}" style="align-self:flex-start;min-height:44px;border:0;background:transparent;display:flex;align-items:center;gap:4px;color:#0B6B3A;font-weight:600;font-size:15px;padding:0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back</button>
+<div style="display:flex;gap:12px;align-items:center">
+<div style="flex:1">
+<h1 style="margin:0;font-size:24px">{{pt.name}}</h1>
+<div style="font-size:13px;color:#5B6662">Born {{pt.dob}} · {{pt.sex}} · National ID {{pt.num}}</div>
+</div>
+<div style="flex:none;width:58px;height:58px;border-radius:12px;background:#FBE9E7;color:#8C1D18;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:10px;font-weight:700">BLOOD</div><div style="font-size:22px;font-weight:800;line-height:1">{{pt.blood}}</div></div>
+</div>
+<div style="background:#FBE9E7;border-radius:12px;padding:10px 14px;font-size:14px"><b style="color:#8C1D18">Allergy:</b> {{pt.allergy}}</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<a href="{{pt.tel}}" style="min-height:52px;border-radius:14px;background:#0B6B3A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>Call</a>
+<button onClick="{{openMsg}}" style="min-height:52px;border-radius:14px;border:1.5px solid #0B6B3A;background:{{msgBtnBg}};color:#0B6B3A;font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Message</button>
+<button onClick="{{startVideo}}" style="min-height:52px;border-radius:14px;border:1.5px solid #0B6B3A;background:#FFFFFF;color:#0B6B3A;font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg>Video</button>
+</div>
+<sc-if value="{{videoNote}}"><div style="font-size:13px;color:#24539E;background:#E4ECF8;border-radius:10px;padding:8px 12px">Video call invite sent to {{pt.name}}. They join from the KHS app.</div></sc-if>
+<sc-if value="{{msgOpen}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFFFF;border:1px solid #DDE3DF;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px">Message {{pt.name}}</span><span style="font-size:12px;color:#5B6662">Sent as Ronaki Health Centre</span></div><div style="font-size:12px;color:#5B6662" dir="ltr">{{pt.phone}}</div></div>
+<sc-for list="{{msgs}}" as="mg" hint-placeholder-count="1">
+<div style="align-self:{{mg.side}};max-width:88%;background:{{mg.bg}};border:1px solid {{mg.border}};border-radius:{{mg.radius}};padding:8px 12px;display:flex;flex-direction:column;gap:3px"><div style="font-size:14px">{{mg.text}}</div><div style="font-size:11px;color:#4A6A58">{{mg.meta}}</div></div>
+</sc-for>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{quickMsgs}}" as="q" hint-placeholder-count="3">
+<button onClick="{{q.use}}" style="min-height:32px;padding:0 10px;border-radius:16px;border:1px solid #C2C9C5;background:#F7FAF8;color:#17211E;font-size:12px;font-weight:600">{{q.label}}</button>
+</sc-for>
+</div>
+<label for="ptmsg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message text</label>
+<textarea id="ptmsg" rows="3" value="{{msgDraft}}" onChange="{{typeMsg}}" placeholder="Write to the patient. They get it in the KHS app and by SMS." style="font-family:inherit;font-size:14px;padding:10px;border-radius:12px;border:1.5px solid #CAD3CD;resize:none"></textarea>
+<button onClick="{{sendMsg}}" disabled="{{noMsg}}" style="min-height:44px;border-radius:22px;border:0;background:#0B6B3A;color:#FFFFFF;font-weight:600;font-size:14px;opacity:{{msgOpacity}}">Send message</button>
+</div>
+</sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{recChips}}" as="c" hint-placeholder-count="8">
+<button onClick="{{c.pick}}" style="min-height:36px;padding:0 12px;border-radius:18px;border:1.5px solid {{c.border}};background:{{c.bg}};color:{{c.fg}};font-weight:600;font-size:13px">{{c.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{recIsSection}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<h2 style="margin:0;font-size:18px">{{recSecTitle}}</h2>
+<button style="min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#0B6B3A;color:#FFFFFF;font-weight:600;font-size:13px">+ Add entry</button>
+</div>
+<sc-if value="{{recEmpty}}"><div style="font-size:14px;color:#5B6662">Nothing recorded yet.</div></sc-if>
+<sc-for list="{{recItems}}" as="it" hint-placeholder-count="3">
+<sc-if value="{{it.isHeading}}" hint-placeholder-val="{{ false }}"><h3 style="margin:6px 0 0;font-size:14px;color:#3F4845">{{it.title}}</h3></sc-if>
+<sc-if value="{{it.isItem}}" hint-placeholder-val="{{ true }}">
+<div style="background:#FFFFFF;border:1px solid #E6EBE8;border-radius:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+<div style="font-size:15px;font-weight:600">{{it.title}}</div>
+<sc-if value="{{it.hasChip}}"><div style="flex:none;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;background:{{it.chipBg}};color:{{it.chipFg}}">{{it.chip}}</div></sc-if>
+</div>
+<div style="font-size:13px;color:#5B6662">{{it.meta}}</div>
+<sc-if value="{{it.hasBody}}"><div style="font-size:14px">{{it.body}}</div></sc-if>
+</div>
+</sc-if>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{recIsSummary}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="background:#FFFFFF;border:1px solid #E6EBE8;border-radius:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);padding:14px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12px;font-weight:700;color:#5B6662;letter-spacing:.5px">CONDITIONS</div>
+<div style="font-size:15px">{{pt.conditions}}</div>
+<div style="font-size:12px;font-weight:700;color:#5B6662;letter-spacing:.5px;margin-top:6px">CURRENT MEDICINES</div>
+<div style="font-size:15px">{{pt.meds}}</div>
+<div style="font-size:12px;font-weight:700;color:#5B6662;letter-spacing:.5px;margin-top:6px">LAST READINGS</div>
+<div style="font-size:15px">{{pt.readings}}</div>
+</div>
+<h2 style="margin:4px 0 0;font-size:18px">Add a consultation note</h2>
+<label for="note" style="font-size:14px;font-weight:600">Note</label>
+<textarea id="note" rows="3" value="{{draft}}" onChange="{{typeNote}}" placeholder="What happened, what you decided, follow-up" style="font-family:inherit;font-size:15px;padding:12px;border-radius:12px;border:1.5px solid #C2C9C5;resize:none"></textarea>
+<div style="font-size:13px;color:#56625C">Patients can read every note in their KHS record.</div>
+<button onClick="{{saveNote}}" disabled="{{noDraft}}" style="min-height:48px;border-radius:24px;border:0;background:#0B6B3A;color:#FFFFFF;font-weight:600;font-size:15px;opacity:{{draftOpacity}}">Save to record</button>
+<h2 style="margin:4px 0 0;font-size:18px">Consultation notes</h2>
+<sc-for list="{{history}}" as="h" hint-placeholder-count="2">
+<div style="background:#FFFFFF;border:1px solid #E6EBE8;border-radius:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);padding:14px;display:flex;flex-direction:column;gap:4px">
+<div style="font-size:13px;color:#5B6662">{{h.when}} · {{h.by}}</div>
+<div style="font-size:15px">{{h.text}}</div>
+<div style="font-size:12px;font-weight:600;color:#0A5530">{{h.shared}}</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+<nav aria-label="Main" style="flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#FFFFFF;border-top:1px solid #E3E8E5;box-shadow:0 -4px 18px rgba(10,40,24,.06);padding:8px 8px 24px">
+<sc-for list="{{nav}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.go}}" style="position:relative;min-height:56px;margin:0 1px;padding:0 2px;border:0;border-radius:16px;background:{{t.pill}};color:{{t.fg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:{{t.weight}}">
+<sc-if value="{{t.isToday}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"></path></svg></sc-if>
+<sc-if value="{{t.isAvail}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></sc-if>
+<sc-if value="{{t.isReq}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"></rect><path d="M9 8.5l5 7"></path></svg></sc-if>
+<sc-if value="{{t.isMsg}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9.5h8M8 12.5h5"></path></svg></sc-if>
+<sc-if value="{{t.hasBadge}}"><span style="position:absolute;top:5px;right:calc(50% - 20px);min-width:17px;height:17px;border-radius:9px;background:#C8102E;color:#FFFFFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px">{{t.badge}}</span></sc-if>
+<sc-if value="{{t.isPat}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg></sc-if>
+<span>{{t.label}}</span>
+</button>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const P = '#0B6B3A';
+const PATIENTS = {
+  st: { phone: '+964 750 000 0001', name: 'Barz Hassan Ali', sex: 'Male', blood: 'O+', dob: '4/5/1979', num: '1979 4832 0177 65', allergy: 'Penicillin (severe rash), house dust', conditions: 'High blood pressure, asthma', meds: 'Amlodipine 5mg, Atorvastatin 20mg, Salbutamol inhaler', readings: 'BP 134/82 · Cholesterol 4.8 · BMI 27' },
+  jl: { phone: '+964 750 412 7730', name: 'Hana Karim', sex: 'Female', blood: 'A+', dob: '19/2/1992', num: '1992 5021 1844 30', allergy: 'None known', conditions: 'Eczema', meds: 'Emollient cream', readings: 'BP 118/76 · BMI 23' },
+  mr: { phone: '+964 770 155 2094', name: 'Kawa Mahmoud', sex: 'Male', blood: 'B-', dob: '30/8/1955', num: '1955 4119 2033 81', allergy: 'Ibuprofen', conditions: 'Type 2 diabetes, osteoarthritis', meds: 'Metformin 500mg, Paracetamol 500mg', readings: 'HbA1c 52 · BP 140/88' },
+  ak: { phone: '+964 751 980 3316', name: 'Shno Rasul', sex: 'Female', blood: 'AB+', dob: '11/12/1988', num: '1988 3776 4522 09', allergy: 'None known', conditions: 'None recorded', meds: 'None', readings: 'BP 122/80' }
+};
+const SEED_MSGS = {
+  mr: [{ fromPt: true, text: 'Should I still take metformin on the morning of my blood test?', when: '08:52', meta: 'Kawa Mahmoud · 08:52' }],
+  jl: [{ fromPt: false, text: 'Use the cream twice a day and send me a photo in a week.', when: 'Mon', meta: 'Ronaki Health Centre (Dr Barz Luqman) · Mon 12:10' }, { fromPt: true, text: 'Thank you doctor, the cream is helping.', when: 'Yesterday', meta: 'Hana Karim · Yesterday 19:15' }],
+  st: [{ fromPt: true, text: 'Can my blood pressure readings be shared with Dr Rebaz Omer?', when: 'Sun', meta: 'Barz Hassan Ali · Sun 10:02' }]
+};
+const SCHEDULE = [
+  { time: '09:00', pid: 'jl', kind: 'In person', reason: 'Skin rash' },
+  { time: '09:20', pid: 'st', kind: 'In person', reason: 'Blood pressure review' },
+  { time: '09:40', pid: 'mr', kind: 'Phone', reason: 'Diabetes results' },
+  { time: '10:00', pid: 'ak', kind: 'Video', reason: 'Back pain' },
+  { time: '10:20', pid: 'mr', kind: 'In person', reason: 'Knee pain follow-up' }
+];
+const DAYS = [
+  { short: 'Sun', num: '13' }, { short: 'Mon', num: '14' }, { short: 'Tue', num: '15' }, { short: 'Wed', num: '16' }, { short: 'Thu', num: '17' }
+];
+const TIMES = ['08:30', '08:50', '09:00', '09:20', '09:40', '10:00', '10:20', '10:40', '11:00', '11:20', '11:40', '12:00'];
+function initialSlots() {
+  const out = {};
+  DAYS.forEach((d, di) => TIMES.forEach((t, ti) => {
+    const k = di + '|' + t;
+    out[k] = (ti + di * 2) % 5 === 0 ? 'booked' : (ti + di) % 7 === 3 ? 'blocked' : 'open';
+  }));
+  return out;
+}
+const REQS = [
+  { id: 1, pid: 'st', meds: 'Salbutamol 100mcg inhaler × 1', sent: 'Today, 08:12', note: 'Last issued 3 Sep. Asthma review due Jan.', warn: false },
+  { id: 2, pid: 'mr', meds: 'Metformin 500mg × 56', sent: 'Yesterday', note: 'HbA1c 52, above target. Medication review overdue.', warn: true },
+  { id: 3, pid: 'jl', meds: 'Emollient cream 500g × 1', sent: 'Yesterday', note: 'No issues flagged.', warn: false }
+];
+const OK = { chipBg: '#E3F1E8', chipFg: '#0A5530' };
+const WARN = { chipBg: '#FBEBD3', chipFg: '#7A4600' };
+const BAD = { chipBg: '#FBE9E7', chipFg: '#8C1D18' };
+const NEUTRAL = { chipBg: '#E8EEEA', chipFg: '#3F4845' };
+const H = (title) => ({ isHeading: true, title });
+const I = (title, meta, body, chip, tone, action) => ({ isItem: true, title, meta, body, chip, ...(tone || NEUTRAL), hasChip: !!chip, hasBody: !!body, action, hasAction: !!action });
+const BARZ_SECTIONS = [
+  { id: 'visits', label: 'Visits', hint: 'Every appointment and hospital stay', items: [
+    I('Blood pressure review', '12/11/2026 · Ronaki Health Centre · Dr Barz Luqman', 'BP 134/82, improving. Continue amlodipine, review in 3 months.', 'Public', OK),
+    I('Blood tests', '2/10/2026 · Ronaki Health Centre · Nurse Shilan Aziz', 'Bloods taken for cholesterol, sugar and kidney function.', 'Public', OK),
+    I('Chest tightness', '18/6/2026 · Kani Private Hospital · Dr Rebaz Omer, cardiology', 'ECG, echo and chest X-ray normal. No heart disease found.', 'Private', NEUTRAL),
+    I('Broken left wrist', '3/3/2025 · Nishtiman Teaching Hospital · Emergency department', 'Wrist set and put in a cast for 6 weeks.', 'Emergency', BAD)
+  ] },
+  { id: 'pmh', label: 'Past medical history', hint: 'Current and past illnesses', items: [
+    H('Current conditions'),
+    I('High blood pressure (hypertension)', 'Diagnosed 2021 · Dr Barz Luqman', 'Controlled with medicine.', 'Ongoing', WARN),
+    I('Asthma', 'Diagnosed 2004', 'Mild. Inhaler when needed. Last flare 2024.', 'Ongoing', WARN),
+    H('Past illnesses'),
+    I('Broken left wrist (distal radius)', '2025 · Nishtiman Teaching Hospital', 'Treated with a cast. Healed fully.', 'Resolved', OK),
+    I('COVID-19', '2021', 'Mild, treated at home.', 'Resolved', OK),
+    I('Hepatitis A', '1990, as a child', '', 'Resolved', OK)
+  ] },
+  { id: 'psh', label: 'Past surgical history', hint: 'Operations and procedures', items: [
+    I('Appendix removed (appendectomy)', '14/7/2010 · Nishtiman Teaching Hospital · Dr Dara Salih', 'Keyhole operation. No problems after.', 'Operation', NEUTRAL, 'Operation note'),
+    I('Wrist set under sedation (closed reduction)', '3/3/2025 · Nishtiman Teaching Hospital', 'No surgery needed.', 'Procedure', NEUTRAL)
+  ] },
+  { id: 'dh', label: 'Drug history', hint: 'Current and past medicines', items: [
+    H('Current medicines'),
+    I('Amlodipine 5mg', 'One daily · since 2021 · Dr Barz Luqman', '', 'Repeat', OK, 'Renew'),
+    I('Atorvastatin 20mg', 'One at night · since 2023 · Dr Barz Luqman', '', 'Repeat', OK, 'Renew'),
+    I('Salbutamol 100mcg inhaler', 'Two puffs when needed · since 2004', '', 'Repeat', OK, 'Renew'),
+    H('Bought without prescription'),
+    I('Vitamin D 1000 units', 'One daily · since 10/2026', '', 'Self', NEUTRAL),
+    H('Past medicines'),
+    I('Ibuprofen 400mg', '3/3/2025 for 10 days · Nishtiman Teaching Hospital', 'For wrist pain.', 'Stopped', NEUTRAL),
+    I('Prednisolone 5mg', '2/2024 for 5 days · Dr Barz Luqman', 'For an asthma flare.', 'Stopped', NEUTRAL),
+    I('Bisoprolol 2.5mg', '2021 · stopped after 2 months', 'Made breathing worse (asthma). Not to be restarted.', 'Stopped', BAD)
+  ] },
+  { id: 'allergies', label: 'Allergies', hint: 'Medicines, foods and other', items: [
+    I('Penicillin', 'Medicine · recorded 2019', 'Severe rash and swelling. Do not give penicillin or amoxicillin.', 'Severe', BAD),
+    I('House dust', 'Environment · recorded 2004', 'Makes asthma worse.', 'Mild', WARN)
+  ] },
+  { id: 'sh', label: 'Social history', hint: 'Smoking, alcohol, work, home life', items: [
+    I('Smoking', 'Ex-smoker', 'Smoked 10 a day for 12 years. Stopped in 2019.', '', null),
+    I('Hookah (nargila)', 'Never', '', '', null),
+    I('Alcohol', 'None', '', '', null),
+    I('Work', 'Teacher', '', '', null),
+    I('Home', 'Lives with wife and two children in Erbil', '', '', null),
+    I('Exercise', 'Walks 30 minutes, 3 times a week', '', '', null)
+  ] },
+  { id: 'fh', label: 'Family history', hint: 'Illnesses that run in your family', items: [
+    I('Type 2 diabetes', 'Father', '', '', null),
+    I('High blood pressure', 'Mother', '', '', null),
+    I('Heart attack at age 58', 'Father\u2019s brother', '', '', null)
+  ] },
+  { id: 'labs', label: 'Lab results', hint: 'Blood, urine and other tests', items: [
+    I('Cholesterol (total)', '2/10/2026 · Ronaki Health Centre lab', '4.8 mmol/L (normal is below 5.0)', 'Normal', OK),
+    I('Blood sugar (HbA1c)', '2/10/2026 · Ronaki Health Centre lab', '39 mmol/mol (normal is below 42)', 'Normal', OK),
+    I('Kidney function (eGFR)', '2/10/2026 · Ronaki Health Centre lab', '88 (normal is above 60)', 'Normal', OK),
+    I('Vitamin D', '2/10/2026 · Ronaki Health Centre lab', '38 nmol/L (normal is above 50)', 'Low', WARN),
+    I('Full blood count', '18/6/2026 · Kani Private Hospital lab', 'Haemoglobin 14.2 g/dL, white cells 6.8. All normal.', 'Normal', OK)
+  ] },
+  { id: 'inv', label: 'Investigations', hint: 'Heart tracing, breathing tests, scopes', items: [
+    I('ECG (heart tracing)', '18/6/2026 · Kani Private Hospital', 'Normal heart rhythm.', 'Normal', OK, 'View report'),
+    I('Echocardiogram (heart ultrasound)', '18/6/2026 · Kani Private Hospital', 'Heart pumps normally. Valves normal.', 'Normal', OK, 'View report'),
+    I('Spirometry (breathing test)', '9/4/2024 · Ronaki Health Centre', 'Mild narrowing of the airways, fits asthma.', 'Abnormal', WARN, 'View report')
+  ] },
+  { id: 'img', label: 'Imaging', hint: 'X-ray, ultrasound, CT and MRI', items: [
+    I('Chest X-ray', '18/6/2026 · Kani Private Hospital', 'Lungs and heart look normal.', 'Normal', OK, 'View images'),
+    I('Left wrist X-ray, follow-up', '14/4/2025 · Nishtiman Teaching Hospital', 'Fracture has healed.', 'Normal', OK, 'View images'),
+    I('Left wrist X-ray', '3/3/2025 · Nishtiman Teaching Hospital', 'Break at the end of the radius bone.', 'Abnormal', BAD, 'View images'),
+    I('Abdominal ultrasound', '20/1/2023 · Hawar Medical Centre', 'Liver, kidneys and gallbladder normal.', 'Normal', OK, 'View images')
+  ] },
+  { id: 'vax', label: 'Vaccinations', hint: 'Every vaccine you have had', items: [
+    I('Flu vaccine', '8/10/2026 · Ronaki Health Centre', '', '', null),
+    I('COVID-19 booster', '21/10/2025 · Ronaki Health Centre', '', '', null),
+    I('Tetanus booster', '3/3/2025 · Nishtiman Teaching Hospital', '', '', null)
+  ] },
+  { id: 'docs', label: 'Letters and documents', hint: 'Sick notes, referrals, discharge letters', items: [
+    I('Discharge letter, emergency department', '3/3/2025 · Nishtiman Teaching Hospital', '', 'PDF', NEUTRAL, 'Open'),
+    I('Cardiology clinic letter', '18/6/2026 · Kani Private Hospital', '', 'PDF', NEUTRAL, 'Open')
+  ] }
+];
+function sectionsFor(pid, p) {
+  if (pid === 'st') return BARZ_SECTIONS;
+  const L = (id, label, items) => ({ id, label, items });
+  return [
+    L('visits', 'Visits', []),
+    L('pmh', 'Past medical history', p.conditions === 'None recorded' ? [] : p.conditions.split(', ').map((c) => I(c, 'Recorded at Ronaki Health Centre', '', 'Ongoing', WARN))),
+    L('psh', 'Past surgical history', []),
+    L('dh', 'Drug history', p.meds === 'None' ? [] : p.meds.split(', ').map((m) => I(m, 'Current', '', 'Repeat', OK))),
+    L('allergies', 'Allergies', p.allergy === 'None known' ? [I('No known allergies', 'Checked 2026', '', '', null)] : [I(p.allergy, 'Medicine', '', 'Allergy', BAD)]),
+    L('sh', 'Social history', []), L('fh', 'Family history', []), L('labs', 'Lab results', []), L('inv', 'Investigations', []), L('img', 'Imaging', []), L('vax', 'Vaccinations', []), L('docs', 'Letters and documents', [])
+  ];
+}
+class Component extends DCLogic {
+  st() {
+    return Object.assign({
+      tab: 'today', open: null, recSec: 'summary', back: 'today', day: 2, slots: null, req: {}, draft: '', share: true,
+      history: {
+        st: [{ when: '12 Nov 2026', by: 'Dr Barz Luqman', text: 'Blood pressure 134/82, improving. Continue amlodipine, review in 3 months.', shared: 'Visible to patient' }],
+        jl: [], mr: [{ when: '2 Oct 2026', by: 'Nurse Shilan Aziz', text: 'Bloods taken for HbA1c and kidney function.', shared: 'Visible to patient' }], ak: []
+      }
+    }, this.state || {});
+  }
+  renderVals() {
+    const s = this.st();
+    const set = (o) => this.setState(o);
+    const slots = s.slots || initialSlots();
+    const openRec = (pid, from) => () => set({ open: pid, back: from, draft: '', recSec: 'summary', msgOpen: false, msgDraft: '', video: false });
+    const go = (tab) => () => set({ tab, open: null });
+    const unreadN = Object.keys(SEED_MSGS).filter((id) => !(s.readP || {})[id]).length;
+    const nav = [['today', 'Today'], ['avail', 'Availability'], ['req', 'Requests'], ['msg', 'Messages'], ['pat', 'Patients']].map(([id, label]) => {
+      const on = s.tab === id;
+      return { label, go: go(id), fg: on ? P : '#5B6662', weight: on ? 700 : 500, pill: on ? '#E6F2EA' : 'transparent', isToday: id === 'today', isAvail: id === 'avail', isReq: id === 'req', isPat: id === 'pat', isMsg: id === 'msg', hasBadge: id === 'msg' && unreadN > 0, badge: String(unreadN) };
+    });
+    const pendingCount = REQS.filter((r) => !s.req[r.id]).length;
+    const pt = s.open ? { ...PATIENTS[s.open], tel: 'tel:' + PATIENTS[s.open].phone.replace(/ /g, '') } : {};
+    const allMsgs = Object.assign({}, SEED_MSGS, s.msgs || {});
+    const ptMsgs = (s.open && allMsgs[s.open]) || [];
+    const unreadIds = Object.keys(SEED_MSGS).filter((id) => !(s.readP || {})[id]);
+    const hist = s.open ? s.history[s.open] : [];
+    const recSecObj = s.open && s.recSec !== 'summary' ? sectionsFor(s.open, pt).find((x) => x.id === s.recSec) : null;
+    return {
+      nav,
+      showToday: !s.open && s.tab === 'today', showAvail: !s.open && s.tab === 'avail', showReq: !s.open && s.tab === 'req', showPatients: !s.open && s.tab === 'pat', showRecord: !!s.open,
+      goReq: go('req'), goAvail: go('avail'),
+      todayCount: SCHEDULE.length, pendingCount,
+      openCount: Object.values(slots).filter((v) => v === 'open').length,
+      schedule: SCHEDULE.map((a) => ({ ...a, name: PATIENTS[a.pid].name, open: openRec(a.pid, 'today') })),
+      days: DAYS.map((d, i) => ({ ...d, pick: () => set({ day: i }), bg: s.day === i ? P : '#FFFFFF', fg: s.day === i ? '#FFFFFF' : '#17211E', border: s.day === i ? P : '#E3E8E5' })),
+      slots: TIMES.map((t) => {
+        const k = s.day + '|' + t;
+        const v = slots[k];
+        const look = v === 'booked' ? { bg: '#0A3D24', fg: '#FFFFFF', border: '#0A3D24', borderStyle: 'solid', label: 'Booked' }
+          : v === 'open' ? { bg: '#E3F1E8', fg: '#0A5530', border: P, borderStyle: 'solid', label: 'Open' }
+          : { bg: '#E4E6E5', fg: '#4A524E', border: '#8A938F', borderStyle: 'dashed', label: 'Blocked' };
+        return { t, ...look, booked: v === 'booked', toggle: () => v !== 'booked' && set({ slots: { ...slots, [k]: v === 'open' ? 'blocked' : 'open' } }) };
+      }),
+      requests: REQS.map((r) => {
+        const st = s.req[r.id];
+        return {
+          ...r, patient: PATIENTS[r.pid].name, noteFg: r.warn ? '#7A4600' : '#5B6662',
+          pending: !st, done: !!st,
+          statusLabel: st === 'ok' ? 'Approved, e-prescription sent to patient' : 'Declined, patient asked to book a review',
+          bg: st === 'ok' ? '#E3F1E8' : '#FBE9E7', fg: st === 'ok' ? '#0A5530' : '#8C1D18',
+          approve: () => set({ req: { ...s.req, [r.id]: 'ok' } }),
+          reject: () => set({ req: { ...s.req, [r.id]: 'no' } }),
+          undo: () => set({ req: { ...s.req, [r.id]: null } }),
+          open: openRec(r.pid, 'req')
+        };
+      }),
+      patients: Object.keys(PATIENTS).map((id) => ({ ...PATIENTS[id], open: openRec(id, 'pat') })),
+      pt, history: hist,
+      recChips: (s.open ? [{ id: 'summary', label: 'Summary' }].concat(sectionsFor(s.open, pt)) : []).map((c) => {
+        const on = s.recSec === c.id;
+        return { label: c.label, pick: () => set({ recSec: c.id }), bg: on ? P : '#FFFFFF', fg: on ? '#FFFFFF' : '#17211E', border: on ? P : '#C2C9C5' };
+      }),
+      recIsSummary: s.recSec === 'summary', recIsSection: s.recSec !== 'summary',
+      recSecTitle: recSecObj ? recSecObj.label : '', recItems: recSecObj ? recSecObj.items : [], recEmpty: !!recSecObj && recSecObj.items.length === 0,
+      closeRecord: () => set({ open: null, tab: s.back }),
+      openMsg: () => set({ msgOpen: !s.msgOpen }), msgOpen: !!s.msgOpen, msgBtnBg: s.msgOpen ? '#E6F2EA' : '#FFFFFF',
+      startVideo: () => set({ video: true }), videoNote: !!s.video,
+      msgs: ptMsgs.map((x) => ({ ...x, side: x.fromPt ? 'flex-start' : 'flex-end', bg: x.fromPt ? '#FFFFFF' : '#E6F2EA', border: x.fromPt ? '#DDE3DF' : '#E6F2EA', radius: x.fromPt ? '14px 14px 14px 4px' : '14px 14px 4px 14px' })),
+      showMsgs: !s.open && s.tab === 'msg',
+      convos: Object.keys(allMsgs).map((id) => { const list = allMsgs[id]; const last = list[list.length - 1]; const unread = unreadIds.includes(id); const nm = PATIENTS[id].name; return { name: nm, initials: nm.split(' ').map((w) => w[0]).slice(0, 2).join(''), when: last.when || 'Now', preview: (last.fromPt ? '' : 'You: ') + last.text, unread, weight: unread ? 800 : 600, prevFg: unread ? '#17211E' : '#5B6662', open: () => set({ open: id, back: 'msg', draft: '', recSec: 'summary', msgOpen: true, msgDraft: '', video: false, readP: { ...(s.readP || {}), [id]: true } }) }; }), msgDraft: s.msgDraft || '', typeMsg: (e) => set({ msgDraft: e.target.value }),
+      quickMsgs: ['Your results are ready', 'Please book a follow-up', 'Please call the clinic'].map((label) => ({ label, use: () => set({ msgDraft: label + '.' }) })),
+      noMsg: !(s.msgDraft || '').trim(), msgOpacity: (s.msgDraft || '').trim() ? 1 : 0.45,
+      sendMsg: () => (s.msgDraft || '').trim() && set({ msgDraft: '', msgs: { ...(s.msgs || {}), [s.open]: ptMsgs.concat([{ text: s.msgDraft.trim(), when: 'Now', meta: 'Ronaki Health Centre (Dr Barz Luqman) · just now · Delivered to KHS app and SMS' }]) } }),
+      draft: s.draft, typeNote: (e) => set({ draft: e.target.value }),
+      share: s.share, toggleShare: () => set({ share: !s.share }),
+      noDraft: !s.draft.trim(), draftOpacity: s.draft.trim() ? 1 : 0.45,
+      saveNote: () => s.draft.trim() && set({
+        draft: '',
+        history: { ...s.history, [s.open]: [{ when: 'Today', by: 'Dr Barz Luqman', text: s.draft.trim(), shared: 'Visible to patient' }].concat(hist) }
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

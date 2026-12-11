@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "KHS",
+    "slug": "khs",
+    "scheme": "khs",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F3F6F4",
+    "description": "Kurdistan Health System: appointments, prescriptions and your health record.",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "iq.krg.khs"
+    },
+    "android": {
+      "package": "iq.krg.khs",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B6B3A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "KHS - Kurdistan Health System",
+      "shortName": "KHS",
+      "themeColor": "#0B6B3A",
+      "backgroundColor": "#F3F6F4"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "router": {}
+    }
+  }
+}

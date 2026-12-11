@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KHS patient sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B6B3A}a:hover{color:#08502B}
+button{font-family:inherit;cursor:pointer}
+@keyframes khsEnter{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;padding:56px 24px 32px;animation:khsEnter .7s ease-out both;background:#F3F6F4;font-family:Inter,system-ui,sans-serif;color:#17211E">
+<div style="margin:-56px -24px 0;height:6px;display:flex;flex-direction:column" aria-hidden="true"><div style="flex:1;background:#ED2024"></div><div style="flex:1;background:#FFFFFF"></div><div style="flex:1;background:#278E43"></div></div>
+<div style="margin-top:44px;display:flex;align-items:center;gap:14px"><svg width="60" height="40" viewBox="0 0 36 24" role="img" aria-label="Flag of Kurdistan" style="flex:none;border-radius:5px;box-shadow:0 0 0 1px rgba(0,0,0,.12)"><rect width="36" height="8" fill="#ED2024"></rect><rect y="8" width="36" height="8" fill="#FFFFFF"></rect><rect y="16" width="36" height="8" fill="#278E43"></rect><path d="M12.00 2.00 L12.92 5.87 L14.95 2.44 L14.69 6.41 L17.63 3.74 L16.22 7.46 L19.82 5.77 L17.37 8.90 L21.31 8.35 L18.04 10.62 L21.97 11.25 L18.18 12.46 L21.75 14.23 L17.77 14.27 L20.66 17.00 L16.85 15.87 L18.80 19.33 L15.49 17.12 L16.34 21.01 L13.83 17.92 L13.49 21.89 L12.00 18.20 L10.51 21.89 L10.17 17.92 L7.66 21.01 L8.51 17.12 L5.20 19.33 L7.15 15.87 L3.34 17.00 L6.23 14.27 L2.25 14.23 L5.82 12.46 L2.03 11.25 L5.96 10.62 L2.69 8.35 L6.63 8.90 L4.18 5.77 L7.78 7.46 L6.37 3.74 L9.31 6.41 L9.05 2.44 L11.08 5.87Z" fill="#FEBD11" transform="translate(18 12) scale(0.6) translate(-12 -12)"></path></svg><div style="display:flex;flex-direction:column"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:28px;letter-spacing:2px;color:#0A4D2B;line-height:1">KHS</span><span style="font-size:13px;font-weight:600;color:#3F4A44;margin-top:4px">Kurdistan Health System</span></div></div>
+<div>
+<h1 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:30px;line-height:1.15;letter-spacing:-.5px">Your health, in one place</h1>
+<p style="margin:8px 0 0;font-size:15px;color:#5B6662">Book at public and private hospitals, renew prescriptions and see your full record.</p>
+</div>
+<sc-if value="{{codeStep}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="font-size:15px">We sent a 6-digit code by SMS to <b>+964 750 XXX XX67</b>.</div>
+<label for="otp" style="font-size:14px;font-weight:600">Code</label>
+<input id="otp" inputmode="numeric" placeholder="000000" style="min-height:52px;font-family:inherit;font-size:22px;letter-spacing:8px;padding:0 14px;border-radius:12px;border:1.5px solid #CAD3CD;background:#FFFFFF">
+<a href="Main.dc.html" style="min-height:50px;border-radius:25px;background:#0B6B3A;color:#FFFFFF;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none">Sign in</a>
+<button onClick="{{backToId}}" style="min-height:44px;border:0;background:transparent;color:#0B6B3A;font-weight:600;font-size:14px">Use a different number</button>
+</div>
+</sc-if>
+<sc-if value="{{idStep}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<label for="pid" style="font-size:14px;font-weight:600">National ID or mobile number</label>
+<input id="pid" placeholder="ID number or 07XX XXX XXXX" style="min-height:50px;font-family:inherit;font-size:16px;padding:0 14px;border-radius:12px;border:1.5px solid #CAD3CD;background:#FFFFFF">
+<button onClick="{{sendCode}}" style="min-height:50px;border-radius:25px;border:0;background:#0B6B3A;color:#FFFFFF;font-weight:600;font-size:16px">Send me a code</button>
+<button style="min-height:50px;border-radius:25px;border:1.5px solid #CAD3CD;background:#FFFFFF;color:#17211E;font-weight:600;font-size:15px">Sign in with Face ID</button>
+</div>
+</sc-if>
+<div style="flex:1"></div>
+<div style="background:#FFFFFF;border:1px solid #E6EBE8;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);display:flex;flex-direction:column;gap:6px">
+<div style="font-weight:600;font-size:15px">New to KHS?</div>
+<div style="font-size:14px;color:#5B6662">Scan your national ID card or passport. It takes about 3 minutes.</div>
+<a href="Register.dc.html" style="font-weight:600;font-size:14px">Create an account with your ID or passport</a>
+</div>
+<div style="font-size:13px;color:#5B6662;text-align:center">Are you a doctor or nurse? Use the KHS Clinician app.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const code = !!(this.state && this.state.code);
+    return { codeStep: code, idStep: !code, sendCode: () => this.setState({ code: true }), backToId: () => this.setState({ code: false }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KHS create account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B6B3A}a:hover{color:#08502B}
+button{font-family:inherit;cursor:pointer}
+h1,h2{font-family:'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-.3px}
+@keyframes khsScan{0%{top:6%}50%{top:88%}100%{top:6%}}
+@keyframes khsIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes khsPulse{0%,100%{opacity:.5}50%{opacity:1}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F3F6F4;font-family:Inter,system-ui,sans-serif;color:#17211E;overflow:hidden">
+<div aria-hidden="true" style="flex:none;height:6px;display:flex;flex-direction:column"><div style="flex:1;background:#ED2024"></div><div style="flex:1;background:#FFFFFF"></div><div style="flex:1;background:#278E43"></div></div>
+<div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0">
+<sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{back}}" style="min-height:44px;border:0;background:transparent;display:flex;align-items:center;gap:4px;color:#0B6B3A;font-weight:600;font-size:15px;padding:0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back</button>
+</sc-if>
+<sc-if value="{{noBack}}" hint-placeholder-val="{{ true }}">
+<a href="PatientLogin.dc.html" style="min-height:44px;display:flex;align-items:center;gap:4px;font-weight:600;font-size:15px;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Sign in</a>
+</sc-if>
+<div style="font-size:13px;color:#56625C">Step {{stepNum}} of 3</div>
+</div>
+<div style="flex:1;overflow-y:auto;padding:12px 20px 28px;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{isChoose}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:khsIn .4s ease-out both">
+<h1 style="margin:8px 0 0;font-size:28px;line-height:1.15">Create your KHS account</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#56625C">Scan your national ID card or passport. We copy your details exactly as they are written on it, so your health record always matches your official ID.</p>
+<button onClick="{{pickId}}" style="text-align:start;padding:18px;border-radius:18px;border:1px solid #E6EBE8;background:#FFFFFF;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);display:flex;gap:14px;align-items:center;color:#17211E">
+<span style="flex:none;width:56px;height:56px;border-radius:16px;background:#E3F1E8;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B6B3A" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><circle cx="8.5" cy="11" r="2.2"></circle><path d="M5.5 16c.6-1.6 5.4-1.6 6 0M14 10h5M14 13.5h4"></path></svg></span>
+<span style="display:flex;flex-direction:column;gap:3px;flex:1"><span style="font-weight:700;font-size:16px">National ID card</span><span style="font-size:13px;color:#56625C">The Iraqi national card (البطاقة الوطنية)</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A948F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+<button onClick="{{pickPassport}}" style="text-align:start;padding:18px;border-radius:18px;border:1px solid #E6EBE8;background:#FFFFFF;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);display:flex;gap:14px;align-items:center;color:#17211E">
+<span style="flex:none;width:56px;height:56px;border-radius:16px;background:#E4ECF8;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#24539E" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"></rect><circle cx="12" cy="10" r="3.2"></circle><path d="M8.8 10h6.4M12 6.8c1.2 1 1.2 5.4 0 6.4M12 6.8c-1.2 1-1.2 5.4 0 6.4M9 17h6"></path></svg></span>
+<span style="display:flex;flex-direction:column;gap:3px;flex:1"><span style="font-weight:700;font-size:16px">Passport</span><span style="font-size:13px;color:#56625C">For people without a national card, and visitors</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A948F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+<div style="display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:14px;background:#ECEFED;font-size:13px;line-height:1.45;color:#3F4A44">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span>The photo of your document is encrypted and only used to check who you are.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isScan}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:khsIn .4s ease-out both">
+<h1 style="margin:8px 0 0;font-size:26px">Scan your {{docName}}</h1>
+<p style="margin:0;font-size:15px;color:#56625C">{{scanHint}}</p>
+<div style="position:relative;height:420px;border-radius:24px;overflow:hidden;background:#101915">
+<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#2A3A32 0%,#101915 70%)"></div>
+<div style="position:absolute;left:24px;right:24px;top:{{frameTop}};height:{{frameH}};border-radius:16px;border:2px solid rgba(255,255,255,.35)">
+<div aria-hidden="true" style="position:absolute;left:-2px;top:-2px;width:34px;height:34px;border-left:4px solid #3BD18A;border-top:4px solid #3BD18A;border-top-left-radius:16px"></div>
+<div aria-hidden="true" style="position:absolute;right:-2px;top:-2px;width:34px;height:34px;border-right:4px solid #3BD18A;border-top:4px solid #3BD18A;border-top-right-radius:16px"></div>
+<div aria-hidden="true" style="position:absolute;left:-2px;bottom:-2px;width:34px;height:34px;border-left:4px solid #3BD18A;border-bottom:4px solid #3BD18A;border-bottom-left-radius:16px"></div>
+<div aria-hidden="true" style="position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-right:4px solid #3BD18A;border-bottom:4px solid #3BD18A;border-bottom-right-radius:16px"></div>
+<div aria-hidden="true" style="position:absolute;left:10px;right:10px;height:3px;border-radius:2px;background:#3BD18A;box-shadow:0 0 16px 4px rgba(59,209,138,.6);animation:khsScan 2.2s ease-in-out infinite"></div>
+<div aria-hidden="true" style="position:absolute;left:18px;top:18px;width:70px;height:86px;border-radius:8px;background:rgba(255,255,255,.08)"></div>
+<div aria-hidden="true" style="position:absolute;left:104px;right:18px;top:24px;display:flex;flex-direction:column;gap:10px">
+<div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);width:80%"></div>
+<div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);width:60%"></div>
+<div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);width:70%"></div>
+<div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);width:45%"></div>
+</div>
+</div>
+<div role="status" style="position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#FFFFFF;font-size:15px;font-weight:600;animation:khsPulse 1.4s ease-in-out infinite">{{scanStatus}}</div>
+</div>
+<button onClick="{{finishScan}}" style="min-height:52px;border-radius:26px;border:0;background:#0B6B3A;color:#FFFFFF;font-weight:700;font-size:16px">Take photo</button>
+<button style="min-height:44px;border:0;background:transparent;color:#0B6B3A;font-weight:600;font-size:15px">Upload a photo instead</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:khsIn .4s ease-out both">
+<h1 style="margin:8px 0 0;font-size:26px">Check your details</h1>
+<div style="border-radius:18px;padding:16px;background:linear-gradient(135deg,#276F5C 0%,#2A7488 55%,#2C5BB8 100%);color:#FFFFFF;display:flex;gap:14px;align-items:center;box-shadow:0 10px 26px rgba(8,40,22,.18)">
+<div aria-hidden="true" style="flex:none;width:64px;height:78px;border-radius:10px;background:rgba(255,255,255,.2);display:flex;align-items:flex-end;justify-content:center;overflow:hidden"><svg width="52" height="60" viewBox="0 0 52 60"><circle cx="26" cy="22" r="12" fill="rgba(255,255,255,.75)"></circle><path d="M4 60c2-14 12-20 22-20s20 6 22 20z" fill="rgba(255,255,255,.75)"></path></svg></div>
+<div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+<div style="font-size:12px;font-weight:700;letter-spacing:.8px;opacity:.9">{{docLabel}}</div>
+<div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800">Barz Luqman</div>
+<div style="font-size:13px;opacity:.92">{{docNumber}}</div>
+</div>
+<div style="margin-inline-start:auto;flex:none;display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;background:rgba(255,255,255,.2);font-size:12px;font-weight:700"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Read</div>
+</div>
+<h2 style="margin:4px 0 0;font-size:17px">From your {{docName}}</h2>
+<div style="font-size:13px;color:#56625C;margin-top:-8px">These match your document and can only be changed by scanning again.</div>
+<div style="background:#FFFFFF;border:1px solid #E6EBE8;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<sc-for list="{{docFields}}" as="f" hint-placeholder-count="6">
+<div style="grid-column:{{f.span}};display:flex;flex-direction:column;gap:5px;min-width:0">
+<label for="{{f.fid}}" style="font-size:13px;font-weight:600;color:#56625C">{{f.label}}</label>
+<input id="{{f.fid}}" value="{{f.value}}" readOnly="{{true}}" style="min-height:46px;box-sizing:border-box;width:100%;font-family:inherit;font-size:15px;padding:0 12px;border-radius:12px;border:1.5px solid #E3E8E5;background:#F3F6F4;color:#17211E">
+</div>
+</sc-for>
+</div>
+<h2 style="margin:4px 0 0;font-size:17px">Your health details</h2>
+<div style="background:#FFFFFF;border:1px solid #E6EBE8;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div style="grid-column:span 1;display:flex;flex-direction:column;gap:5px;min-width:0">
+<label for="r-phone" style="font-size:13px;font-weight:600;color:#56625C">Phone</label>
+<input id="r-phone" placeholder="+964 750 000 0001" style="min-height:46px;box-sizing:border-box;width:100%;font-family:inherit;font-size:15px;padding:0 12px;border-radius:12px;border:1.5px solid #CAD3CD;background:#FFFFFF">
+</div>
+<div style="grid-column:span 1;display:flex;flex-direction:column;gap:5px;min-width:0">
+<label for="r-blood" style="font-size:13px;font-weight:600;color:#56625C">Blood group</label>
+<select id="r-blood" style="min-height:46px;font-family:inherit;font-size:15px;padding:0 10px;border-radius:12px;border:1.5px solid #CAD3CD;background:#FFFFFF;color:#17211E">
+<option>I don't know</option><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+</select>
+</div>
+<div style="grid-column:span 2;display:flex;flex-direction:column;gap:5px">
+<label for="r-occ" style="font-size:13px;font-weight:600;color:#56625C">Occupation</label>
+<select id="r-occ" style="min-height:46px;font-family:inherit;font-size:15px;padding:0 10px;border-radius:12px;border:1.5px solid #CAD3CD;background:#FFFFFF;color:#17211E">
+<option>Doctor</option><option>Nurse</option><option>Teacher</option><option>Engineer</option><option>Student</option><option>Peshmerga</option><option>Police</option><option>Farmer</option><option>Business owner</option><option>Government employee</option><option>Retired</option><option>Other</option>
+</select>
+</div>
+<div style="grid-column:span 2;display:flex;flex-direction:column;gap:5px">
+<label for="r-address" style="font-size:13px;font-weight:600;color:#56625C">Address</label>
+<input id="r-address" placeholder="For example: Ankawa, Erbil" style="min-height:46px;box-sizing:border-box;width:100%;font-family:inherit;font-size:15px;padding:0 12px;border-radius:12px;border:1.5px solid #CAD3CD;background:#FFFFFF">
+</div>
+<div style="grid-column:span 2;display:flex;flex-direction:column;gap:5px">
+<label for="r-allergies" style="font-size:13px;font-weight:600;color:#56625C">Allergies</label>
+<input id="r-allergies" placeholder="For example: Penicillin" style="min-height:46px;box-sizing:border-box;width:100%;font-family:inherit;font-size:15px;padding:0 12px;border-radius:12px;border:1.5px solid #CAD3CD;background:#FFFFFF">
+</div>
+<div style="grid-column:span 2;display:flex;flex-direction:column;gap:5px">
+<label for="r-chronic" style="font-size:13px;font-weight:600;color:#56625C">Chronic conditions</label>
+<input id="r-chronic" placeholder="For example: Mild asthma" style="min-height:46px;box-sizing:border-box;width:100%;font-family:inherit;font-size:15px;padding:0 12px;border-radius:12px;border:1.5px solid #CAD3CD;background:#FFFFFF">
+</div>
+<div style="grid-column:span 2;display:flex;flex-direction:column;gap:5px">
+<label for="r-contact" style="font-size:13px;font-weight:600;color:#56625C">Emergency contact</label>
+<input id="r-contact" placeholder="Name and phone number" style="min-height:46px;box-sizing:border-box;width:100%;font-family:inherit;font-size:15px;padding:0 12px;border-radius:12px;border:1.5px solid #CAD3CD;background:#FFFFFF">
+</div>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E3E8E5;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="font-weight:700;font-size:15px">Choose your plan</div>
+<div style="font-size:13px;color:#56625C;line-height:1.45">KHS costs 500 IQD a month or 5,000 IQD a year. You pay by Visa or Mastercard on your bank's secure page. KHS never stores your full card number.</div>
+<sc-for list="{{plans}}" as="pl" hint-placeholder-count="2">
+<button onClick="{{pl.pick}}" aria-pressed="{{pl.on}}" style="position:relative;text-align:start;padding:14px;border-radius:14px;border:2px solid {{pl.border}};background:{{pl.bg}};color:#17211E;display:flex;gap:12px;align-items:center;font-family:inherit">
+<span style="flex:none;width:20px;height:20px;border-radius:10px;border:2px solid {{pl.ring}};display:flex;align-items:center;justify-content:center"><span style="width:10px;height:10px;border-radius:5px;background:{{pl.dot}}"></span></span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">{{pl.label}}</span><span style="font-size:12px;color:#56625C">{{pl.sub}}</span></span>
+<span style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-weight:800;font-size:18px;color:#0B6B3A">{{pl.price}}</span><span style="font-size:12px;color:#56625C">{{pl.per}}</span></span>
+<sc-if value="{{pl.hasBadge}}"><span style="position:absolute;top:-9px;right:12px;background:#FEBD11;color:#3B2A00;font-size:11px;font-weight:800;border-radius:10px;padding:2px 8px">{{pl.badge}}</span></sc-if>
+</button>
+</sc-for>
+<div style="display:flex;gap:8px;align-items:center;font-size:12px;color:#56625C"><span style="width:38px;height:24px;border-radius:5px;background:#1A1F71;color:#FFFFFF;font-weight:800;font-style:italic;font-size:11px;display:flex;align-items:center;justify-content:center">VISA</span><span style="width:38px;height:24px;border-radius:5px;background:#111111;display:flex;align-items:center;justify-content:center"><svg width="26" height="16" viewBox="0 0 30 20"><circle cx="11" cy="10" r="8" fill="#EB001B"></circle><circle cx="19" cy="10" r="8" fill="#F79E1B" fill-opacity=".9"></circle></svg></span>SOS and your emergency card are always free.</div>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E3E8E5;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="font-weight:700;font-size:15px">Your consent</div>
+<div style="font-size:13px;color:#56625C;line-height:1.45">Required by KHS policy, Iraqi law and medical ethics. Your agreement is recorded electronically under Law No. 78 of 2012.</div>
+<sc-for list="{{consents}}" as="cs" hint-placeholder-count="4">
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;min-height:40px">
+<input type="checkbox" checked="{{cs.on}}" onChange="{{cs.toggle}}" style="flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:#0B6B3A">
+<span>{{cs.text}} <span style="font-size:12px;font-weight:700;color:{{cs.tagFg}}">{{cs.tag}}</span></span>
+</label>
+</sc-for>
+</div>
+<sc-if value="{{canCreate}}" hint-placeholder-val="{{ false }}"><a href="Main.dc.html" style="min-height:52px;border-radius:26px;background:#0B6B3A;color:#FFFFFF;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 8px 20px rgba(11,107,58,.25)">{{createLabel}}</a></sc-if>
+<sc-if value="{{cantCreate}}" hint-placeholder-val="{{ true }}"><div aria-disabled="true" style="min-height:52px;border-radius:26px;background:#B9C4BE;color:#FFFFFF;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center">Create my account</div><div style="font-size:12px;color:#8C1D18;text-align:center">{{createHint}}</div></sc-if>
+<div style="font-size:13px;color:#56625C;text-align:center">We will send a code by SMS to confirm your phone number.</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const DOCS = {
+  id: {
+    name: 'national ID', label: 'IRAQI NATIONAL CARD', number: 'ID 1979 4832 0177 65', hint: 'Place the front of your national card inside the frame. Make sure all four corners are visible.', frameTop: '90px', frameH: '210px',
+    fields: [['Full name', 'Barz Luqman', 2], ['Date of birth', '4/5/1979', 1], ['Gender', 'Male', 1], ['National ID number', '1979 4832 0177 65', 2], ['Place of birth', 'Erbil', 1], ['Card expires', '3/2031', 1]]
+  },
+  passport: {
+    name: 'passport', label: 'REPUBLIC OF IRAQ PASSPORT', number: 'Passport A12345678', hint: 'Open your passport at the photo page and place it inside the frame, including the two lines of code at the bottom.', frameTop: '60px', frameH: '280px',
+    fields: [['Full name', 'Barz Luqman', 2], ['Date of birth', '4/5/1979', 1], ['Gender', 'Male', 1], ['Passport number', 'A12345678', 1], ['Nationality', 'Iraqi', 1], ['Place of birth', 'Erbil', 1], ['Passport expires', '9/2030', 1]]
+  }
+};
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
+  startScan(doc) {
+    clearTimeout(this.t1); clearTimeout(this.t2);
+    this.setState({ step: 'scan', doc, status: 'Looking for your document…' });
+    this.t1 = setTimeout(() => this.setState({ status: 'Hold still, reading details…' }), 1400);
+    this.t2 = setTimeout(() => this.setState({ step: 'review' }), 3200);
+  }
+  renderVals() {
+    const s = Object.assign({ step: 'choose', doc: 'id', status: '' }, this.state || {});
+    const d = DOCS[s.doc];
+    const ag = s.agree || {};
+    const C = [['terms', 'I agree to the KHS Terms of use and Privacy policy. I understand KHS is a Kurdistan Regional Government service and my health data is held by the Ministry of Health.', true], ['health', 'I agree that hospitals, clinics and pharmacies treating me through KHS can see my health record.', true], ['true', 'I confirm the details from my document are mine and correct.', true], ['research', 'KHS may contact me about health research studies I could join.', false]];
+    const reqOk = C.filter((c) => c[2]).every((c) => ag[c[0]]) && !!s.plan;
+    return {
+      consents: C.map(([id, text, req]) => ({ text, tag: req ? 'Required' : 'Optional', tagFg: req ? '#8C1D18' : '#56625C', on: !!ag[id], toggle: () => this.setState({ agree: { ...ag, [id]: !ag[id] } }) })),
+      canCreate: reqOk, cantCreate: !reqOk,
+      plans: [['month', 'Monthly', 'Pay every month. Stop any time.', '500 IQD', 'a month', ''], ['year', 'Yearly', 'Pay once a year. Two months free.', '5,000 IQD', 'a year', 'Save 1,000 IQD']].map(([id, label, sub, price, per, badge]) => {
+        const on = s.plan === id;
+        return { label, sub, price, per, badge, hasBadge: !!badge, on, pick: () => this.setState({ plan: id }), bg: on ? '#EEF7F1' : '#FFFFFF', border: on ? '#0B6B3A' : '#E3E8E5', ring: on ? '#0B6B3A' : '#B9C4BE', dot: on ? '#0B6B3A' : 'transparent' };
+      }),
+      createLabel: s.plan === 'month' ? 'Pay 500 IQD and create my account' : 'Pay 5,000 IQD and create my account',
+      createHint: !s.plan ? 'Choose a plan and tick the three required boxes to continue.' : 'Tick the three required boxes to continue.',
+      isChoose: s.step === 'choose', isScan: s.step === 'scan', isReview: s.step === 'review',
+      canBack: s.step !== 'choose', noBack: s.step === 'choose',
+      stepNum: s.step === 'choose' ? 1 : s.step === 'scan' ? 2 : 3,
+      back: () => { clearTimeout(this.t1); clearTimeout(this.t2); this.setState({ step: 'choose' }); },
+      pickId: () => this.startScan('id'), pickPassport: () => this.startScan('passport'),
+      finishScan: () => { clearTimeout(this.t1); clearTimeout(this.t2); this.setState({ step: 'review' }); },
+      docName: d.name, docLabel: d.label, docNumber: d.number, scanHint: d.hint, frameTop: d.frameTop, frameH: d.frameH, scanStatus: s.status,
+      docFields: d.fields.map(([label, value, span], i) => ({ label, value, fid: 'doc-' + i, span: 'span ' + span }))
+    };
+  }
+}
+</script>
+</body>
+</html>

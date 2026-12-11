@@ -1,0 +1,599 @@
+// KHS data model.
+// Shaped after FHIR R4 so KHS can later join the KRG Ministry of Health's
+// unified health record. Every table has an id, created/updated times.
+// Clinical record entries are append-only: corrections supersede, never edit.
+// See docs/KHS-handoff.md section 17 for the full target model.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Accounts ----------
+
+enum AccountType {
+  PATIENT
+  CLINICIAN
+}
+
+enum AccountStatus {
+  ACTIVE
+  LOCKED
+  PENDING_VERIFICATION
+}
+
+/// One login. A login is a patient OR a clinician, never both.
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  accountType  AccountType
+  status       AccountStatus @default(ACTIVE)
+  phone        String?
+  email        String?
+  passwordHash String?
+  totpSecret   String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  patient   Patient?
+  clinician Clinician?
+
+  @@index([phone])
+}
+
+model OtpChallenge {
+  id         String    @id @default(uuid()) @db.Uuid
+  identifier String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([identifier])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// ---------- Patients ----------
+
+model Patient {
+  id                  String    @id @default(uuid()) @db.Uuid
+  /// Null for children managed by a guardian.
+  userId              String?   @unique @db.Uuid
+  user                User?     @relation(fields: [userId], references: [id])
+  khsId               String    @unique
+  /// Name exactly as printed on the scanned document (locked).
+  fullName            String
+  fullNameCkb         String?
+  fullNameKmr         String?
+  fullNameAr          String?
+  dateOfBirth         DateTime  @db.Date
+  sex                 String
+  nationality         String    @default("Iraqi")
+  nationalIdNumber    String?   @unique
+  placeOfBirth        String?
+  bloodType           String?
+  governorate         String?
+  city                String?
+  address             String?
+  phone               String?
+  preferredLanguage   String    @default("en")
+  occupation          String?
+  occupationVerified  Boolean   @default(false)
+  peshmergaGreetingOn Boolean   @default(true)
+  emergencyContact    String?
+  organDonor          Boolean?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  documents         IdentityDocument[]
+  guardianLinks     FamilyLink[]          @relation("guardian")
+  childLinks        FamilyLink[]          @relation("child")
+  appointments      Appointment[]
+  payments          Payment[]
+  savedCards        SavedCard[]
+  subscription      Subscription?
+  conversations     Conversation[]
+  prescriptions     Prescription[]
+  rxRequests        PrescriptionRequest[]
+  recordEntries     RecordEntry[]
+  consents          Consent[]
+  nominatedPharmacy Facility?             @relation("nominatedPharmacy", fields: [nominatedPharmacyId], references: [id])
+  nominatedPharmacyId String?             @db.Uuid
+
+  @@index([phone])
+}
+
+enum DocumentType {
+  NATIONAL_ID
+  PASSPORT
+  BIRTH_CERTIFICATE
+  PESHMERGA_CARD
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+  STAFF_CHECK
+}
+
+model IdentityDocument {
+  id                 String             @id @default(uuid()) @db.Uuid
+  patientId          String             @db.Uuid
+  patient            Patient            @relation(fields: [patientId], references: [id])
+  type               DocumentType
+  number             String
+  issuingCountry     String             @default("IRQ")
+  printedName        String
+  printedDateOfBirth DateTime?          @db.Date
+  expiresOn          DateTime?          @db.Date
+  mrz                String?
+  selfieMatchScore   Float?
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@unique([type, number])
+}
+
+model FamilyLink {
+  id                 String             @id @default(uuid()) @db.Uuid
+  guardianId         String             @db.Uuid
+  guardian           Patient            @relation("guardian", fields: [guardianId], references: [id])
+  childId            String             @db.Uuid
+  child              Patient            @relation("child", fields: [childId], references: [id])
+  relationship       String
+  verificationStatus VerificationStatus @default(PENDING)
+  endsAt             DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@unique([guardianId, childId])
+}
+
+enum ConsentKind {
+  TERMS_PRIVACY_PERMANENT
+  CLINICIANS_SEE_RECORD
+  DOCUMENT_CORRECT
+  ID_SELFIE_SCAN
+  REMINDERS
+  ANONYMOUS_ANALYTICS
+  COOKIES_PREFERENCES
+  COOKIES_STATISTICS
+}
+
+model Consent {
+  id            String      @id @default(uuid()) @db.Uuid
+  patientId     String      @db.Uuid
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  kind          ConsentKind
+  granted       Boolean
+  policyVersion String
+  createdAt     DateTime    @default(now())
+  withdrawnAt   DateTime?
+
+  @@index([patientId, kind])
+}
+
+// ---------- Facilities and clinicians ----------
+
+enum Sector {
+  PUBLIC
+  PRIVATE
+}
+
+enum FacilityKind {
+  HOSPITAL
+  CLINIC
+  HEALTH_CENTRE
+  PHARMACY
+  LAB
+  IMAGING
+}
+
+model Facility {
+  id          String       @id @default(uuid()) @db.Uuid
+  slug        String       @unique
+  name        String
+  kind        FacilityKind
+  /// Display type, e.g. "Children's clinic".
+  typeLabel   String
+  sector      Sector
+  city        String
+  governorate String
+  address     String?
+  phone       String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  clinicians      ClinicianFacility[]
+  slots           AvailabilitySlot[]
+  appointments    Appointment[]
+  conversations   Conversation[]
+  payments        Payment[]
+  rxRequests      PrescriptionRequest[]
+  nominatedBy     Patient[]             @relation("nominatedPharmacy")
+}
+
+enum ClinicianRole {
+  DOCTOR
+  NURSE
+  PHARMACIST
+  LAB
+  RADIOLOGY
+  RECEPTIONIST
+  FACILITY_ADMIN
+}
+
+model Clinician {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @unique @db.Uuid
+  user          User          @relation(fields: [userId], references: [id])
+  fullName      String
+  licenceNumber String        @unique
+  role          ClinicianRole
+  specialty     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  facilities    ClinicianFacility[]
+  slots         AvailabilitySlot[]
+  appointments  Appointment[]
+  rxDecisions   PrescriptionRequest[]
+  prescriptions Prescription[]
+}
+
+model ClinicianFacility {
+  clinicianId String    @db.Uuid
+  clinician   Clinician @relation(fields: [clinicianId], references: [id])
+  facilityId  String    @db.Uuid
+  facility    Facility  @relation(fields: [facilityId], references: [id])
+  isPrimary   Boolean   @default(false)
+
+  @@id([clinicianId, facilityId])
+}
+
+// ---------- Booking and payments ----------
+
+enum ServiceType {
+  GENERAL
+  SPECIALIST
+  LAB_TEST
+  IMAGING
+  VIDEO
+}
+
+enum VisitMode {
+  IN_PERSON
+  PHONE
+  VIDEO
+}
+
+enum SlotStatus {
+  OPEN
+  BLOCKED
+  BOOKED
+}
+
+model AvailabilitySlot {
+  id          String      @id @default(uuid()) @db.Uuid
+  facilityId  String      @db.Uuid
+  facility    Facility    @relation(fields: [facilityId], references: [id])
+  clinicianId String?     @db.Uuid
+  clinician   Clinician?  @relation(fields: [clinicianId], references: [id])
+  service     ServiceType
+  mode        VisitMode   @default(IN_PERSON)
+  start       DateTime
+  end         DateTime
+  /// Null means the government rate, paid at reception.
+  feeIQD      Int?
+  status      SlotStatus  @default(OPEN)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  appointment Appointment?
+
+  @@index([facilityId, start])
+  @@index([clinicianId, start])
+}
+
+enum AppointmentStatus {
+  PENDING_PAYMENT
+  BOOKED
+  CANCELLED
+  ATTENDED
+  NO_SHOW
+}
+
+enum PaymentMethod {
+  CARD
+  AT_RECEPTION
+}
+
+model Appointment {
+  id            String            @id @default(uuid()) @db.Uuid
+  patientId     String            @db.Uuid
+  patient       Patient           @relation(fields: [patientId], references: [id])
+  slotId        String            @unique @db.Uuid
+  slot          AvailabilitySlot  @relation(fields: [slotId], references: [id])
+  facilityId    String            @db.Uuid
+  facility      Facility          @relation(fields: [facilityId], references: [id])
+  clinicianId   String?           @db.Uuid
+  clinician     Clinician?        @relation(fields: [clinicianId], references: [id])
+  service       ServiceType
+  reason        String?
+  shareRecord   Boolean           @default(true)
+  status        AppointmentStatus @default(BOOKED)
+  paymentMethod PaymentMethod?
+  cancelReason  String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  payment Payment?
+
+  @@index([patientId, status])
+}
+
+enum PaymentPurpose {
+  SUBSCRIPTION
+  APPOINTMENT
+  INVESTIGATION
+  PRESCRIPTION
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+/// KHS never stores card numbers: only the gateway reference, brand and last 4.
+model Payment {
+  id                String         @id @default(uuid()) @db.Uuid
+  patientId         String         @db.Uuid
+  patient           Patient        @relation(fields: [patientId], references: [id])
+  facilityId        String?        @db.Uuid
+  facility          Facility?      @relation(fields: [facilityId], references: [id])
+  appointmentId     String?        @unique @db.Uuid
+  appointment       Appointment?   @relation(fields: [appointmentId], references: [id])
+  purpose           PaymentPurpose
+  amountIQD         Int
+  provider          String         @default("mock")
+  providerReference String?
+  cardBrand         String?
+  cardLast4         String?
+  status            PaymentStatus  @default(PENDING)
+  paidAt            DateTime?
+  refundReason      String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model SavedCard {
+  id            String   @id @default(uuid()) @db.Uuid
+  patientId     String   @db.Uuid
+  patient       Patient  @relation(fields: [patientId], references: [id])
+  brand         String
+  last4         String
+  expMonth      Int
+  expYear       Int
+  providerToken String?
+  createdAt     DateTime @default(now())
+}
+
+enum SubscriptionPlan {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  GRACE
+  LAPSED
+  EXEMPT
+}
+
+model Subscription {
+  id        String             @id @default(uuid()) @db.Uuid
+  patientId String             @unique @db.Uuid
+  patient   Patient            @relation(fields: [patientId], references: [id])
+  plan      SubscriptionPlan
+  status    SubscriptionStatus @default(ACTIVE)
+  startedAt DateTime
+  renewsOn  DateTime
+  autoRenew Boolean            @default(true)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+// ---------- Messaging ----------
+
+/// Patients message a facility (shared inbox), never an individual doctor.
+model Conversation {
+  id         String    @id @default(uuid()) @db.Uuid
+  patientId  String    @db.Uuid
+  patient    Patient   @relation(fields: [patientId], references: [id])
+  /// Null for KHS system reminders.
+  facilityId String?   @db.Uuid
+  facility   Facility? @relation(fields: [facilityId], references: [id])
+  topic      String?
+  canReply   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  messages Message[]
+
+  @@index([patientId])
+  @@index([facilityId])
+}
+
+enum SenderType {
+  PATIENT
+  FACILITY
+  SYSTEM
+}
+
+model Message {
+  id                String       @id @default(uuid()) @db.Uuid
+  conversationId    String       @db.Uuid
+  conversation      Conversation @relation(fields: [conversationId], references: [id])
+  senderType        SenderType
+  senderClinicianId String?      @db.Uuid
+  body              String
+  sentAt            DateTime     @default(now())
+  readAt            DateTime?
+
+  @@index([conversationId, sentAt])
+}
+
+// ---------- Prescriptions ----------
+
+enum PrescriptionStatus {
+  ACTIVE
+  STOPPED
+}
+
+model Prescription {
+  id             String             @id @default(uuid()) @db.Uuid
+  patientId      String             @db.Uuid
+  patient        Patient            @relation(fields: [patientId], references: [id])
+  prescriberId   String?            @db.Uuid
+  prescriber     Clinician?         @relation(fields: [prescriberId], references: [id])
+  /// WHO ATC code when known.
+  atcCode        String?
+  medicationName String
+  dose           String
+  quantity       String
+  repeat         Boolean            @default(true)
+  status         PrescriptionStatus @default(ACTIVE)
+  lastIssuedAt   DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  requestItems PrescriptionRequestItem[]
+}
+
+enum RxRequestStatus {
+  WAITING
+  APPROVED
+  DECLINED
+  READY
+  COLLECTED
+}
+
+model PrescriptionRequest {
+  id          String          @id @default(uuid()) @db.Uuid
+  patientId   String          @db.Uuid
+  patient     Patient         @relation(fields: [patientId], references: [id])
+  pharmacyId  String?         @db.Uuid
+  pharmacy    Facility?       @relation(fields: [pharmacyId], references: [id])
+  status      RxRequestStatus @default(WAITING)
+  note        String?
+  decidedById String?         @db.Uuid
+  decidedBy   Clinician?      @relation(fields: [decidedById], references: [id])
+  decidedAt   DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  items PrescriptionRequestItem[]
+
+  @@index([status])
+}
+
+model PrescriptionRequestItem {
+  id             String              @id @default(uuid()) @db.Uuid
+  requestId      String              @db.Uuid
+  request        PrescriptionRequest @relation(fields: [requestId], references: [id])
+  prescriptionId String              @db.Uuid
+  prescription   Prescription        @relation(fields: [prescriptionId], references: [id])
+}
+
+// ---------- Health record ----------
+
+enum RecordSection {
+  VISITS
+  PAST_MEDICAL
+  PAST_SURGICAL
+  DRUG_HISTORY
+  ALLERGIES
+  SOCIAL
+  FAMILY
+  LAB_RESULTS
+  INVESTIGATIONS
+  IMAGING
+  VACCINATIONS
+  DOCUMENTS
+  CONSULTATION_NOTE
+}
+
+enum Tone {
+  OK
+  WARN
+  BAD
+  NEUTRAL
+}
+
+/// Generic, append-only record entry. Detailed FHIR fields live in `data`
+/// (e.g. LOINC code and value for a lab result, DICOM study UID for imaging).
+/// Split into typed tables per section as each phase is built.
+model RecordEntry {
+  id           String        @id @default(uuid()) @db.Uuid
+  patientId    String        @db.Uuid
+  patient      Patient       @relation(fields: [patientId], references: [id])
+  section      RecordSection
+  /// Sub-heading inside a section, e.g. "Current conditions".
+  groupLabel   String?
+  title        String
+  meta         String?
+  body         String?
+  chip         String?
+  tone         Tone          @default(NEUTRAL)
+  occurredAt   DateTime?
+  sortOrder    Int           @default(0)
+  data         Json?
+  supersedesId String?       @unique @db.Uuid
+  supersedes   RecordEntry?  @relation("supersedes", fields: [supersedesId], references: [id])
+  supersededBy RecordEntry?  @relation("supersedes")
+  createdById  String?       @db.Uuid
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([patientId, section])
+}
+
+// ---------- Audit ----------
+
+/// Every read and write of patient data is recorded here. Append-only.
+model AuditEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorType  String
+  actorId    String?
+  action     String
+  resource   String
+  resourceId String?
+  patientId  String?  @db.Uuid
+  ip         String?
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([patientId, createdAt])
+  @@index([actorId, createdAt])
+}

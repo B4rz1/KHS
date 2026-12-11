@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KHS welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Noto+Sans+Arabic:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B6B3A}a:hover{color:#08502B}
+[dir=rtl] h1,[dir=rtl] p{font-family:'Noto Sans Arabic',sans-serif !important;letter-spacing:0 !important}
+@keyframes khsRise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes khsWave{0%{transform:rotate(-12deg)}100%{transform:rotate(16deg)}}
+@keyframes khsPop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes khsSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes khsSlide{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes khsBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.khs-explain{transform-origin:204px 226px;animation:khsExplain 1.8s ease-in-out infinite}
+@keyframes khsExplain{0%,100%{transform:rotate(0)}40%{transform:rotate(-9deg)}70%{transform:rotate(3deg)}}
+.khs-talk{transform-box:fill-box;transform-origin:center;animation:khsTalk .32s ease-in-out infinite alternate}
+@keyframes khsTalk{from{transform:scaleY(.35)}to{transform:scaleY(1.1)}}
+.khs-wave{transform-origin:204px 224px;animation:khsWave .55s ease-in-out infinite alternate}
+.khs-eye{transform-box:fill-box;transform-origin:center;animation:khsBlink 3.5s infinite}
+.khs-sun{transform-origin:150px 150px;animation:khsSpin 40s linear infinite}
+</style>
+</helmet>
+<div dir="{{dir}}" lang="{{lang}}" style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;display:flex;flex-direction:column;background:#F3F6F4;font-family:Inter,'Noto Sans Arabic',system-ui,sans-serif;color:#17211E">
+<div aria-hidden="true" style="flex:none;height:6px;display:flex;flex-direction:column"><div style="flex:1;background:#ED2024"></div><div style="flex:1;background:#FFFFFF"></div><div style="flex:1;background:#278E43"></div></div>
+<div style="flex:none;display:flex;justify-content:space-between;align-items:center;min-height:62px;box-sizing:border-box;padding:18px 22px 0">
+<div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:20px;letter-spacing:2px;color:#0A4D2B">KHS</div>
+<sc-if value="{{showFooter}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px"><a href="PatientLogin.dc.html" style="min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px;text-decoration:none">{{tx.skip}}</a></div></sc-if>
+</div>
+
+<sc-if value="{{hello}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:12px 22px 0">
+<div style="position:relative;width:320px;height:360px">
+<div style="position:absolute;right:-4px;top:6px;z-index:2;background:#FFFFFF;border-radius:20px 20px 20px 6px;padding:12px 16px;box-shadow:0 10px 26px rgba(10,40,24,.14);animation:khsPop .6s .9s both;transform-origin:bottom left">
+<div style="font-family:'Noto Sans Arabic',sans-serif;font-weight:700;font-size:22px;color:#0B6B3A;text-align:right" lang="ckb" dir="rtl">سڵاو!</div>
+<div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:20px">Hello!</div>
+</div>
+<svg width="320" height="360" viewBox="0 0 300 340" role="img" aria-label="A smiling Kurdish doctor in a white coat, traditional jamadani headscarf and sash, waving hello" style="animation:khsRise .8s ease-out both">
+<defs>
+<pattern id="jam" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#F4F1EA"></rect><rect width="4" height="4" fill="#1E1E1E"></rect><rect x="4" y="4" width="4" height="4" fill="#B3261E"></rect></pattern>
+<clipPath id="disc"><circle cx="150" cy="170" r="140"></circle></clipPath>
+</defs>
+<circle cx="150" cy="170" r="140" fill="#E3F1E8"></circle>
+<g clip-path="url(#disc)">
+<g class="khs-sun" opacity=".35"><path d="M12.00 2.00 L12.92 5.87 L14.95 2.44 L14.69 6.41 L17.63 3.74 L16.22 7.46 L19.82 5.77 L17.37 8.90 L21.31 8.35 L18.04 10.62 L21.97 11.25 L18.18 12.46 L21.75 14.23 L17.77 14.27 L20.66 17.00 L16.85 15.87 L18.80 19.33 L15.49 17.12 L16.34 21.01 L13.83 17.92 L13.49 21.89 L12.00 18.20 L10.51 21.89 L10.17 17.92 L7.66 21.01 L8.51 17.12 L5.20 19.33 L7.15 15.87 L3.34 17.00 L6.23 14.27 L2.25 14.23 L5.82 12.46 L2.03 11.25 L5.96 10.62 L2.69 8.35 L6.63 8.90 L4.18 5.77 L7.78 7.46 L6.37 3.74 L9.31 6.41 L9.05 2.44 L11.08 5.87Z" fill="#FEBD11" transform="translate(150 150) scale(9) translate(-12 -12)"></path></g>
+<path d="M150 300 L150 340" stroke="none"></path>
+<g>
+<path d="M98 232 Q86 280 96 330" stroke="#E3E8E5" stroke-width="30" stroke-linecap="round" fill="none"></path>
+<path d="M98 232 Q86 280 96 330" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none"></path>
+<path d="M70 340 L92 226 Q150 198 208 226 L230 340 Z" fill="#FFFFFF" stroke="#DCE3DF" stroke-width="2"></path>
+<path d="M128 214 L150 262 L172 214 Q150 206 128 214 Z" fill="#C79A5B"></path>
+<path d="M150 214 L150 262" stroke="#A97E44" stroke-width="1.5"></path>
+<path d="M128 214 L118 260 L150 262 Z" fill="#F7F9F8"></path>
+<path d="M172 214 L182 260 L150 262 Z" fill="#F7F9F8"></path>
+<rect x="92" y="276" width="116" height="26" rx="4" fill="#B3261E"></rect>
+<rect x="92" y="281" width="116" height="4" fill="#E9B949"></rect>
+<rect x="92" y="290" width="116" height="3" fill="#2E7D4F"></rect>
+<rect x="92" y="296" width="116" height="3" fill="#E9B949"></rect>
+<path d="M131 214 Q122 246 140 258" stroke="#3B4A44" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+<path d="M169 214 Q178 246 160 258" stroke="#3B4A44" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+<circle cx="150" cy="262" r="7" fill="#8A9690" stroke="#3B4A44" stroke-width="2"></circle>
+<rect x="176" y="240" width="22" height="7" rx="2" fill="#0B6B3A"></rect>
+<rect x="139" y="180" width="22" height="34" rx="8" fill="#C98A5E"></rect>
+<circle cx="113" cy="152" r="8" fill="#D59A6E"></circle>
+<circle cx="187" cy="152" r="8" fill="#D59A6E"></circle>
+<ellipse cx="150" cy="152" rx="36" ry="41" fill="#D9A27A"></ellipse>
+<path d="M131 140 Q137 135 143 139" stroke="#2B1F18" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<path d="M157 139 Q163 135 169 140" stroke="#2B1F18" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<ellipse class="khs-eye" cx="137" cy="150" rx="3.6" ry="4.2" fill="#2B1F18"></ellipse>
+<ellipse class="khs-eye" cx="163" cy="150" rx="3.6" ry="4.2" fill="#2B1F18"></ellipse>
+<path d="M150 152 Q147 162 151 164" stroke="#B57A52" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
+<path d="M130 172 Q140 164 150 169 Q160 164 170 172 Q160 177 150 174 Q140 177 130 172 Z" fill="#2B1F18"></path>
+<path d="M139 179 Q150 188 161 179" stroke="#8C3B2E" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<path d="M110 140 Q108 96 150 92 Q192 96 190 140 Q172 126 150 126 Q128 126 110 140 Z" fill="url(#jam)" stroke="#2A2A2A" stroke-width="1.5"></path>
+<path d="M108 138 Q150 118 192 138 Q192 146 186 146 Q150 130 114 146 Q108 146 108 138 Z" fill="url(#jam)" stroke="#2A2A2A" stroke-width="1.5"></path>
+<g stroke="#2A2A2A" stroke-width="2" stroke-linecap="round">
+<path d="M114 146 L112 153"></path><path d="M120 143 L119 150"></path><path d="M180 143 L181 150"></path><path d="M186 146 L188 153"></path>
+<path d="M190 136 L198 150"></path><path d="M192 132 L202 144"></path><path d="M193 140 L197 156"></path>
+</g>
+<g class="khs-wave">
+<path d="M204 224 Q236 196 248 150" stroke="#E3E8E5" stroke-width="30" stroke-linecap="round" fill="none"></path>
+<path d="M204 224 Q236 196 248 150" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none"></path>
+<rect x="238" y="104" width="7" height="22" rx="3.5" fill="#D9A27A"></rect>
+<rect x="246" y="100" width="7" height="24" rx="3.5" fill="#D9A27A"></rect>
+<rect x="254" y="102" width="7" height="23" rx="3.5" fill="#D9A27A"></rect>
+<rect x="262" y="108" width="6.5" height="20" rx="3.25" fill="#D9A27A"></rect>
+<rect x="228" y="120" width="7" height="18" rx="3.5" fill="#D9A27A" transform="rotate(-35 231 129)"></rect>
+<rect x="236" y="116" width="32" height="28" rx="12" fill="#D9A27A"></rect>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<div style="text-align:center;animation:khsRise .7s 1.4s both">
+<h1 style="margin:6px 0 0;font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;letter-spacing:-.4px">Welcome to KHS</h1>
+<p style="margin:8px 0 0;font-size:16px;color:#56625C">Kurdistan Health System. Your care, in one place.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showLang}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:18px 22px 30px;gap:12px;animation:khsRise .6s ease-out both">
+<div style="display:flex;align-items:center;gap:12px">
+<svg width="64" height="64" viewBox="100 84 100 100" role="img" aria-label="The KHS doctor" style="flex:none;border-radius:32px;background:#E3F1E8">
+<defs>
+<pattern id="jamL" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#F4F1EA"></rect><rect width="4" height="4" fill="#1E1E1E"></rect><rect x="4" y="4" width="4" height="4" fill="#B3261E"></rect></pattern>
+<clipPath id="discL"><circle cx="150" cy="170" r="140"></circle></clipPath>
+</defs>
+<circle cx="150" cy="170" r="140" fill="#E3F1E8"></circle>
+<g clip-path="url(#discL)">
+<g class="khs-sun" opacity=".35"><path d="M12.00 2.00 L12.92 5.87 L14.95 2.44 L14.69 6.41 L17.63 3.74 L16.22 7.46 L19.82 5.77 L17.37 8.90 L21.31 8.35 L18.04 10.62 L21.97 11.25 L18.18 12.46 L21.75 14.23 L17.77 14.27 L20.66 17.00 L16.85 15.87 L18.80 19.33 L15.49 17.12 L16.34 21.01 L13.83 17.92 L13.49 21.89 L12.00 18.20 L10.51 21.89 L10.17 17.92 L7.66 21.01 L8.51 17.12 L5.20 19.33 L7.15 15.87 L3.34 17.00 L6.23 14.27 L2.25 14.23 L5.82 12.46 L2.03 11.25 L5.96 10.62 L2.69 8.35 L6.63 8.90 L4.18 5.77 L7.78 7.46 L6.37 3.74 L9.31 6.41 L9.05 2.44 L11.08 5.87Z" fill="#FEBD11" transform="translate(150 150) scale(9) translate(-12 -12)"></path></g>
+<path d="M150 300 L150 340" stroke="none"></path>
+<g>
+<path d="M98 232 Q86 280 96 330" stroke="#E3E8E5" stroke-width="30" stroke-linecap="round" fill="none"></path>
+<path d="M98 232 Q86 280 96 330" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none"></path>
+<path d="M70 340 L92 226 Q150 198 208 226 L230 340 Z" fill="#FFFFFF" stroke="#DCE3DF" stroke-width="2"></path>
+<path d="M128 214 L150 262 L172 214 Q150 206 128 214 Z" fill="#C79A5B"></path>
+<path d="M150 214 L150 262" stroke="#A97E44" stroke-width="1.5"></path>
+<path d="M128 214 L118 260 L150 262 Z" fill="#F7F9F8"></path>
+<path d="M172 214 L182 260 L150 262 Z" fill="#F7F9F8"></path>
+<rect x="92" y="276" width="116" height="26" rx="4" fill="#B3261E"></rect>
+<rect x="92" y="281" width="116" height="4" fill="#E9B949"></rect>
+<rect x="92" y="290" width="116" height="3" fill="#2E7D4F"></rect>
+<rect x="92" y="296" width="116" height="3" fill="#E9B949"></rect>
+<path d="M131 214 Q122 246 140 258" stroke="#3B4A44" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+<path d="M169 214 Q178 246 160 258" stroke="#3B4A44" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+<circle cx="150" cy="262" r="7" fill="#8A9690" stroke="#3B4A44" stroke-width="2"></circle>
+<rect x="176" y="240" width="22" height="7" rx="2" fill="#0B6B3A"></rect>
+<rect x="139" y="180" width="22" height="34" rx="8" fill="#C98A5E"></rect>
+<circle cx="113" cy="152" r="8" fill="#D59A6E"></circle>
+<circle cx="187" cy="152" r="8" fill="#D59A6E"></circle>
+<ellipse cx="150" cy="152" rx="36" ry="41" fill="#D9A27A"></ellipse>
+<path d="M131 140 Q137 135 143 139" stroke="#2B1F18" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<path d="M157 139 Q163 135 169 140" stroke="#2B1F18" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<ellipse class="khs-eye" cx="137" cy="150" rx="3.6" ry="4.2" fill="#2B1F18"></ellipse>
+<ellipse class="khs-eye" cx="163" cy="150" rx="3.6" ry="4.2" fill="#2B1F18"></ellipse>
+<path d="M150 152 Q147 162 151 164" stroke="#B57A52" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
+<path d="M130 172 Q140 164 150 169 Q160 164 170 172 Q160 177 150 174 Q140 177 130 172 Z" fill="#2B1F18"></path>
+<path d="M139 179 Q150 188 161 179" stroke="#8C3B2E" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<path d="M110 140 Q108 96 150 92 Q192 96 190 140 Q172 126 150 126 Q128 126 110 140 Z" fill="url(#jamL)" stroke="#2A2A2A" stroke-width="1.5"></path>
+<path d="M108 138 Q150 118 192 138 Q192 146 186 146 Q150 130 114 146 Q108 146 108 138 Z" fill="url(#jamL)" stroke="#2A2A2A" stroke-width="1.5"></path>
+<g stroke="#2A2A2A" stroke-width="2" stroke-linecap="round">
+<path d="M114 146 L112 153"></path><path d="M120 143 L119 150"></path><path d="M180 143 L181 150"></path><path d="M186 146 L188 153"></path>
+<path d="M190 136 L198 150"></path><path d="M192 132 L202 144"></path><path d="M193 140 L197 156"></path>
+</g>
+<g>
+<path d="M204 224 Q236 196 248 150" stroke="#E3E8E5" stroke-width="30" stroke-linecap="round" fill="none"></path>
+<path d="M204 224 Q236 196 248 150" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none"></path>
+<rect x="238" y="104" width="7" height="22" rx="3.5" fill="#D9A27A"></rect>
+<rect x="246" y="100" width="7" height="24" rx="3.5" fill="#D9A27A"></rect>
+<rect x="254" y="102" width="7" height="23" rx="3.5" fill="#D9A27A"></rect>
+<rect x="262" y="108" width="6.5" height="20" rx="3.25" fill="#D9A27A"></rect>
+<rect x="228" y="120" width="7" height="18" rx="3.5" fill="#D9A27A" transform="rotate(-35 231 129)"></rect>
+<rect x="236" y="116" width="32" height="28" rx="12" fill="#D9A27A"></rect>
+</g>
+</g>
+</g>
+</svg>
+<h1 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:27px;line-height:1.15;letter-spacing:-.4px">Choose your language</h1>
+</div>
+<div style="display:flex;flex-direction:column;gap:2px;font-size:15px;color:#56625C;margin-bottom:6px">
+<span dir="rtl" lang="ckb" style="text-align:right;font-family:'Noto Sans Arabic',sans-serif">زمانەکەت هەڵبژێرە</span>
+<span lang="kmr">Zimanê xwe hilbijêre</span>
+<span dir="rtl" lang="ar" style="text-align:right;font-family:'Noto Sans Arabic',sans-serif">اختر لغتك</span>
+</div>
+<sc-for list="{{langs}}" as="l" hint-placeholder-count="4">
+<button onClick="{{l.pick}}" style="min-height:76px;padding:0 18px;border-radius:18px;border:1px solid #E6EBE8;background:#FFFFFF;box-shadow:0 1px 2px rgba(10,40,24,.04),0 4px 14px rgba(10,40,24,.05);display:flex;align-items:center;gap:14px;color:#17211E;text-align:start;animation:khsSlide .45s {{l.delay}} ease-out both">
+<span style="flex:none;width:46px;height:46px;border-radius:14px;background:{{l.tint}};color:{{l.color}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;font-family:'Noto Sans Arabic',Inter,sans-serif">{{l.badge}}</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span dir="{{l.dir}}" style="font-weight:700;font-size:19px;font-family:'Noto Sans Arabic',Inter,sans-serif">{{l.native}}</span><span style="font-size:13px;color:#56625C">{{l.english}}</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A948F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-for list="{{slides}}" as="sl" hint-placeholder-count="1">
+<sc-if value="{{sl.on}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 28px 0;animation:khsSlide .55s ease-out both">
+<div style="position:relative;width:250px;height:283px;animation:khsPop .6s .1s both">
+<svg width="250" height="283" viewBox="0 0 300 340" role="img" aria-label="The KHS doctor" style="display:block">
+<defs>
+<pattern id="jamS" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#F4F1EA"></rect><rect width="4" height="4" fill="#1E1E1E"></rect><rect x="4" y="4" width="4" height="4" fill="#B3261E"></rect></pattern>
+<clipPath id="discS"><circle cx="150" cy="170" r="140"></circle></clipPath>
+</defs>
+<circle cx="150" cy="170" r="140" fill="#E3F1E8"></circle>
+<g clip-path="url(#discS)">
+<g class="khs-sun" opacity=".35"><path d="M12.00 2.00 L12.92 5.87 L14.95 2.44 L14.69 6.41 L17.63 3.74 L16.22 7.46 L19.82 5.77 L17.37 8.90 L21.31 8.35 L18.04 10.62 L21.97 11.25 L18.18 12.46 L21.75 14.23 L17.77 14.27 L20.66 17.00 L16.85 15.87 L18.80 19.33 L15.49 17.12 L16.34 21.01 L13.83 17.92 L13.49 21.89 L12.00 18.20 L10.51 21.89 L10.17 17.92 L7.66 21.01 L8.51 17.12 L5.20 19.33 L7.15 15.87 L3.34 17.00 L6.23 14.27 L2.25 14.23 L5.82 12.46 L2.03 11.25 L5.96 10.62 L2.69 8.35 L6.63 8.90 L4.18 5.77 L7.78 7.46 L6.37 3.74 L9.31 6.41 L9.05 2.44 L11.08 5.87Z" fill="#FEBD11" transform="translate(150 150) scale(9) translate(-12 -12)"></path></g>
+<path d="M150 300 L150 340" stroke="none"></path>
+<g>
+<path d="M98 232 Q86 280 96 330" stroke="#E3E8E5" stroke-width="30" stroke-linecap="round" fill="none"></path>
+<path d="M98 232 Q86 280 96 330" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none"></path>
+<path d="M70 340 L92 226 Q150 198 208 226 L230 340 Z" fill="#FFFFFF" stroke="#DCE3DF" stroke-width="2"></path>
+<path d="M128 214 L150 262 L172 214 Q150 206 128 214 Z" fill="#C79A5B"></path>
+<path d="M150 214 L150 262" stroke="#A97E44" stroke-width="1.5"></path>
+<path d="M128 214 L118 260 L150 262 Z" fill="#F7F9F8"></path>
+<path d="M172 214 L182 260 L150 262 Z" fill="#F7F9F8"></path>
+<rect x="92" y="276" width="116" height="26" rx="4" fill="#B3261E"></rect>
+<rect x="92" y="281" width="116" height="4" fill="#E9B949"></rect>
+<rect x="92" y="290" width="116" height="3" fill="#2E7D4F"></rect>
+<rect x="92" y="296" width="116" height="3" fill="#E9B949"></rect>
+<path d="M131 214 Q122 246 140 258" stroke="#3B4A44" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+<path d="M169 214 Q178 246 160 258" stroke="#3B4A44" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+<circle cx="150" cy="262" r="7" fill="#8A9690" stroke="#3B4A44" stroke-width="2"></circle>
+<rect x="176" y="240" width="22" height="7" rx="2" fill="#0B6B3A"></rect>
+<rect x="139" y="180" width="22" height="34" rx="8" fill="#C98A5E"></rect>
+<circle cx="113" cy="152" r="8" fill="#D59A6E"></circle>
+<circle cx="187" cy="152" r="8" fill="#D59A6E"></circle>
+<ellipse cx="150" cy="152" rx="36" ry="41" fill="#D9A27A"></ellipse>
+<path d="M131 140 Q137 135 143 139" stroke="#2B1F18" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<path d="M157 139 Q163 135 169 140" stroke="#2B1F18" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<ellipse class="khs-eye" cx="137" cy="150" rx="3.6" ry="4.2" fill="#2B1F18"></ellipse>
+<ellipse class="khs-eye" cx="163" cy="150" rx="3.6" ry="4.2" fill="#2B1F18"></ellipse>
+<path d="M150 152 Q147 162 151 164" stroke="#B57A52" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
+<path d="M130 172 Q140 164 150 169 Q160 164 170 172 Q160 177 150 174 Q140 177 130 172 Z" fill="#2B1F18"></path>
+<ellipse class="khs-talk" cx="150" cy="182" rx="8" ry="4.5" fill="#8C3B2E"></ellipse>
+<path d="M110 140 Q108 96 150 92 Q192 96 190 140 Q172 126 150 126 Q128 126 110 140 Z" fill="url(#jamS)" stroke="#2A2A2A" stroke-width="1.5"></path>
+<path d="M108 138 Q150 118 192 138 Q192 146 186 146 Q150 130 114 146 Q108 146 108 138 Z" fill="url(#jamS)" stroke="#2A2A2A" stroke-width="1.5"></path>
+<g stroke="#2A2A2A" stroke-width="2" stroke-linecap="round">
+<path d="M114 146 L112 153"></path><path d="M120 143 L119 150"></path><path d="M180 143 L181 150"></path><path d="M186 146 L188 153"></path>
+<path d="M190 136 L198 150"></path><path d="M192 132 L202 144"></path><path d="M193 140 L197 156"></path>
+</g>
+<g class="khs-explain">
+<path d="M204 226 Q232 250 262 236" stroke="#E3E8E5" stroke-width="30" stroke-linecap="round" fill="none"></path>
+<path d="M204 226 Q232 250 262 236" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none"></path>
+<rect x="266" y="218" width="22" height="7" rx="3.5" fill="#D9A27A" transform="rotate(-20 266 221)"></rect>
+<rect x="268" y="225" width="24" height="7" rx="3.5" fill="#D9A27A" transform="rotate(-10 268 228)"></rect>
+<rect x="268" y="232" width="22" height="7" rx="3.5" fill="#D9A27A"></rect>
+<rect x="262" y="210" width="7" height="16" rx="3.5" fill="#D9A27A" transform="rotate(-30 265 218)"></rect>
+<rect x="258" y="220" width="18" height="22" rx="9" fill="#D9A27A"></rect>
+</g>
+</g>
+</g>
+</svg>
+<div style="position:absolute;right:-22px;top:58px;width:84px;height:84px;border-radius:26px;background:#FFFFFF;border:4px solid {{sl.tint}};box-shadow:0 14px 30px rgba(10,40,24,.16);display:flex;align-items:center;justify-content:center;color:{{sl.color}};animation:khsPop .6s .5s both">
+<sc-if value="{{sl.isBook}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"></path></svg></sc-if>
+<sc-if value="{{sl.isRecord}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h7M9 8h3"></path></svg></sc-if>
+<sc-if value="{{sl.isEmergency}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M12 8.5v7M8.5 12h7"></path></svg></sc-if>
+</div>
+</div>
+<h1 style="margin:18px 0 0;font-family:'Plus Jakarta Sans',sans-serif;font-size:27px;line-height:1.2;letter-spacing:-.4px">{{sl.title}}</h1>
+<p style="margin:12px 0 0;font-size:16px;line-height:1.5;color:#56625C">{{sl.text}}</p>
+<sc-if value="{{sl.noVoice}}" hint-placeholder-val="{{ false }}"><p style="margin:10px 0 0;font-size:13px;line-height:1.4;color:#7A5200;background:#FDF1D6;border-radius:10px;padding:6px 10px">{{sl.noVoiceText}}</p></sc-if>
+</div>
+</sc-if>
+</sc-for>
+
+<sc-if value="{{showFooter}}" hint-placeholder-val="{{ false }}">
+<div style="flex:none;display:flex;flex-direction:column;gap:12px;padding:0 22px 34px">
+<div style="display:flex;justify-content:center;gap:8px;min-height:10px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4">
+<button onClick="{{d.go}}" aria-label="{{d.label}}" style="width:{{d.w}};height:8px;padding:0;border:0;border-radius:4px;background:{{d.bg}};transition:width .3s"></button>
+</sc-for>
+</div>
+<a href="PatientLogin.dc.html" style="min-height:52px;border-radius:26px;background:#0B6B3A;color:#FFFFFF;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 8px 20px rgba(11,107,58,.28)">{{tx.start}}</a>
+<a href="DoctorLogin.dc.html" style="min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;text-decoration:none">{{tx.doctor}}</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const TX = {
+  en: { start: 'Get started', doctor: 'I am a doctor or nurse', skip: 'Skip',
+    slides: [['Book any hospital or clinic', 'Public and private, across Erbil, Sulaymaniyah, Duhok and Halabja. Pick a time in a few taps.'], ['Your full health record', 'Visits, lab results, imaging, prescriptions and your history, all in one place.'], ['Emergency card, always ready', 'Blood type, allergies and medicines for doctors and paramedics, even without internet.']] },
+  ckb: { start: 'دەست پێبکە', doctor: 'پزیشک یان پەرستارم', skip: 'تێپەڕاندن',
+    slides: [['کات لە هەر نەخۆشخانە یان کلینیکێک بگرە', 'گشتی و تایبەت، لە هەولێر، سلێمانی، دهۆک و هەڵەبجە. بە چەند کرتەیەک کاتێک هەڵبژێرە.'], ['تۆماری تەواوی تەندروستیت', 'سەردان، ئەنجامی تاقیگە، وێنەی پزیشکی، ڕەچەتە و مێژووت، هەمووی لە یەک شوێن.'], ['کارتی فریاکەوتن، هەمیشە ئامادە', 'جۆری خوێن، هەستیاری و دەرمانەکان بۆ پزیشک و فریاکەوتنکاران، تەنانەت بێ ئینتەرنێت.']] },
+  kmr: { start: 'Dest pê bike', doctor: 'Ez bijîşk an hemşîre me', skip: 'Derbas bibe',
+    slides: [['Li her nexweşxane an klînîkê randevû bigire', 'Giştî û taybet, li Hewlêr, Silêmanî, Duhok û Helebceyê. Bi çend tikandinan demekê hilbijêre.'], ['Qeyda te ya tenduristiyê ya tevahî', 'Serdan, encamên laboratuwarê, wêne, reçete û dîroka te, hemû li cihekî.'], ['Karta acîl, her dem amade', 'Koma xwînê, alerjî û derman ji bo bijîşk û paramedîkan, bê înternet jî.']] },
+  ar: { start: 'ابدأ', doctor: 'أنا طبيب أو ممرض', skip: 'تخطي',
+    slides: [['احجز في أي مستشفى أو عيادة', 'حكومية وخاصة في أربيل والسليمانية ودهوك وحلبجة. اختر موعدك بلمسات قليلة.'], ['سجلك الصحي الكامل', 'الزيارات ونتائج المختبر والأشعة والوصفات وتاريخك، كلها في مكان واحد.'], ['بطاقة الطوارئ، جاهزة دائمًا', 'فصيلة الدم والحساسية والأدوية للأطباء والمسعفين، حتى دون إنترنت.']] }
+};
+const SLIDES = [
+  { id: 'book', tint: '#E3F1E8', color: '#0B6B3A' },
+  { id: 'record', tint: '#E4ECF8', color: '#24539E' },
+  { id: 'emergency', tint: '#FBE9E7', color: '#C8102E' }
+];
+const LANGS = [
+  { id: 'en', native: 'English', english: 'English', badge: 'EN', dir: 'ltr', tint: '#E4ECF8', color: '#24539E' },
+  { id: 'ckb', native: 'کوردی (سۆرانی)', english: 'Kurdish, Sorani', badge: 'کو', dir: 'rtl', tint: '#E3F1E8', color: '#0B6B3A' },
+  { id: 'kmr', native: 'Kurdî (Kurmancî)', english: 'Kurdish, Kurmanji', badge: 'KU', dir: 'ltr', tint: '#FDF1D6', color: '#7A5200' },
+  { id: 'ar', native: 'العربية', english: 'Arabic', badge: 'ع', dir: 'rtl', tint: '#FBE9E7', color: '#8C1D18' }
+];
+const VOICE_PREFIX = { en: ['en'], ar: ['ar'], ckb: ['ckb', 'ku'], kmr: ['kmr', 'ku'] };
+const NO_VOICE = { ckb: 'دەنگی کوردی لەم ئامێرەدا بەردەست نییە. دواتر دەنگی تۆمارکراو زیاد دەکرێت.', kmr: 'Dengê kurdî li ser vê amûrê tune ye. Paşê dengê tomarkirî tê zêdekirin.' };
+class Component extends DCLogic {
+  componentDidMount() {
+    this.helloTimer = setTimeout(() => { if (!this.state || !this.state.phase) this.setState({ phase: 'lang' }); }, 3800);
+    try { if (window.speechSynthesis) window.speechSynthesis.getVoices(); } catch (e) {}
+  }
+  componentWillUnmount() { clearTimeout(this.helloTimer); clearTimeout(this.timer); this.hush(); }
+  hush() { this.run = (this.run || 0) + 1; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+  voiceFor(lang) {
+    try {
+      const vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      const score = (x) => { const n = (x.name || '').toLowerCase(); let k = 0;
+        if (/natural|neural|premium|enhanced|wavenet|studio/.test(n)) k += 8;
+        if (/online|google|microsoft|siri/.test(n)) k += 4;
+        if (/daniel|guy|ryan|thomas|oliver|arthur|hamed|maged|majed|naayf|tarik|male/.test(n)) k += 2;
+        if (/compact|espeak|robot|novelty/.test(n)) k -= 10;
+        if (!x.localService) k += 1; return k; };
+      for (const pre of VOICE_PREFIX[lang]) { const m = vs.filter((x) => (x.lang || '').toLowerCase().replace('_', '-').startsWith(pre)).sort((a, b) => score(b) - score(a)); if (m.length) return m[0]; }
+    } catch (e) {}
+    return null;
+  }
+  canSpeak(lang) {
+    return false;
+    if (typeof window === 'undefined' || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
+    return lang === 'en' || lang === 'ar' || !!this.voiceFor(lang);
+  }
+  show(step, lang, muted) {
+    clearTimeout(this.timer); this.hush();
+    const run = this.run;
+    const next = () => { if (run !== this.run) return; if (step >= SLIDES.length) { this.setState({ talking: false }); return; } this.show(step + 1, lang, (this.state || {}).muted); };
+    this.setState({ step });
+    if (muted || !this.canSpeak(lang)) { this.timer = setTimeout(next, 6000); return; }
+    const t = TX[lang].slides[step - 1];
+    const u = new window.SpeechSynthesisUtterance(t[0] + '. ' + t[1]);
+    const v = this.voiceFor(lang);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : (lang === 'ar' ? 'ar-IQ' : 'en-GB');
+    u.rate = 0.9; u.pitch = 0.95;
+    this.setState({ talking: true });
+    u.onend = () => { if (run !== this.run) return; this.setState({ talking: false }); this.timer = setTimeout(next, 900); };
+    u.onerror = u.onend;
+    this.timer = setTimeout(next, 20000);
+    window.speechSynthesis.speak(u);
+  }
+  startSlides(lang) {
+    this.setState({ phase: 'slides', lang, step: 1 });
+    this.show(1, lang, (this.state || {}).muted);
+  }
+  renderVals() {
+    const s = Object.assign({ phase: '', lang: 'en', step: 1 }, this.state || {});
+    const tx = TX[s.lang];
+    const slides = s.phase === 'slides';
+    const go = (i) => () => this.show(i, s.lang, s.muted);
+    const voiceOk = slides ? this.canSpeak(s.lang) : true;
+    return {
+      tx, lang: s.lang, dir: s.lang === 'ckb' || s.lang === 'ar' ? 'rtl' : 'ltr',
+      hello: !s.phase, showLang: s.phase === 'lang', showFooter: slides,
+      soundOn: !s.muted, soundOff: !!s.muted, soundLabel: s.muted ? 'Turn sound on' : 'Turn sound off',
+      toggleSound: () => { const m = !s.muted; this.setState({ muted: m }); this.show(s.step, s.lang, m); },
+      noVoice: false, noVoiceText: NO_VOICE[s.lang] || '',
+      langs: LANGS.map((l, i) => ({ ...l, delay: (0.1 + i * 0.08).toFixed(2) + 's', pick: () => this.startSlides(l.id) })),
+      slides: SLIDES.map((x, i) => ({ ...x, title: tx.slides[i][0], text: tx.slides[i][1], on: slides && s.step === i + 1, noVoice: false, noVoiceText: NO_VOICE[s.lang] || '', isBook: x.id === 'book', isRecord: x.id === 'record', isEmergency: x.id === 'emergency' })),
+      dots: [1, 2, 3].map((i) => ({ go: go(i), label: 'Slide ' + i, w: s.step === i ? '26px' : '8px', bg: s.step === i ? '#0B6B3A' : '#CAD3CD' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

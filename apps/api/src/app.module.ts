@@ -1,0 +1,56 @@
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { ConfigModule } from './config/config.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { AuditModule } from './audit/audit.module';
+import { CommonModule } from './common/common.module';
+import { AuthModule } from './auth/auth.module';
+import { HealthController } from './health/health.controller';
+import { PatientsModule } from './patients/patients.module';
+import { FacilitiesModule } from './facilities/facilities.module';
+import { AppointmentsModule } from './appointments/appointments.module';
+import { PrescriptionsModule } from './prescriptions/prescriptions.module';
+import { MessagesModule } from './messages/messages.module';
+import { RecordsModule } from './records/records.module';
+import { SubscriptionModule } from './subscription/subscription.module';
+import { ClinicianModule } from './clinician/clinician.module';
+import { RegistrationModule } from './registration/registration.module';
+
+/** The Expo web build. Served by this API so one Railway service hosts the website and the API. */
+function webDist(): string | null {
+  const candidates = [process.env.WEB_DIST_DIR, resolve(__dirname, '../../../mobile/dist'), resolve(process.cwd(), 'apps/mobile/dist'), resolve(process.cwd(), '../mobile/dist')];
+  for (const c of candidates) if (c && existsSync(join(c, 'index.html'))) return c;
+  return null;
+}
+
+const web = webDist();
+
+@Module({
+  imports: [
+    ConfigModule,
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    ...(web ? [ServeStaticModule.forRoot({ rootPath: web, exclude: ['/api/{*path}'] })] : []),
+    PrismaModule,
+    AuditModule,
+    CommonModule,
+    AuthModule,
+    PatientsModule,
+    FacilitiesModule,
+    AppointmentsModule,
+    PrescriptionsModule,
+    MessagesModule,
+    RecordsModule,
+    SubscriptionModule,
+    ClinicianModule,
+    RegistrationModule,
+  ],
+  controllers: [HealthController],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+})
+export class AppModule {}
+
+export const WEB_DIST = web;

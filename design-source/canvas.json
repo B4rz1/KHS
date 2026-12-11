@@ -1,0 +1,101 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Clinician.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Clinician app",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "DoctorLogin.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Clinician sign in",
+      "w": 390,
+      "x": 470,
+      "y": 964
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Patient app",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "PatientLogin.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Patient sign in",
+      "w": 390,
+      "x": 0,
+      "y": 964
+    },
+    "Register.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Create account (ID scan)",
+      "w": 390,
+      "x": 0,
+      "y": 1928
+    },
+    "Welcome.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Welcome animation",
+      "w": 390,
+      "x": -470,
+      "y": 964
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-10T21:39:44Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "title",
+    "guesses",
+    "questions"
+  ],
+  "notes": {
+    "guesses": {
+      "fill": "orange",
+      "text": "My guesses for Kurdistan, please check\n\n1. Patients book public or private hospitals and clinics directly, with no referral.\n2. Working week is Sunday to Thursday. Fees in IQD shown as [FEE].\n3. Prescriptions are renewed by the doctor who wrote them, collected at a chosen pharmacy.\n4. One shared record across public and private providers, identified by national ID.\n5. Patients sign in with ID or phone plus an SMS code. Doctors use licence number, password and an authenticator code.\n6. Screens in English for now. Clinics, people and medical data are made up.",
+      "w": 380,
+      "x": 940,
+      "y": 0
+    },
+    "questions": {
+      "fill": "blue",
+      "text": "Questions for you\n\n- Should patients pay in the app (for example FIB or cards) or at reception?\n- Do patients need a symptom checker before booking?\n- Should clinicians message patients in the app?",
+      "w": 380,
+      "x": 940,
+      "y": 560
+    },
+    "title": {
+      "kind": "title1",
+      "maxW": 860,
+      "text": "KHS · Kurdistan Health System",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Welcome.dc.html",
+    "Main.dc.html",
+    "Clinician.dc.html",
+    "PatientLogin.dc.html",
+    "DoctorLogin.dc.html",
+    "Register.dc.html"
+  ],
+  "pages": [],
+  "title": "KHS app screens v1"
+}

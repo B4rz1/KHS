@@ -1,0 +1,22 @@
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Public } from '../auth/decorators';
+import { PrismaService } from '../prisma/prisma.service';
+
+@ApiTags('health')
+@Controller('health')
+export class HealthController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Used by Railway's health check. */
+  @Public()
+  @Get()
+  async check() {
+    try {
+      await this.prisma.$queryRawUnsafe('SELECT 1');
+    } catch {
+      throw new ServiceUnavailableException({ status: 'error', database: 'down' });
+    }
+    return { status: 'ok', database: 'up', time: new Date().toISOString() };
+  }
+}
