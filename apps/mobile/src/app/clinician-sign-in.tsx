@@ -23,7 +23,7 @@ export default function ClinicianSignIn() {
     try {
       const tokens = await api<Tokens>('/auth/clinician/login', { method: 'POST', body: { licenceNumber: licence, password, code }, auth: false });
       await signIn(tokens);
-      router.replace('/clinician');
+      router.replace('/staff');
     } catch (e) {
       setError(e instanceof ApiError && e.status < 500 ? t('auth.invalid') : t('common.error'));
     } finally {

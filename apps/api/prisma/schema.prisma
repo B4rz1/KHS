@@ -72,48 +72,50 @@ model RefreshToken {
 // ---------- Patients ----------
 
 model Patient {
-  id                  String    @id @default(uuid()) @db.Uuid
+  id                  String   @id @default(uuid()) @db.Uuid
   /// Null for children managed by a guardian.
-  userId              String?   @unique @db.Uuid
-  user                User?     @relation(fields: [userId], references: [id])
-  khsId               String    @unique
+  userId              String?  @unique @db.Uuid
+  user                User?    @relation(fields: [userId], references: [id])
+  khsId               String   @unique
   /// Name exactly as printed on the scanned document (locked).
   fullName            String
   fullNameCkb         String?
   fullNameAr          String?
-  dateOfBirth         DateTime  @db.Date
+  dateOfBirth         DateTime @db.Date
   sex                 String
-  nationality         String    @default("Iraqi")
-  nationalIdNumber    String?   @unique
+  nationality         String   @default("Iraqi")
+  nationalIdNumber    String?  @unique
   placeOfBirth        String?
   bloodType           String?
   governorate         String?
   city                String?
   address             String?
   phone               String?
-  preferredLanguage   String    @default("en")
+  preferredLanguage   String   @default("en")
   occupation          String?
-  occupationVerified  Boolean   @default(false)
-  peshmergaGreetingOn Boolean   @default(true)
+  occupationVerified  Boolean  @default(false)
+  peshmergaGreetingOn Boolean  @default(true)
   emergencyContact    String?
   organDonor          Boolean?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
-  documents         IdentityDocument[]
-  guardianLinks     FamilyLink[]          @relation("guardian")
-  childLinks        FamilyLink[]          @relation("child")
-  appointments      Appointment[]
-  payments          Payment[]
-  savedCards        SavedCard[]
-  subscription      Subscription?
-  conversations     Conversation[]
-  prescriptions     Prescription[]
-  rxRequests        PrescriptionRequest[]
-  recordEntries     RecordEntry[]
-  consents          Consent[]
-  nominatedPharmacy Facility?             @relation("nominatedPharmacy", fields: [nominatedPharmacyId], references: [id])
-  nominatedPharmacyId String?             @db.Uuid
+  documents           IdentityDocument[]
+  guardianLinks       FamilyLink[]          @relation("guardian")
+  childLinks          FamilyLink[]          @relation("child")
+  appointments        Appointment[]
+  payments            Payment[]
+  savedCards          SavedCard[]
+  subscription        Subscription?
+  conversations       Conversation[]
+  prescriptions       Prescription[]
+  rxRequests          PrescriptionRequest[]
+  recordEntries       RecordEntry[]
+  labOrders           LabOrder[]
+  referrals           Referral[]
+  consents            Consent[]
+  nominatedPharmacy   Facility?             @relation("nominatedPharmacy", fields: [nominatedPharmacyId], references: [id])
+  nominatedPharmacyId String?               @db.Uuid
 
   @@index([phone])
 }
@@ -222,13 +224,17 @@ model Facility {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  clinicians      ClinicianFacility[]
-  slots           AvailabilitySlot[]
-  appointments    Appointment[]
-  conversations   Conversation[]
-  payments        Payment[]
-  rxRequests      PrescriptionRequest[]
-  nominatedBy     Patient[]             @relation("nominatedPharmacy")
+  clinicians    ClinicianFacility[]
+  slots         AvailabilitySlot[]
+  appointments  Appointment[]
+  conversations Conversation[]
+  payments      Payment[]
+  rxRequests    PrescriptionRequest[]
+  nominatedBy   Patient[]             @relation("nominatedPharmacy")
+  labOrders     LabOrder[]            @relation("labOrders")
+  labOrdersFrom LabOrder[]            @relation("labOrdersFrom")
+  referralsIn   Referral[]            @relation("referralTo")
+  referralsOut  Referral[]            @relation("referralFrom")
 }
 
 enum ClinicianRole {
@@ -252,11 +258,16 @@ model Clinician {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  facilities    ClinicianFacility[]
-  slots         AvailabilitySlot[]
-  appointments  Appointment[]
-  rxDecisions   PrescriptionRequest[]
-  prescriptions Prescription[]
+  facilities       ClinicianFacility[]
+  slots            AvailabilitySlot[]
+  appointments     Appointment[]
+  rxDecisions      PrescriptionRequest[]
+  prescriptions    Prescription[]
+  dispensed        PrescriptionRequest[] @relation("dispensedBy")
+  labOrders        LabOrder[]            @relation("orderedBy")
+  labResulted      LabOrder[]            @relation("resultedBy")
+  referralsSent    Referral[]            @relation("referredBy")
+  referralsDecided Referral[]            @relation("referralDecidedBy")
 }
 
 model ClinicianFacility {
@@ -481,6 +492,8 @@ model Prescription {
   medicationName String
   dose           String
   quantity       String
+  /// Directions for the patient, e.g. "One tablet twice a day after food".
+  instructions   String?
   repeat         Boolean            @default(true)
   status         PrescriptionStatus @default(ACTIVE)
   lastIssuedAt   DateTime?
@@ -488,6 +501,11 @@ model Prescription {
   updatedAt      DateTime           @updatedAt
 
   requestItems PrescriptionRequestItem[]
+}
+
+enum RxSource {
+  RENEWAL
+  NEW
 }
 
 enum RxRequestStatus {
@@ -499,18 +517,24 @@ enum RxRequestStatus {
 }
 
 model PrescriptionRequest {
-  id          String          @id @default(uuid()) @db.Uuid
-  patientId   String          @db.Uuid
-  patient     Patient         @relation(fields: [patientId], references: [id])
-  pharmacyId  String?         @db.Uuid
-  pharmacy    Facility?       @relation(fields: [pharmacyId], references: [id])
-  status      RxRequestStatus @default(WAITING)
-  note        String?
-  decidedById String?         @db.Uuid
-  decidedBy   Clinician?      @relation(fields: [decidedById], references: [id])
-  decidedAt   DateTime?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id            String          @id @default(uuid()) @db.Uuid
+  patientId     String          @db.Uuid
+  patient       Patient         @relation(fields: [patientId], references: [id])
+  pharmacyId    String?         @db.Uuid
+  pharmacy      Facility?       @relation(fields: [pharmacyId], references: [id])
+  status        RxRequestStatus @default(WAITING)
+  note          String?
+  decidedById   String?         @db.Uuid
+  decidedBy     Clinician?      @relation(fields: [decidedById], references: [id])
+  decidedAt     DateTime?
+  /// RENEWAL: patient asked for a repeat. NEW: a clinician issued a new electronic prescription.
+  source        RxSource        @default(RENEWAL)
+  readyAt       DateTime?
+  collectedAt   DateTime?
+  dispensedById String?         @db.Uuid
+  dispensedBy   Clinician?      @relation("dispensedBy", fields: [dispensedById], references: [id])
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 
   items PrescriptionRequestItem[]
 
@@ -595,4 +619,84 @@ model AuditEvent {
 
   @@index([patientId, createdAt])
   @@index([actorId, createdAt])
+}
+
+// ---------- Laboratory ----------
+
+enum Priority {
+  ROUTINE
+  URGENT
+}
+
+enum LabOrderStatus {
+  ORDERED
+  SAMPLE_TAKEN
+  RESULTED
+  CANCELLED
+}
+
+/// A test request from a clinician to a laboratory. Results go into the patient's record.
+model LabOrder {
+  id             String         @id @default(uuid()) @db.Uuid
+  /// Short reference shown to staff and patients, e.g. LAB-240117.
+  reference      String         @unique
+  patientId      String         @db.Uuid
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  orderedById    String         @db.Uuid
+  orderedBy      Clinician      @relation("orderedBy", fields: [orderedById], references: [id])
+  fromFacilityId String?        @db.Uuid
+  fromFacility   Facility?      @relation("labOrdersFrom", fields: [fromFacilityId], references: [id])
+  labId          String         @db.Uuid
+  lab            Facility       @relation("labOrders", fields: [labId], references: [id])
+  tests          String[]
+  priority       Priority       @default(ROUTINE)
+  clinicalNotes  String?
+  status         LabOrderStatus @default(ORDERED)
+  sampleTakenAt  DateTime?
+  /// [{ test, value, unit, range, flag: "NORMAL" | "LOW" | "HIGH" | "ABNORMAL" }]
+  results        Json?
+  resultComment  String?
+  resultedAt     DateTime?
+  resultedById   String?        @db.Uuid
+  resultedBy     Clinician?     @relation("resultedBy", fields: [resultedById], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([labId, status])
+  @@index([patientId])
+}
+
+// ---------- Referrals ----------
+
+enum ReferralStatus {
+  SENT
+  ACCEPTED
+  DECLINED
+}
+
+/// A request from one clinician to another hospital or clinic to see the patient.
+model Referral {
+  id              String         @id @default(uuid()) @db.Uuid
+  reference       String         @unique
+  patientId       String         @db.Uuid
+  patient         Patient        @relation(fields: [patientId], references: [id])
+  fromClinicianId String         @db.Uuid
+  fromClinician   Clinician      @relation("referredBy", fields: [fromClinicianId], references: [id])
+  fromFacilityId  String?        @db.Uuid
+  fromFacility    Facility?      @relation("referralFrom", fields: [fromFacilityId], references: [id])
+  toFacilityId    String         @db.Uuid
+  toFacility      Facility       @relation("referralTo", fields: [toFacilityId], references: [id])
+  specialty       String
+  reason          String
+  urgency         Priority       @default(ROUTINE)
+  status          ReferralStatus @default(SENT)
+  response        String?
+  decidedById     String?        @db.Uuid
+  decidedBy       Clinician?     @relation("referralDecidedBy", fields: [decidedById], references: [id])
+  decidedAt       DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([toFacilityId, status])
+  @@index([patientId])
 }

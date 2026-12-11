@@ -13,3 +13,4 @@ export * from './Screen';
 export * from './Field';
 export * from './QRCode';
 export * from './List';
+export * from './Tabs';

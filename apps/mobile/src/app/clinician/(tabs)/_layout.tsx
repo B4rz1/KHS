@@ -13,6 +13,7 @@ export default function ClinicianTabs() {
   const items = [
     { name: 'index', label: t('clinician.tabClinic'), icon: 'stethoscope' as const },
     { name: 'availability', label: t('clinician.tabAvailability'), icon: 'calendar' as const },
+    { name: 'referrals', label: t('clinician.tabReferrals'), icon: 'forward' as const },
     { name: 'requests', label: t('clinician.tabRequests'), icon: 'pill' as const },
     { name: 'messages', label: t('clinician.tabMessages'), icon: 'message' as const, badge: unread || undefined },
   ];

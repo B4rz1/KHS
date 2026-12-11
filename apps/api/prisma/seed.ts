@@ -97,6 +97,8 @@ const PRIVATE_FEES: Record<ServiceType, number> = { GENERAL: 25000, SPECIALIST: 
 async function reset() {
   // Children first.
   await prisma.auditEvent.deleteMany();
+  await prisma.labOrder.deleteMany();
+  await prisma.referral.deleteMany();
   await prisma.message.deleteMany();
   await prisma.conversation.deleteMany();
   await prisma.prescriptionRequestItem.deleteMany();
@@ -130,9 +132,15 @@ async function main() {
     if (process.env.DEMO_MODE === 'false') throw new Error('Refusing to reset: DEMO_MODE is false');
     await reset();
   } else if (await prisma.patient.findUnique({ where: { khsId: 'KH-100234' } })) {
-    console.log('Demo data already present, skipping seed.');
+    console.log('Demo data already present.');
+    await seedPortals();
     return;
   }
+  await seedBase();
+  await seedPortals();
+}
+
+async function seedBase() {
 
   // ---------- Facilities ----------
   const fac: Record<string, string> = {};
@@ -352,6 +360,94 @@ async function main() {
   console.log('Demo data loaded.');
   console.log('  Patient sign-in: national ID 1979 4832 0177 65 (or +964 750 000 0001), code from DEMO_OTP_CODE (default 123456)');
   console.log(`  Clinician sign-in: licence KRG-MD-20417, password ${DEMO_PASSWORD}, code from DEMO_OTP_CODE or authenticator secret ${DEMO_TOTP_SECRET}`);
+}
+
+/**
+ * Pharmacy, laboratory and referral demo data. Runs on its own so databases seeded before these
+ * portals existed get it too. Skips if the demo laboratory already exists.
+ */
+async function seedPortals() {
+  if (await prisma.facility.findUnique({ where: { slug: 'erbil-central-lab' } })) return;
+  const bySlug = async (slug: string) => (await prisma.facility.findUniqueOrThrow({ where: { slug } })).id;
+  const byKhs = async (khsId: string) => prisma.patient.findUniqueOrThrow({ where: { khsId } });
+  const byLicence = async (licenceNumber: string) => prisma.clinician.findUniqueOrThrow({ where: { licenceNumber } });
+  const ronaki = await bySlug('ronaki');
+  const kani = await bySlug('kani');
+  const nish = await bySlug('nish');
+  const shifa = await bySlug('shifa');
+
+  const lab = await prisma.facility.create({
+    data: { slug: 'erbil-central-lab', name: 'Erbil Central Laboratory', kind: 'LAB', typeLabel: 'Laboratory', sector: 'PUBLIC', city: 'Erbil', governorate: 'Erbil', address: 'Gulan Street, Erbil' },
+  });
+  await prisma.facility.create({
+    data: { slug: 'zheen-lab', name: 'Zheen Medical Laboratory', kind: 'LAB', typeLabel: 'Laboratory', sector: 'PRIVATE', city: 'Sulaymaniyah', governorate: 'Sulaymaniyah', address: 'Salim Street, Sulaymaniyah' },
+  });
+  await prisma.facility.create({
+    data: { slug: 'nawroz-pharmacy', name: 'Nawroz Pharmacy', kind: 'PHARMACY', typeLabel: 'Pharmacy', sector: 'PRIVATE', city: 'Sulaymaniyah', governorate: 'Sulaymaniyah', address: 'Sarchinar, Sulaymaniyah' },
+  });
+
+  const passwordHash = hashPassword(DEMO_PASSWORD);
+  async function staff(fullName: string, licenceNumber: string, role: 'PHARMACIST' | 'LAB', facilityId: string) {
+    const user = await prisma.user.create({ data: { accountType: 'CLINICIAN', passwordHash, totpSecret: DEMO_TOTP_SECRET } });
+    return prisma.clinician.create({ data: { userId: user.id, fullName, licenceNumber, role, facilities: { create: { facilityId, isPrimary: true } } } });
+  }
+  const pharmacist = await staff('Pharmacist Dilan Aziz', 'KRG-PH-40112', 'PHARMACIST', shifa);
+  await staff('Sara Jalal (Biomedical scientist)', 'KRG-LB-50218', 'LAB', lab.id);
+
+  const drBarz = await byLicence('KRG-MD-20417');
+  const drHemin = await byLicence('KRG-MD-10233');
+  const drRebaz = await byLicence('KRG-MD-11872');
+  const barz = await byKhs('KH-100234');
+  const hana = await byKhs('KH-100501');
+  const kawa = await byKhs('KH-100502');
+  const shno = await byKhs('KH-100503');
+  const bha = await byKhs('KH-100500');
+  const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000);
+
+  // Lab worklist: new, sample taken and resulted orders.
+  await prisma.labOrder.createMany({
+    data: [
+      { reference: 'LAB-240117', patientId: kawa.id, orderedById: drBarz.id, fromFacilityId: ronaki, labId: lab.id, tests: ['HbA1c', 'Fasting blood sugar', 'Kidney function (eGFR)'], priority: 'ROUTINE', clinicalNotes: 'Type 2 diabetes review. On metformin 500mg twice daily.', createdAt: hoursAgo(20) },
+      { reference: 'LAB-240121', patientId: shno.id, orderedById: drHemin.id, fromFacilityId: ronaki, labId: lab.id, tests: ['Full blood count', 'CRP'], priority: 'URGENT', clinicalNotes: 'Back pain with fever for 3 days. Rule out infection.', createdAt: hoursAgo(3) },
+      { reference: 'LAB-240098', patientId: hana.id, orderedById: drBarz.id, fromFacilityId: ronaki, labId: lab.id, tests: ['Thyroid function (TSH)'], priority: 'ROUTINE', clinicalNotes: 'Tiredness and dry skin.', status: 'SAMPLE_TAKEN', sampleTakenAt: hoursAgo(5), createdAt: hoursAgo(28) },
+      { reference: 'LAB-240102', patientId: barz.id, orderedById: drHemin.id, fromFacilityId: ronaki, labId: lab.id, tests: ['Cholesterol (total)', 'Liver function'], priority: 'ROUTINE', clinicalNotes: 'Annual review. On atorvastatin.', status: 'SAMPLE_TAKEN', sampleTakenAt: hoursAgo(2), createdAt: hoursAgo(26) },
+      {
+        reference: 'LAB-240064', patientId: bha.id, orderedById: drBarz.id, fromFacilityId: ronaki, labId: lab.id, tests: ['Kidney function (eGFR)', 'Potassium'], priority: 'ROUTINE', status: 'RESULTED',
+        sampleTakenAt: hoursAgo(50), resultedAt: hoursAgo(30), createdAt: hoursAgo(72),
+        results: [{ test: 'Kidney function (eGFR)', value: '74', unit: 'mL/min', range: 'above 60', flag: 'NORMAL' }, { test: 'Potassium', value: '4.2', unit: 'mmol/L', range: '3.5 to 5.3', flag: 'NORMAL' }],
+      },
+    ],
+  });
+
+  // Electronic prescriptions at Shifa Pharmacy: one to prepare, one ready, one collected.
+  async function eRx(patientId: string, prescriberId: string, meds: [string, string, string, string][], status: 'APPROVED' | 'READY' | 'COLLECTED', h: number) {
+    const rx = [];
+    for (const [name, dose, quantity, instructions] of meds) {
+      rx.push(await prisma.prescription.create({ data: { patientId, prescriberId, medicationName: name, dose, quantity, instructions, repeat: false, lastIssuedAt: hoursAgo(h) } }));
+    }
+    await prisma.prescriptionRequest.create({
+      data: {
+        patientId, pharmacyId: shifa, source: 'NEW', status, decidedById: prescriberId, decidedAt: hoursAgo(h),
+        readyAt: status !== 'APPROVED' ? hoursAgo(h - 1) : null, collectedAt: status === 'COLLECTED' ? hoursAgo(h - 2) : null,
+        dispensedById: status !== 'APPROVED' ? pharmacist.id : null, createdAt: hoursAgo(h),
+        items: { create: rx.map((p) => ({ prescriptionId: p.id })) },
+      },
+    });
+  }
+  await eRx(hana.id, drBarz.id, [['Emollient cream', '500g', '1 tub', 'Apply to dry skin twice a day'], ['Hydrocortisone 1% cream', 'Thin layer', '30g', 'Twice a day for 7 days only']], 'APPROVED', 2);
+  await eRx(shno.id, drHemin.id, [['Ibuprofen 400mg tablets', 'One three times a day', '21 tablets', 'Take with food. Stop if stomach pain.']], 'APPROVED', 1);
+  await eRx(kawa.id, drBarz.id, [['Metformin 500mg tablets', 'One twice a day', '56 tablets', 'Take with breakfast and evening meal']], 'READY', 6);
+  await eRx(bha.id, drBarz.id, [['Amlodipine 10mg tablets', 'One daily', '28 tablets', 'Take in the morning']], 'COLLECTED', 30);
+
+  // Referrals: one sent from Ronaki to Kani (cardiology), and two arriving at Ronaki.
+  await prisma.referral.createMany({
+    data: [
+      { reference: 'REF-310045', patientId: bha.id, fromClinicianId: drBarz.id, fromFacilityId: ronaki, toFacilityId: kani, specialty: 'Cardiology', reason: 'Blood pressure still above 150/95 on amlodipine 10mg. Please assess for further treatment and heart scan.', urgency: 'ROUTINE', createdAt: hoursAgo(26) },
+      { reference: 'REF-310051', patientId: kawa.id, fromClinicianId: drRebaz.id, fromFacilityId: kani, toFacilityId: ronaki, specialty: 'General practice', reason: 'Seen in cardiology clinic. Heart scan normal. Please continue diabetes care and repeat HbA1c in 3 months.', urgency: 'ROUTINE', createdAt: hoursAgo(10) },
+      { reference: 'REF-310052', patientId: shno.id, fromClinicianId: drRebaz.id, fromFacilityId: nish, toFacilityId: ronaki, specialty: 'General practice', reason: 'Discharged after 2 days with kidney infection. Please review in one week and check blood results.', urgency: 'URGENT', createdAt: hoursAgo(4) },
+    ],
+  });
+  console.log('Portal demo data loaded: pharmacist KRG-PH-40112, lab scientist KRG-LB-50218.');
 }
 
 main()

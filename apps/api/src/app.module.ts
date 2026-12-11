@@ -17,6 +17,9 @@ import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { MessagesModule } from './messages/messages.module';
 import { RecordsModule } from './records/records.module';
 import { SubscriptionModule } from './subscription/subscription.module';
+import { StaffModule } from './staff/staff.module';
+import { PharmacyModule } from './pharmacy/pharmacy.module';
+import { LabModule } from './lab/lab.module';
 import { ClinicianModule } from './clinician/clinician.module';
 import { RegistrationModule } from './registration/registration.module';
 
@@ -45,7 +48,10 @@ const web = webDist();
     MessagesModule,
     RecordsModule,
     SubscriptionModule,
+    StaffModule,
     ClinicianModule,
+    PharmacyModule,
+    LabModule,
     RegistrationModule,
   ],
   controllers: [HealthController],

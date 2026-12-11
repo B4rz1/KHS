@@ -7,8 +7,8 @@ import { useInvalidate, usePrescriptions, type Facility } from '@/lib/queries';
 import { Button, Card, Chip, colors, ErrorView, FadeUp, Icon, Loading, Screen, SectionTitle, Text } from '@/ui';
 import { Choice, Tick } from '@/features/controls';
 
-const STATUS_TONE: Record<string, string> = { WAITING: 'WARN', APPROVED: 'OK', READY: 'OK', DECLINED: 'BAD' };
-const STATUS_KEY: Record<string, string> = { WAITING: 'prescriptions.waiting', APPROVED: 'prescriptions.approved', READY: 'prescriptions.ready', DECLINED: 'prescriptions.declined' };
+const STATUS_TONE: Record<string, string> = { WAITING: 'WARN', APPROVED: 'OK', READY: 'OK', COLLECTED: 'NEUTRAL', DECLINED: 'BAD' };
+const STATUS_KEY: Record<string, string> = { WAITING: 'prescriptions.waiting', APPROVED: 'prescriptions.approved', READY: 'prescriptions.ready', COLLECTED: 'prescriptions.collected', DECLINED: 'prescriptions.declined' };
 
 /** Ask your doctor to renew repeat medicines, collected from a pharmacy you choose. */
 export default function Prescriptions() {

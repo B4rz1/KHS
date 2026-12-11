@@ -16,7 +16,7 @@ export default function Index() {
     );
   }
   if (status === 'patient') return <Redirect href="/splash" />;
-  if (status === 'clinician') return <Redirect href="/clinician" />;
+  if (status === 'clinician') return <Redirect href="/staff" />;
   if (!chosen) return <Redirect href="/welcome" />;
   return <Redirect href="/sign-in" />;
 }

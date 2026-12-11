@@ -1,4 +1,5 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { CLINICAL, StaffRoleGuard, StaffRoles } from '../staff/staff-role.guard';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ClientIp, ClinicianOnly, CurrentUser } from '../auth/decorators';
 import type { AuthUser } from '../auth/auth.types';
@@ -9,6 +10,8 @@ import { SendMessageDto } from '../messages/messages.controller';
 @ApiTags('clinician')
 @ApiBearerAuth()
 @ClinicianOnly()
+@StaffRoles(...CLINICAL)
+@UseGuards(StaffRoleGuard)
 @Controller('clinician')
 export class ClinicianController {
   constructor(private readonly svc: ClinicianService) {}

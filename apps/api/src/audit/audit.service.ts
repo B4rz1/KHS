@@ -4,7 +4,7 @@ import type { AuthUser } from '../auth/auth.types';
 
 export interface AuditInput {
   actor?: AuthUser | null;
-  action: 'read' | 'create' | 'update' | 'cancel' | 'login' | 'decide' | 'message' | 'break-glass';
+  action: 'read' | 'create' | 'update' | 'cancel' | 'login' | 'decide' | 'message' | 'break-glass' | 'sample' | 'result' | 'prescribe' | 'order-lab' | 'refer' | 'accept-referral' | 'decline-referral' | 'dispense' | 'hand-over';
   resource: string;
   resourceId?: string;
   patientId?: string;

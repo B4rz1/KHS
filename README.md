@@ -1,6 +1,11 @@
 # KHS: Kurdistan Health System
 
-The national health app for the Kurdistan Region of Iraq. It has a **patient app** and a **clinician app**, both available in English, Sorani (کوردی), Kurmanji (Kurdî) and Arabic (العربية), plus the API behind them.
+The national health system app for the Kurdistan Region of Iraq, in English, Kurdish (Sorani, کوردی) and Arabic (العربية). It works on phones (iPhone and Android), tablets (iPad) and computers (web). It has four parts on one shared record:
+
+- **Patient app:** appointments, prescriptions, messages, health record, emergency card and SOS.
+- **Hospital and clinic portal** (doctors and nurses, public and private): clinic list, patient records, electronic prescriptions, lab test requests, referrals between hospitals, repeat prescription requests and messages.
+- **Pharmacy portal:** electronic prescriptions to prepare, mark ready and hand over, with an identity check.
+- **Laboratory portal:** test worklist (urgent first), sample collection, result entry. Results go into the patient's record and the patient is told.
 
 > **Demo data only.** This deployment uses made-up people and records. Do not put real patient data on it until the Ministry has agreed to hosting, security and data-protection arrangements (see `docs/KHS-handoff.md`).
 
@@ -12,7 +17,7 @@ apps/
   mobile/   Expo (React Native) app: iOS, Android and web. Patient and clinician apps.
 packages/
   shared/   Design tokens, constants and shared types.
-  i18n/     The four languages: UI text, translated content, digits, dates, RTL.
+  i18n/     The three languages: UI text, translated content, digits, dates, RTL.
 docs/       Product handoff (decisions, screens, what was rejected) and reference images.
 design-source/  The original HTML design canvases.
 Dockerfile, railway.json   How Railway builds and runs it.
@@ -48,7 +53,12 @@ API documentation (Swagger) is at `/api/docs` on the same domain.
 | Patient (Barz Luqman) | National ID `1979 4832 0177 65` or phone `0750 000 0001` | SMS code `123456` |
 | Clinician (Dr Barz Luqman, Ronaki Health Centre) | Licence `KRG-MD-20417` | Password `khs-demo`, authenticator `123456` |
 
-Other demo clinicians (same password and code): Dr Hemin Karim `KRG-MD-10233`, Dr Rebaz Omer `KRG-MD-11872` (cardiology, Kani Private Hospital), Nurse Shilan Aziz `KRG-RN-30551`.
+| Pharmacy (Pharmacist Dilan Aziz, Shifa Pharmacy) | Licence `KRG-PH-40112` | Password `khs-demo`, authenticator `123456` |
+| Laboratory (Sara Jalal, Erbil Central Laboratory) | Licence `KRG-LB-50218` | Password `khs-demo`, authenticator `123456` |
+
+Staff all use the same sign-in page and are taken to their own portal by role. Other demo clinicians (same password and code): Dr Hemin Karim `KRG-MD-10233`, Dr Rebaz Omer `KRG-MD-11872` (cardiology, Kani Private Hospital; has incoming referrals), Nurse Shilan Aziz `KRG-RN-30551`.
+
+To put the demo data back as it was before a presentation, run `node dist/prisma/seed.js --reset` in `apps/api` after a build (locally, or in a Railway shell). Never run it on real data.
 
 In demo mode SMS codes are fixed, payments are mocked (no card is ever charged and no card number is ever entered), and SOS shows the ambulance screens without dispatching anything.
 
@@ -81,7 +91,7 @@ GitHub Actions runs these on every push to `main` (`.github/workflows/ci.yml`).
 
 ## Adding to the app
 
-- **Text on screen:** add a key to `packages/i18n/src/locales/en.json` and the same key to `ckb.json`, `kmr.json` and `ar.json`. `npm test -w @khs/i18n` fails if a language is missing a key. Use `t('section.key')` in the app.
+- **Text on screen:** add a key to `packages/i18n/src/locales/en.json` and the same key to `ckb.json` and `ar.json`. `npm test -w @khs/i18n` fails if a language is missing a key. Use `t('section.key')` in the app.
 - **Data text** (hospital names, medicines, record entries) is translated with `tc()` from `packages/i18n/src/content.json`.
 - **Database changes:** edit `apps/api/prisma/schema.prisma`, then `cd apps/api && npx prisma migrate dev --name <what-changed>`. Commit the new folder in `prisma/migrations`; Railway applies it on the next deploy.
 - **New API area:** add a Nest module in `apps/api/src/<area>/` and register it in `app.module.ts`. Every route needs sign-in unless marked `@Public()`. Use `@PatientOnly()` / `@ClinicianOnly()` and record reads of health data with the audit service.
@@ -89,7 +99,7 @@ GitHub Actions runs these on every push to `main` (`.github/workflows/ci.yml`).
 
 ## Translations need review
 
-Sorani, Kurmanji and Arabic text was produced from the designs and by machine. A native speaker should review all of it before real use, especially medical wording.
+Sorani and Arabic text was produced from the designs and by machine. A native speaker should review all of it before real use, especially medical wording.
 
 ## Rules from the product decisions
 

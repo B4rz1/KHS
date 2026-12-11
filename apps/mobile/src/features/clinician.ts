@@ -13,3 +13,11 @@ export const clinicianRx = { queryKey: ['clinician', 'rx'], queryFn: () => api<R
 
 /** "1994-03-12" → a UTC-midnight ISO string, so date helpers show the same calendar day. */
 export const dobIso = (dob: string) => `${dob}T00:00:00.000Z`;
+
+export interface StaffMe { id: string; fullName: string; role: 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'LAB' | 'RADIOLOGY' | 'RECEPTIONIST' | 'FACILITY_ADMIN'; specialty: string | null; licenceNumber: string; facility: { id: string; name: string; city: string; kind: string } | null }
+export const staffMe = { queryKey: ['staff', 'me'], queryFn: () => api<StaffMe>('/staff/me'), staleTime: 5 * 60_000 };
+
+/** Which app a staff role opens. */
+export function homeFor(role: StaffMe['role']): '/pharmacy' | '/lab' | '/clinician' {
+  return role === 'PHARMACIST' ? '/pharmacy' : role === 'LAB' ? '/lab' : '/clinician';
+}
