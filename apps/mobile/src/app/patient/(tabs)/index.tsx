@@ -5,17 +5,13 @@ import { EMERGENCY_NUMBER } from '@khs/shared';
 import { useLang, useT } from '@/lib/i18n';
 import { useAppointments, useProfile } from '@/lib/queries';
 import { useSession } from '@/lib/session';
-import { Button, Card, colors, ErrorView, Icon, LinkList, Notice, Screen, SectionTitle, SummaryList, Text, useLayout } from '@/ui';
+import { Button, Card, colors, ErrorView, Icon, LinkList, Notice, Screen, SectionTitle, Text, useLayout } from '@/ui';
 import { AccountMenu } from '@/features/AccountMenu';
 import { PrivacySheet } from '@/features/PrivacySheet';
 import { BrandBar } from '@/features/Shell';
 import { personName } from '@/features/names';
 import { AppointmentWhen } from '@/features/appointment';
-
-function greetingKey(): string {
-  const h = (new Date().getUTCHours() + 3) % 24;
-  return h < 12 ? 'home.morning' : h < 17 ? 'home.afternoon' : 'home.evening';
-}
+import { GreetingCard } from '@/features/GreetingCard';
 
 /** Patient home: who you are, emergency help, next appointment, and links to every service. */
 export default function Home() {
@@ -94,27 +90,12 @@ export default function Home() {
     ]} />
   );
 
-  const identity = p ? (
-    <Card style={{ gap: 4, paddingVertical: 8 }}>
-      <SummaryList rows={[
-        { label: t('home.khsNumber'), value: d(p.khsId) },
-        ...(p.bloodType ? [{ label: t('profile.bloodGroup'), value: p.bloodType, strong: true }] : []),
-        ...(p.allergies.length ? [{ label: t('profile.allergies'), value: p.allergies.map((a) => tc(a)).join(', '), strong: true, color: colors.emergency }] : []),
-      ]} />
-    </Card>
-  ) : null;
-
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar right={accountButton} /> : null}
       <Screen maxWidth={1120} refreshing={profile.isRefetching} onRefresh={() => { void profile.refetch(); void appts.refetch(); }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text color={colors.muted}>{t(greetingKey())}</Text>
-            <Text variant={wide ? 'display' : 'h1'} accessibilityRole="header">{name}</Text>
-          </View>
-          {wide ? accountButton : null}
-        </View>
+        {wide ? <View style={{ alignItems: 'flex-end' }}>{accountButton}</View> : null}
+        <GreetingCard p={p} name={name} />
 
         {actingFor && p ? (
           <Notice tone="warn">
@@ -134,7 +115,6 @@ export default function Home() {
             </View>
             <View style={{ flex: 2, gap: 16 }}>
               {emergency}
-              {identity}
               <SectionTitle>{t('home.services')}</SectionTitle>
               {services}
             </View>
@@ -143,7 +123,6 @@ export default function Home() {
           <>
             {emergency}
             {nextCard}
-            {identity}
             <SectionTitle>{t('home.yourHealth')}</SectionTitle>
             {health}
             <SectionTitle>{t('home.services')}</SectionTitle>

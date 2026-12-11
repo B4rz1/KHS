@@ -130,7 +130,9 @@
     "hintResults": "Blood tests and other results",
     "hintVaccinations": "Every vaccine you have had",
     "hintConditions": "Illnesses you have now or have had",
-    "hintDocuments": "Letters, sick notes and referrals"
+    "hintDocuments": "Letters, sick notes and referrals",
+    "age": "Age",
+    "ageYears": "{{n}} years"
   },
   "menu": {
     "open": "Account menu",
