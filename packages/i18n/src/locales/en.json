@@ -1190,7 +1190,8 @@
     "groupAccount": "Account and privacy",
     "groupHospital": "Hospital",
     "groupWork": "My work",
-    "groupRules": "Access and rules"
+    "groupRules": "Access and rules",
+    "groupRegion": "Kurdistan Region"
   },
   "timeline": {
     "title": "My care timeline",
@@ -1319,5 +1320,9 @@
       "NATIONAL_REGISTERS": "National registers",
       "POPULATION_DATA": "Population statistics"
     }
+  },
+  "explore": {
+    "title": "Health in Kurdistan",
+    "hint": "Hospitals, pharmacies and services across the Region"
   }
 }

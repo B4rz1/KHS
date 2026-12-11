@@ -15,7 +15,7 @@ export default function Welcome() {
   const insets = useSafeAreaInsets();
   const choose = async (code: LanguageCode) => {
     await setLang(code);
-    router.replace('/portal');
+    router.replace('/sign-in');
   };
   const kurdish = { fontFamily: rtlFont('ckb', 700), writingDirection: 'rtl' } as const;
   const arabic = { fontFamily: rtlFont('ar', 700), writingDirection: 'rtl' } as const;

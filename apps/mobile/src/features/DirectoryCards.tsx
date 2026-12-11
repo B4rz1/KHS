@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { View } from 'react-native';
 import { useLang, useT } from '@/lib/i18n';
 import { colors, Icon, IconTile, PressableScale, surface, Text, transition, useLayout } from '@/ui';
@@ -25,13 +25,20 @@ export function OpenBadge({ f }: { f: Pick<DirFacility, 'hours'> }) {
   );
 }
 
+/** Find care lives inside each account: /patient/find, /clinician/find. */
+export function useAreaBase(): string {
+  const seg = usePathname().split('/')[1];
+  return seg === 'clinician' ? '/clinician' : '/patient';
+}
+
 export function FacilityCard({ f }: { f: DirFacility }) {
+  const base = useAreaBase();
   const t = useT();
   const { tc, d } = useLang();
   const { wide } = useLayout();
   const extra = f.services.length - 4;
   return (
-    <PressableScale onPress={() => router.push(`/facility/${f.id}` as never)} accessibilityRole="link" lift hoverStyle={{ borderColor: colors.accentSoft }}
+    <PressableScale onPress={() => router.push(`${base}/facility/${f.id}` as never)} accessibilityRole="link" lift hoverStyle={{ borderColor: colors.accentSoft }}
       style={[surface(1), { padding: wide ? 20 : 16, gap: 12 }, transition]}>
       <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
         <IconTile name={KIND_ICON[f.kind]} hue={KIND_HUE[f.kind]} size={wide ? 48 : 42} />

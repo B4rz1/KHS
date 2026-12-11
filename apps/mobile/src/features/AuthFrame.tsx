@@ -1,9 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/lib/i18n';
-import { router } from 'expo-router';
+import { LanguageSwitch } from './LanguageSwitch';
 import { Card, colors, Icon, Notice, PressableScale, Text, useLayout, type IconName } from '@/ui';
 import { LogoMark } from './Shell';
 
@@ -38,6 +38,7 @@ export function AuthFrame({ title, subtitle, children, clinician }: { title: str
 
   const form = (
     <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', gap: 18 }}>
+      <View style={{ alignSelf: 'flex-end' }}><LanguageSwitch /></View>
       {wide ? (
         <View style={{ gap: 8 }}>
           <Text variant="display" accessibilityRole="header">{title}</Text>
@@ -46,9 +47,10 @@ export function AuthFrame({ title, subtitle, children, clinician }: { title: str
       ) : null}
       <Card level={wide ? 2 : 3} style={{ gap: 18, padding: wide ? 28 : 22 }}>{children}</Card>
       <Notice tone="warn">{t('common.demo')}</Notice>
-      <PressableScale onPress={() => router.push('/portal')} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingVertical: 8 }}>
-        <Icon name="home" size={16} color={colors.link} />
-        <Text variant="smallStrong" color={colors.link}>{t('portal.backHome')}</Text>
+      {/* Emergency help is always one tap away, even before signing in. */}
+      <PressableScale onPress={() => void Linking.openURL('tel:122')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.badBg }}>
+        <Icon name="phone" size={16} color={colors.emergencyDark} />
+        <Text variant="smallStrong" color={colors.emergencyDark}>{t('portal.emergencyShort')}</Text>
       </PressableScale>
     </View>
   );

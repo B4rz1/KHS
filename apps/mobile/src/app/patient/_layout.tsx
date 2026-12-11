@@ -37,7 +37,10 @@ function PatientFrame() {
           { href: '/patient/care', label: t('home.tileCare'), icon: 'activity' },
           { href: '/patient/prescriptions', label: t('tabs.prescriptions'), icon: 'pill' },
           { href: '/patient/check-medicine', label: t('home.quickCheckMedicine'), icon: 'shield' },
-          { href: '/find', label: t('portal.navFind'), icon: 'search' },
+        ] },
+        { title: t('nav.groupRegion'), items: [
+          { href: '/patient/explore', label: t('explore.title'), icon: 'globe' },
+          { href: '/patient/find', label: t('portal.navFind'), icon: 'search', match: ['/patient/facility'] },
         ] },
         { title: t('nav.groupAccount'), items: [
           { href: '/patient/emergency-card', label: t('home.emergencyCard'), icon: 'medkit' },

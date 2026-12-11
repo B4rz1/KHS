@@ -99,7 +99,8 @@ export default function Home() {
       { key: 'pmh', icon: 'heart', title: t('home.tileConditions'), subtitle: t('home.hintConditions'), href: '/patient/record/pmh' },
       { key: 'docs', icon: 'doc', title: t('home.tileDocuments'), subtitle: t('home.hintDocuments'), href: '/patient/record/docs' },
       { key: 'check', icon: 'shield', title: t('home.quickCheckMedicine'), subtitle: t('home.hintCheckMedicine'), href: '/patient/check-medicine' },
-      { key: 'find', icon: 'search', title: t('portal.navFind'), subtitle: t('portal.svcFindShort'), href: '/find' },
+      { key: 'find', icon: 'search', title: t('portal.navFind'), subtitle: t('portal.svcFindShort'), href: '/patient/find' },
+      { key: 'explore', icon: 'globe', title: t('explore.title'), subtitle: t('explore.hint'), href: '/patient/explore' },
     ]} />
   );
   const quick = (

@@ -35,6 +35,10 @@ function ClinicianFrame() {
           { href: '/clinician/emergency', label: t('hospital.edTitle'), icon: 'ambulance' as const },
           { href: '/clinician/wards', label: t('hospital.wardsTitle'), icon: 'bed' as const },
         ] }] : []),
+        { title: t('nav.groupRegion'), items: [
+          { href: '/clinician/explore', label: t('explore.title'), icon: 'globe' },
+          { href: '/clinician/find', label: t('portal.navFind'), icon: 'search', match: ['/clinician/facility'] },
+        ] },
         { title: t('nav.groupWork'), items: [
           { href: '/clinician/referrals', label: t('clinician.tabReferrals'), icon: 'send' },
           { href: '/clinician/requests', label: t('clinician.tabRequests'), icon: 'pill' },

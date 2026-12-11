@@ -2,10 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Linking, View } from 'react-native';
 import { useLang, useT } from '@/lib/i18n';
-import { Button, colors, ErrorView, Icon, IconTile, Loading, PressableScale, surface, Text, useLayout } from '@/ui';
-import { Container, PublicFrame } from '@/features/PublicFrame';
+import { Button, colors, Screen, ErrorView, Icon, IconTile, Loading, PressableScale, surface, Text, useLayout } from '@/ui';
 import { facilityQuery, KIND_HUE, KIND_ICON, SERVICE_ICON } from '@/features/directory';
-import { FacilityCard, OpenBadge, SectorBadge } from '@/features/DirectoryCards';
+import { FacilityCard, OpenBadge, SectorBadge, useAreaBase } from '@/features/DirectoryCards';
 
 function Fact({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
   return (
@@ -16,8 +15,10 @@ function Fact({ label, value, ltr }: { label: string; value: string; ltr?: boole
   );
 }
 
-/** Public page for one facility: what it is, where, when it is open, its services and what else is nearby. */
-export default function FacilityPage() {
+/** One facility, inside the account: what it is, where, when it is open, its services and what else is nearby. */
+export function FacilityView() {
+  const base = useAreaBase();
+  const patient = base === '/patient';
   const t = useT();
   const { tc, d, rtl } = useLang();
   const { wide, desktop } = useLayout();
@@ -25,10 +26,9 @@ export default function FacilityPage() {
   const q = useQuery(facilityQuery(String(id)));
   const f = q.data;
   return (
-    <PublicFrame>
-      <Container style={{ paddingTop: wide ? 28 : 16, gap: wide ? 24 : 16 }}>
+    <Screen back maxWidth={1240}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <PressableScale onPress={() => router.push('/find')} accessibilityRole="link"><Text variant="smallStrong" color={colors.link}>{t('portal.navFind')}</Text></PressableScale>
+          <PressableScale onPress={() => router.push(`${base}/find` as never)} accessibilityRole="link"><Text variant="smallStrong" color={colors.link}>{t('portal.navFind')}</Text></PressableScale>
           <View style={{ transform: [{ scaleX: rtl ? -1 : 1 }] }}><Icon name="forward" size={13} color={colors.muted} /></View>
           <Text variant="small" color={colors.muted} numberOfLines={1} style={{ flexShrink: 1 }}>{f ? tc(f.name) : ' '}</Text>
         </View>
@@ -53,10 +53,10 @@ export default function FacilityPage() {
               </View>
               <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
                 {f.phone ? <Button title={t('dir.call', { phone: d(f.phone) })} onPress={() => void Linking.openURL(`tel:${f.phone!.replace(/\s+/g, '')}`)} icon={<Icon name="phone" size={17} color={colors.white} />} /> : null}
-                {f.kind !== 'PHARMACY' && f.kind !== 'LAB' && f.kind !== 'IMAGING' ? (
-                  <Button kind="secondary" title={t('dir.book')} onPress={() => router.push('/sign-in')} icon={<Icon name="calendar" size={17} color={colors.primary} />} />
+                {patient && f.kind !== 'PHARMACY' && f.kind !== 'LAB' && f.kind !== 'IMAGING' ? (
+                  <Button kind="secondary" title={t('dir.book')} onPress={() => router.push('/patient/book')} icon={<Icon name="calendar" size={17} color={colors.primary} />} />
                 ) : null}
-                {f.kind === 'PHARMACY' ? <Button kind="secondary" title={t('dir.sendRx')} onPress={() => router.push('/sign-in')} icon={<Icon name="pill" size={17} color={colors.primary} />} /> : null}
+                {patient && f.kind === 'PHARMACY' ? <Button kind="secondary" title={t('dir.sendRx')} onPress={() => router.push('/patient/prescriptions')} icon={<Icon name="pill" size={17} color={colors.primary} />} /> : null}
                 {f.services.includes('EMERGENCY') ? <Button kind="danger" title={t('sos.call122')} onPress={() => void Linking.openURL('tel:122')} icon={<Icon name="ambulance" size={17} color={colors.white} />} /> : null}
               </View>
             </View>
@@ -103,7 +103,6 @@ export default function FacilityPage() {
             </View>
           </>
         ) : null}
-      </Container>
-    </PublicFrame>
+    </Screen>
   );
 }
