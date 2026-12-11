@@ -8,6 +8,7 @@ import { useSession } from '@/lib/session';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { staffMe, type StaffMe } from '@/features/clinician';
+import { initialsOf } from '@/features/names';
 import { Avatar, colors, Flag, Icon, Text, transition, useLayout, type IconName } from '@/ui';
 
 export interface NavItem {
@@ -86,7 +87,7 @@ export function AppShell({ items, extra, extraTitle, home, subtitle, user, child
     );
   };
 
-  const initials = who ? who.name.split(/\s+/).filter((w) => !/^(Dr|Nurse|Pharmacist)$/.test(w)).slice(0, 2).map((w) => w[0]).join('') : '';
+  const initials = who ? initialsOf(who.name) : '';
 
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bgMid }}>

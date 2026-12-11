@@ -10,7 +10,7 @@ import { colors } from './theme';
  */
 
 const GRID = colors.border2;
-const FONT_FAMILY = Platform.OS === 'web' ? 'Inter_400Regular, Inter, system-ui, sans-serif' : undefined;
+const FONT_FAMILY = Platform.OS === 'web' ? 'Inter_400Regular, Vazirmatn_400Regular, Inter, system-ui, sans-serif' : undefined;
 const AXIS_TEXT = colors.muted;
 
 function useWidth(initial = 300) {

@@ -105,6 +105,6 @@ export const fonts = {
   bodyMedium: 'Inter_500Medium',
   bodySemi: 'Inter_600SemiBold',
   bodyBold: 'Inter_700Bold',
-  arabic: 'NotoSansArabic_400Regular',
-  arabicBold: 'NotoSansArabic_700Bold',
+  arabic: 'Vazirmatn_400Regular',
+  arabicBold: 'Vazirmatn_700Bold',
 } as const;

@@ -6,6 +6,7 @@ import { api, ApiError } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import type { Profile, RecordSection } from '@/lib/queries';
 import { Avatar, Button, Card, Chip, colors, ErrorView, Field, Icon, Loading, Screen, StatusTabs, Text } from '@/ui';
+import { initialsOf } from '@/features/names';
 import { VaccinationPanel, VitalsPanel, VitalsSummary } from '@/features/ClinicalHealth';
 
 type ChartTab = 'summary' | 'vitals' | 'vax' | 'record';
@@ -38,7 +39,7 @@ export default function ClinicianPatient() {
         <>
           <Card style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <Avatar initials={p.initials} size={52} gradient={[colors.headerFrom, colors.headerTo]} />
+              <Avatar initials={initialsOf(tc(p.fullName))} size={52} gradient={[colors.headerFrom, colors.headerTo]} />
               <View style={{ flex: 1 }}>
                 <Text variant="h2">{tc(p.fullName)}</Text>
                 <Text variant="small" color={colors.muted}>{date(p.dateOfBirth)} · {d(`${p.age}`)} · {d(p.khsId)}</Text>

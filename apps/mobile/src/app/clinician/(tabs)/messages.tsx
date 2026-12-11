@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useLang, useT } from '@/lib/i18n';
 import { Avatar, Card, colors, ErrorView, Loading, PressableScale, Screen, Text } from '@/ui';
+import { initialsOf } from '@/features/names';
 import { clinicianInbox } from '@/features/clinician';
 
 /** The facility's shared inbox. Replies are sent in the facility's name. */
@@ -17,7 +18,7 @@ export default function Inbox() {
       {q.data?.map((c) => (
         <PressableScale key={c.id} onPress={() => router.push(`/clinician/conversation/${c.id}`)} accessibilityRole="button">
           <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-            <Avatar initials={c.patient.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('')} bg={colors.primaryTint} fg={colors.primaryDeeper} />
+            <Avatar initials={initialsOf(tc(c.patient.fullName))} bg={colors.primaryTint} fg={colors.primaryDeeper} />
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <Text variant="bodyStrong" style={{ flex: 1 }}>{tc(c.patient.fullName)}</Text>

@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { Avatar, Card, Chip, colors, ErrorView, FadeUp, Field, Flag, Icon, Loading, PressableScale, Screen, SectionTitle, Stat, StatGrid, Text, useLayout } from '@/ui';
+import { initialsOf } from '@/features/names';
 import { clinicianInbox, clinicianMe, clinicianRx, clinicianSchedule, dobIso, staffMe } from '@/features/clinician';
 import { hospitalSummary } from '@/features/hospital';
 import { LinkList } from '@/ui';
@@ -68,7 +69,7 @@ export default function Clinic() {
                     <View style={{ width: 56, alignItems: 'center' }}>
                       <Text variant="title" color={colors.primary}>{time(it.start)}</Text>
                     </View>
-                    <Avatar initials={it.patient.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('')} size={40} bg={colors.primaryTint} fg={colors.primaryDeeper} />
+                    <Avatar initials={initialsOf(tc(it.patient.fullName))} size={40} bg={colors.primaryTint} fg={colors.primaryDeeper} />
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text variant="bodyStrong">{tc(it.patient.fullName)}</Text>
                       {it.reason ? <Text variant="small" color={colors.muted} numberOfLines={1}>{tc(it.reason)}</Text> : null}
@@ -130,7 +131,7 @@ export default function Clinic() {
               <View style={{ width: 56, alignItems: 'center' }}>
                 <Text variant="title" color={colors.primary}>{time(it.start)}</Text>
               </View>
-              <Avatar initials={it.patient.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('')} size={40} bg={colors.primaryTint} fg={colors.primaryDeeper} />
+              <Avatar initials={initialsOf(tc(it.patient.fullName))} size={40} bg={colors.primaryTint} fg={colors.primaryDeeper} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="bodyStrong">{tc(it.patient.fullName)}</Text>
                 {it.reason ? <Text variant="small" color={colors.muted} numberOfLines={1}>{tc(it.reason)}</Text> : null}

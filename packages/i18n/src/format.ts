@@ -18,9 +18,13 @@ function toIraq(iso: string | Date): Date {
  */
 export function localizeDigits(text: string, lang: LanguageCode): string {
   if (!usesEasternDigits(lang)) return text;
-  return text.replace(/(?<![A-Za-z0-9-])\d+(?![A-Za-z])/g, (d: string) =>
+  const eastern = text.replace(/(?<![A-Za-z0-9-])\d+(?![A-Za-z])/g, (d: string) =>
     d.replace(/\d/g, (c) => EASTERN[Number(c)]),
   );
+  // Grouped numbers (ID and phone numbers such as 1979 4832 0177 65 or +964 750 ...) must read left to right.
+  // Eastern digits count as "Arabic numbers" in the Unicode bidi rules, so the spaces between groups take the
+  // right-to-left direction and the groups would show in reverse order. Isolate the number and force left to right.
+  return eastern.replace(/\+?[٠-٩]+(?: [٠-٩]+)+|\+[٠-٩]+/g, (m) => `\u2066\u202D${m}\u202C\u2069`);
 }
 
 export function formatNumber(n: number, lang: LanguageCode): string {

@@ -10,7 +10,7 @@ import { Avatar, Button, Card, colors, ErrorView, Icon, IconTile, LinkList, Noti
 import { AccountMenu } from '@/features/AccountMenu';
 import { PrivacySheet } from '@/features/PrivacySheet';
 import { BrandBar } from '@/features/Shell';
-import { personName } from '@/features/names';
+import { initialsOf, personName } from '@/features/names';
 import { AppointmentWhen } from '@/features/appointment';
 import { GreetingCard } from '@/features/GreetingCard';
 import { useMyCare, useMyHealth } from '@/features/health';
@@ -37,7 +37,7 @@ export default function Home() {
   const accountButton = (
     <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t('menu.open')} accessibilityState={{ expanded: menu }}
       style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingStart: 4, paddingEnd: 12, borderRadius: 22, borderWidth: 1, borderColor: wide ? colors.border : 'rgba(255,255,255,.25)', backgroundColor: wide ? colors.white : 'rgba(255,255,255,.1)' }, wide ? shadow(1) : null]}>
-      <Avatar initials={p?.initials ?? ''} size={34} />
+      <Avatar initials={initialsOf(name)} size={34} />
       <Text variant="smallStrong" color={wide ? colors.text : colors.white} numberOfLines={1} style={{ maxWidth: 160 }}>{wide ? name : ''}</Text>
       <Icon name="grid" color={wide ? colors.muted : colors.white} size={16} />
     </Pressable>

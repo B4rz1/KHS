@@ -7,7 +7,8 @@ export type { Hue };
 export const FONT = {
   inter: { 400: 'Inter_400Regular', 500: 'Inter_500Medium', 600: 'Inter_600SemiBold', 700: 'Inter_700Bold' },
   display: { 600: 'PlusJakartaSans_600SemiBold', 700: 'PlusJakartaSans_700Bold', 800: 'PlusJakartaSans_800ExtraBold' },
-  arabic: { 400: 'NotoSansArabic_400Regular', 500: 'NotoSansArabic_500Medium', 600: 'NotoSansArabic_600SemiBold', 700: 'NotoSansArabic_700Bold', 800: 'NotoSansArabic_800ExtraBold' },
+  /** Vazirmatn: a modern font covering every Sorani Kurdish letter (ڕ ڵ ێ ۆ ە ڤ) and Arabic. */
+  arabic: { 400: 'Vazirmatn_400Regular', 500: 'Vazirmatn_500Medium', 600: 'Vazirmatn_600SemiBold', 700: 'Vazirmatn_700Bold', 800: 'Vazirmatn_800ExtraBold' },
 } as const;
 
 /** Soft, layered elevation (two shadows: a tight contact shadow and a wide ambient one). */

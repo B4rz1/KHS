@@ -5,14 +5,14 @@ import { useLang, useT } from '@/lib/i18n';
 import { useFamily } from '@/lib/queries';
 import { useSession } from '@/lib/session';
 import { Avatar, colors, Icon, shadow, Text, type IconName } from '@/ui';
-import { personName } from './names';
+import { initialsOf, personName } from './names';
 
 const CHILD_COLORS = ['#C2185B', '#E07A00', '#5E35B1', '#00897B'];
 
 /** The BL menu: family, profile, language, subscription, privacy, sign out. Tap outside to close. */
 export function AccountMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT();
-  const { lang, tc, d } = useLang();
+  const { lang, tc, d, rtl } = useLang();
   const insets = useSafeAreaInsets();
   const { actingFor, setActingFor, signOut } = useSession();
   const family = useFamily();
@@ -37,23 +37,23 @@ export function AccountMenu({ open, onClose }: { open: boolean; onClose: () => v
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(10,30,20,.25)' }} onPress={onClose} accessibilityLabel={tc('Close menu')}>
-        <Pressable onPress={(e) => e.stopPropagation()} style={[{ position: 'absolute', top: insets.top + 72, end: 16, width: 300, maxHeight: '80%', backgroundColor: colors.white, borderRadius: 20, overflow: 'hidden' }, shadow(3)]}>
+        <Pressable onPress={(e) => e.stopPropagation()} style={[{ position: 'absolute', top: insets.top + 72, [rtl ? 'left' : 'right']: 16, width: 300, maxHeight: '80%', backgroundColor: colors.white, borderRadius: 20, overflow: 'hidden' }, shadow(3)]}>
           <ScrollView>
             {me ? (
               <View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border2 }}>
-                <Avatar initials={me.initials} gradient={[colors.headerFrom, colors.headerTo]} />
+                <Avatar initials={initialsOf(personName(me, lang, tc))} gradient={[colors.headerFrom, colors.headerTo]} />
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyStrong">{personName(me, lang, tc)}</Text>
-                  <Text variant="small" color={colors.muted}>{d(`KHS ID ${me.khsId}`)}</Text>
+                  <Text variant="small" color={colors.muted}>{t('home.khsNumber')} {me.khsId}</Text>
                 </View>
               </View>
             ) : null}
             <Text variant="overline" color={colors.muted} style={{ paddingHorizontal: 16, paddingTop: 12 }}>{t('menu.family')}</Text>
             {me ? (
-              <FamilyRow name={personName(me, lang, tc)} rel={t('menu.you')} initials={me.initials} gradient active={!actingFor} onPress={() => { setActingFor(null); onClose(); }} />
+              <FamilyRow name={personName(me, lang, tc)} rel={t('menu.you')} initials={initialsOf(personName(me, lang, tc))} gradient active={!actingFor} onPress={() => { setActingFor(null); onClose(); }} />
             ) : null}
             {family.data?.children.map((c, i) => (
-              <FamilyRow key={c.id} name={personName(c, lang, tc)} rel={tc(`${c.relationship}, ${c.age}`)} initials={c.initials} color={CHILD_COLORS[i % CHILD_COLORS.length]} active={actingFor === c.id} onPress={() => { setActingFor(c.id); onClose(); }} />
+              <FamilyRow key={c.id} name={personName(c, lang, tc)} rel={tc(`${c.relationship}, ${c.age}`)} initials={initialsOf(personName(c, lang, tc))} color={CHILD_COLORS[i % CHILD_COLORS.length]} active={actingFor === c.id} onPress={() => { setActingFor(c.id); onClose(); }} />
             ))}
             {item('plus', t('menu.addChild'), addChild)}
             <View style={{ height: 1, backgroundColor: colors.border2, marginVertical: 6 }} />

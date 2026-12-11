@@ -28,7 +28,7 @@ export default function EmergencyCard() {
             </View>
             <View style={{ padding: 18, gap: 14 }}>
               <Text variant="h2">{tc(c.fullName)}</Text>
-              <Text color={colors.muted}>{date(c.dateOfBirth)} · {d(`KHS ID ${c.khsId}`)}</Text>
+              <Text color={colors.muted}>{date(c.dateOfBirth)} · {t('home.khsNumber')} {c.khsId}</Text>
               <View style={{ flexDirection: 'row', gap: 16 }}>
                 <View style={{ flex: 1 }}>{field(t('emergency.blood'), c.bloodType ?? '—', true)}</View>
                 <View style={{ flex: 2 }}>{field(t('emergency.allergies'), c.allergies.map((a) => tc(a.title) + (a.severity ? ` (${tc(a.severity)})` : '')).join(', ') || '—', true)}</View>

@@ -14,7 +14,7 @@ export interface Language {
 
 export const LANGUAGES: readonly Language[] = [
   { code: 'en', native: 'English', english: 'English', badge: 'EN', dir: 'ltr', locale: 'en-GB' },
-  { code: 'ckb', native: 'کوردی (سۆرانی)', english: 'Kurdish, Sorani', badge: 'کو', dir: 'rtl', locale: 'ckb-IQ' },
+  { code: 'ckb', native: 'کوردی (سۆرانی)', english: 'Kurdish, Sorani', badge: 'ک', dir: 'rtl', locale: 'ckb-IQ' },
   { code: 'ar', native: 'العربية', english: 'Arabic', badge: 'ع', dir: 'rtl', locale: 'ar-IQ' },
 ];
 

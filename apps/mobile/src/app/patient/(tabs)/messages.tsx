@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useLang, useT } from '@/lib/i18n';
 import { useConversations } from '@/lib/queries';
 import { Avatar, Card, colors, ErrorView, FadeUp, Icon, Loading, PressableScale, Screen, Text } from '@/ui';
+import { initialsOf } from '@/features/names';
 
 /** Conversations with hospitals, clinics and pharmacies. Patients message places, not individual doctors. */
 export default function Messages() {
@@ -25,7 +26,7 @@ export default function Messages() {
         <FadeUp key={c.id} index={i}>
           <PressableScale onPress={() => router.push(`/patient/conversation/${c.id}`)} accessibilityRole="button" accessibilityLabel={tc(c.name)}>
             <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <Avatar initials={c.initials} bg={colors.primaryTint} fg={colors.primaryDeeper} />
+              <Avatar initials={initialsOf(tc(c.name))} bg={colors.primaryTint} fg={colors.primaryDeeper} />
               <View style={{ flex: 1, gap: 2 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                   <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>{tc(c.name)}</Text>

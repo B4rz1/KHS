@@ -13,6 +13,12 @@ test('Eastern Arabic digits for Sorani and Arabic, but IDs and doses stay Latin'
   assert.equal(i18n.localizeDigits('12', 'en'), '12');
 });
 
+test('grouped ID and phone numbers keep their left-to-right order in RTL text', () => {
+  assert.equal(i18n.localizeDigits('Use 1979 4832 0177 65', 'ckb'), 'Use \u2066\u202D١٩٧٩ ٤٨٣٢ ٠١٧٧ ٦٥\u202C\u2069');
+  assert.equal(i18n.localizeDigits('+964 750', 'ar'), '\u2066\u202D+٩٦٤ ٧٥٠\u202C\u2069');
+  assert.equal(i18n.localizeDigits('code 123456', 'ar'), 'code ١٢٣٤٥٦');
+});
+
 test('RTL languages', () => {
   assert.ok(i18n.isRTL('ckb'));
   assert.ok(i18n.isRTL('ar'));
