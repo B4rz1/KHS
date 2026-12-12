@@ -291,19 +291,6 @@
     "breakGlass": "Emergency access",
     "empty": "Nothing here yet."
   },
-  "pacs": {
-    "title": "PACS viewer",
-    "axial": "Axial",
-    "coronal": "Coronal",
-    "volume": "3D volume",
-    "soft": "Soft tissue",
-    "lung": "Lung",
-    "bone": "Bone",
-    "slice": "Slice",
-    "measure": "Measure",
-    "report": "Radiology report",
-    "placeholder": "Placeholder image. Real scans come from the KHS PACS."
-  },
   "privacy": {
     "sheetTitle": "Your privacy at KHS",
     "sheetBody": "KHS keeps your health information confidential. We use a little storage on your phone, like cookies, to keep you signed in and remember your choices. You choose the rest.",
@@ -1336,7 +1323,8 @@
     "settingText": "Plays for about 10 seconds when you sign in. You can always skip it.",
     "citadelNote": "A UNESCO World Heritage Site",
     "tapToContinue": "Tap to continue",
-    "never": "Don't show this again"
+    "never": "Don't show this again",
+    "photo": "Photo"
   },
   "install": {
     "title": "Get the KHS app",
@@ -1346,5 +1334,61 @@
     "step3": "Tap Add. KHS appears on your Home Screen.",
     "button": "Install KHS",
     "dismiss": "Not now"
+  },
+  "viewer": {
+    "title": "Image viewer",
+    "openImages": "Open images",
+    "demo": "Demo images made by KHS. Not a real patient.",
+    "local": "Opened from this device. Nothing is uploaded.",
+    "webOnly": "The image viewer opens in the KHS web app.",
+    "images": "{{n}} images",
+    "tool": {
+      "wl": "Window",
+      "pan": "Move",
+      "zoom": "Zoom",
+      "scroll": "Scroll",
+      "length": "Length",
+      "roi": "Area",
+      "probe": "Point"
+    },
+    "presets": "Presets",
+    "invert": "Invert",
+    "rotate": "Rotate",
+    "flip": "Flip",
+    "reset": "Reset",
+    "play": "Play",
+    "pause": "Pause",
+    "clear": "Clear",
+    "info": "Info",
+    "open": "Open files",
+    "report": "Report",
+    "fullScreen": "Full screen",
+    "close": "Close",
+    "prevImage": "Previous image",
+    "nextImage": "Next image",
+    "image": "Image",
+    "loading": "Preparing images…",
+    "compressed": "These files are compressed (for example JPEG). KHS can open uncompressed DICOM files for now.",
+    "unsupported": "These do not look like DICOM images.",
+    "someSkipped": "{{n}} files could not be opened and were skipped.",
+    "mean": "Mean",
+    "minMax": "Min/Max",
+    "value": "Value",
+    "zoomShort": "Zoom",
+    "thickness": "Thickness",
+    "location": "Location",
+    "preset": {
+      "brain": "Brain",
+      "subdural": "Subdural",
+      "stroke": "Stroke",
+      "bone": "Bone",
+      "lung": "Lung",
+      "mediastinum": "Mediastinum",
+      "abdomen": "Abdomen",
+      "softTissue": "Soft tissue",
+      "default": "Default",
+      "full": "Full range",
+      "contrastHigh": "High contrast"
+    }
   }
 }

@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { api, ApiError } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
-import { Button, Card, Choice, colors, ErrorView, Field, Loading, Notice, Screen, SummaryList, Tag, Text } from '@/ui';
+import { Button, Card, Choice, colors, Icon, ErrorView, Field, Loading, Notice, Screen, SummaryList, Tag, Text } from '@/ui';
 import { ageOf } from '@/features/hospital';
 import type { ImagingOrder } from '@/features/radiology';
 
@@ -57,6 +57,9 @@ export default function ImagingOrderScreen() {
             ...(o.radiationDose ? [{ label: t('radiology.dose'), value: o.radiationDose }] : []),
           ]} />
           <Notice tone="info" title={t('radiology.question')}>{tc(o.clinicalQuestion)}</Notice>
+          {o.status === 'PERFORMED' || o.status === 'REPORTED' ? (
+            <Button title={t('viewer.openImages')} icon={<Icon name="xray" size={18} color={colors.white} />} onPress={() => router.push(`/radiology/viewer/${o.id}`)} />
+          ) : null}
           {error ? <Text color={colors.emergency}>{error}</Text> : null}
           {o.status === 'ORDERED' || o.status === 'SCHEDULED' ? <BookAndPerform o={o} busy={busy} post={post} /> : null}
           {o.status === 'PERFORMED' ? <ReportForm busy={busy} post={post} /> : null}
