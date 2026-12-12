@@ -2,9 +2,12 @@ import { useSession } from '@/lib/session';
 import { api } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
+import { dayName, iraqDateKey, iraqDayParts, monthName } from '@khs/i18n';
 import { useLang, useT } from '@/lib/i18n';
-import { colors, FONT, Icon, IconTile, PressableScale, Sparkline, surface, Text, useLayout, type Hue, type IconName } from '@/ui';
+import type { Appointment } from '@/lib/queries';
+import { Button, colors, FONT, Icon, IconTile, PressableScale, Sparkline, surface, Text, useLayout, type Hue, type IconName } from '@/ui';
 import { FLAG_TONE, fmt, type Care, type Flag, type HealthSummary } from './health';
 
 interface Action { key: string; icon: IconName; tone: 'ok' | 'info' | 'warn' | 'bad'; title: string; detail: string; href: string }
@@ -154,6 +157,123 @@ export function ServiceGrid({ items }: { items: { key: string; icon: IconName; t
           </View>
         </PressableScale>
       ))}
+    </View>
+  );
+}
+
+/** The four things people come to the app for most, one tap each. */
+export function QuickActions() {
+  const t = useT();
+  const { size } = useLayout();
+  const phone = size === 'phone';
+  const items: { key: string; icon: IconName; label: string; href: string }[] = [
+    { key: 'book', icon: 'calendar', label: t('home.qaBook'), href: '/patient/book' },
+    { key: 'rx', icon: 'pill', label: t('home.qaRepeat'), href: '/patient/prescriptions' },
+    { key: 'lab', icon: 'flask', label: t('home.tileResults'), href: '/patient/record/labs' },
+    { key: 'find', icon: 'search', label: t('portal.navFind'), href: '/patient/find' },
+  ];
+  return (
+    <View accessibilityRole="list" style={[surface(1), { flexDirection: 'row', paddingVertical: phone ? 14 : 12, paddingHorizontal: phone ? 4 : 8 }]}>
+      {items.map((it, i) => (
+        <PressableScale key={it.key} onPress={() => router.push(it.href as never)} accessibilityRole="link" accessibilityLabel={it.label}
+          style={{ flex: 1, flexDirection: phone ? 'column' : 'row', alignItems: 'center', justifyContent: phone ? 'flex-start' : 'center', gap: phone ? 8 : 12, paddingHorizontal: 6, paddingVertical: phone ? 0 : 6, borderStartWidth: !phone && i ? 1 : 0, borderColor: colors.border }}>
+          <IconTile name={it.icon} size={phone ? 48 : 46} />
+          <Text variant={phone ? 'caption' : 'smallStrong'} weight={phone ? 700 : undefined} align={phone ? 'center' : undefined} numberOfLines={2} style={phone ? { fontSize: 12.5, lineHeight: 16 } : { flexShrink: 1 }}>{it.label}</Text>
+        </PressableScale>
+      ))}
+    </View>
+  );
+}
+
+/** Emergency help in one compact red strip (phones): the whole strip opens SOS, the button calls 122. */
+export function EmergencyStrip({ onCall }: { onCall: () => void }) {
+  const t = useT();
+  const { d } = useLang();
+  return (
+    <PressableScale onPress={() => router.push('/patient/sos')} accessibilityRole="button" accessibilityLabel={`${t('home.emergencyTitle')}. ${t('home.emergencyShort')}`}
+      style={{ borderRadius: 20, overflow: 'hidden', boxShadow: '0 12px 28px rgba(227,35,44,0.28)' } as object}>
+      <LinearGradient colors={['#B91C1C', '#E3232C', '#F05A28']} locations={[0, 0.6, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingStart: 14, paddingEnd: 12 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.08)', top: -80, end: 40 }} />
+        <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="ambulance" color="#FFFFFF" size={24} />
+        </View>
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text variant="bodyStrong" color="#FFFFFF" style={{ fontSize: 17 }}>{t('home.emergencyTitle')}</Text>
+          <Text variant="caption" color="rgba(255,255,255,0.9)" numberOfLines={2}>{d(t('home.emergencyShort'))}</Text>
+        </View>
+        <PressableScale onPress={onCall} accessibilityRole="button" accessibilityLabel={d(t('sos.call122'))}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 42, paddingHorizontal: 14, borderRadius: 21, backgroundColor: '#FFFFFF' }}>
+          <Icon name="phone" color="#B91C1C" size={16} strokeWidth={2.4} />
+          <Text variant="smallStrong" color="#B91C1C" style={{ fontSize: 16 }}>{d('122')}</Text>
+        </PressableScale>
+      </LinearGradient>
+    </PressableScale>
+  );
+}
+
+/** A calendar leaf: the day of the month big, the month under it. */
+export function DateLeaf({ iso, size = 64, tone = 'green' }: { iso: string; size?: number; tone?: 'green' | 'grey' }) {
+  const { lang, d } = useLang();
+  const p = iraqDayParts(iso);
+  const band = tone === 'green' ? colors.primary : colors.muted2;
+  return (
+    <View style={{ width: size, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border }} aria-hidden>
+      <View style={{ backgroundColor: band, paddingVertical: 3, paddingHorizontal: 4 }}>
+        <Text variant="caption" weight={700} color="#FFFFFF" align="center" numberOfLines={1} style={{ fontSize: 10.5, lineHeight: 14, letterSpacing: lang === 'en' ? 0.6 : 0 }}>{lang === 'en' ? dayName(p.weekday, lang, true).toUpperCase() : dayName(p.weekday, lang)}</Text>
+      </View>
+      <View style={{ alignItems: 'center', paddingTop: 2, paddingBottom: 6 }}>
+        <Text style={{ fontFamily: FONT.display[800], fontSize: size * 0.42, lineHeight: size * 0.52, color: colors.text }}>{d(String(p.day))}</Text>
+        <Text variant="caption" weight={600} color={colors.muted} numberOfLines={1} style={{ fontSize: 10.5, lineHeight: 13, paddingHorizontal: 3 }}>{monthName(p.month, lang)}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** "Today", "Tomorrow" or "In 5 days" for an appointment in the next fortnight. */
+export function useCountdown() {
+  const t = useT();
+  const { d } = useLang();
+  return (iso: string) => {
+    const a = iraqDateKey(iso);
+    const days = Math.round((Date.parse(a) - Date.parse(iraqDateKey(new Date()))) / 86400_000);
+    if (days < 0 || days > 14) return null;
+    return days === 0 ? t('home.today') : days === 1 ? t('home.tomorrow') : t('home.inDays', { n: d(String(days)) });
+  };
+}
+
+/** The next appointment, as a calendar leaf with time, doctor and place. */
+export function NextAppointment({ a }: { a: Appointment }) {
+  const t = useT();
+  const { tc, time } = useLang();
+  const when = useCountdown()(a.start);
+  const who = a.clinician ? tc(a.clinician) : tc(a.service);
+  return (
+    <View style={[surface(2), { padding: 18, gap: 14 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text variant="overline" color={colors.muted} style={{ flex: 1 }}>{t('home.nextAppointmentTitle')}</Text>
+        {when ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: colors.primaryTint }}>
+            <Icon name="clock" color={colors.primary} size={12} strokeWidth={2.5} />
+            <Text variant="caption" weight={700} color={colors.primary}>{when}</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+        <DateLeaf iso={a.start} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="h2" style={{ fontSize: 22, lineHeight: 28 }}>{time(a.start)}</Text>
+          <Text variant="bodyStrong" numberOfLines={1}>{a.reason ? `${tc(a.service)} · ${who}` : who}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <Icon name="pin" color={colors.muted} size={13} />
+            <Text variant="small" color={colors.muted} numberOfLines={1} style={{ flex: 1 }}>{tc(`${a.facility.name}, ${a.facility.city}`)}</Text>
+          </View>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+        <Button title={t('home.manage')} small onPress={() => router.navigate('/patient/appointments')} />
+        <Button title={t('home.directions')} small kind="secondary" icon={<Icon name="pin" color={colors.primary} size={15} />} />
+      </View>
     </View>
   );
 }

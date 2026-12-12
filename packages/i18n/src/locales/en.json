@@ -145,7 +145,15 @@
     "tileCare": "My care and waiting list",
     "hintCare": "Referrals, tests, scans and hospital stays",
     "quickCheckMedicine": "Check a medicine is genuine",
-    "hintCheckMedicine": "Use the registration and batch number on the box"
+    "hintCheckMedicine": "Use the registration and batch number on the box",
+    "qaBook": "Book a visit",
+    "qaRepeat": "Repeat medicine",
+    "emergencyShort": "Seriously ill or injured? Get help now. Free, 24 hours.",
+    "searchHint": "Search for a hospital, clinic, pharmacy or service",
+    "notifications": "Notifications",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "inDays": "In {{n}} days"
   },
   "menu": {
     "open": "Account menu",
@@ -249,7 +257,10 @@
     "seeMine": "See my appointments",
     "noSlots": "No free times on this day.",
     "freeService": "Government rate, pay at reception",
-    "step": "Step {{n}} of 4"
+    "step": "Step {{n}} of 4",
+    "pastVisits": "Past appointments",
+    "attended": "Attended",
+    "cancelled": "Cancelled"
   },
   "prescriptions": {
     "title": "Prescriptions",
@@ -266,7 +277,10 @@
     "declined": "Declined",
     "ready": "Ready to collect",
     "none": "You have no repeat medicines.",
-    "collected": "Collected"
+    "collected": "Collected",
+    "repeat": "Repeat medicines",
+    "lastIssued": "Last issued {{date}}",
+    "selected": "{{n}} chosen"
   },
   "messages": {
     "title": "Messages",
@@ -1390,5 +1404,9 @@
       "full": "Full range",
       "contrastHigh": "High contrast"
     }
+  },
+  "labs": {
+    "normalRange": "Normal range",
+    "yourResult": "Your result"
   }
 }

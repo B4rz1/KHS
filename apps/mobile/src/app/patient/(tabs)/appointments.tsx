@@ -4,8 +4,9 @@ import { View } from 'react-native';
 import { api } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import { useAppointments, useInvalidate, type Appointment } from '@/lib/queries';
-import { Button, Card, colors, ErrorView, FadeUp, Icon, Loading, Screen, SectionTitle, Text } from '@/ui';
+import { Button, Card, colors, ErrorView, FadeUp, Icon, Loading, Screen, SectionTitle, surface, Text } from '@/ui';
 import { AppointmentWhen } from '@/features/appointment';
+import { DateLeaf, useCountdown } from '@/features/PatientDashboard';
 
 export default function Appointments() {
   const t = useT();
@@ -21,13 +22,12 @@ export default function Appointments() {
           <UpcomingCard a={a} />
         </FadeUp>
       ))}
-      <SectionTitle>{t('appointments.past')}</SectionTitle>
-      {q.data?.past.slice(0, 5).map((a) => (
-        <Card key={a.id} style={{ gap: 4, opacity: 0.85 }}>
-          <AppointmentWhen a={a} />
-          <Text variant="caption" color={a.status === 'CANCELLED' ? colors.emergency : colors.muted}>{a.status === 'CANCELLED' ? t('appointments.cancel') : ''}</Text>
-        </Card>
-      ))}
+      {q.data?.past.length ? <SectionTitle>{t('appointments.pastVisits')}</SectionTitle> : null}
+      {q.data?.past.length ? (
+        <View style={[surface(1), { paddingVertical: 4 }]}>
+          {q.data.past.slice(0, 6).map((a, i) => <PastRow key={a.id} a={a} first={!i} />)}
+        </View>
+      ) : null}
       <Button title={t('appointments.seeAll')} kind="ghost" onPress={() => router.navigate('/patient/record/visits')} />
     </Screen>
   );
@@ -36,6 +36,7 @@ export default function Appointments() {
 function UpcomingCard({ a }: { a: Appointment }) {
   const t = useT();
   const { tc } = useLang();
+  const when = useCountdown()(a.start);
   const invalidate = useInvalidate();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -50,9 +51,15 @@ function UpcomingCard({ a }: { a: Appointment }) {
     }
   };
   return (
-    <Card style={{ gap: 10 }}>
-      <AppointmentWhen a={a} />
-      {a.reason ? <Text variant="small" color={colors.muted}>{tc(a.reason)}</Text> : null}
+    <Card style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
+        <DateLeaf iso={a.start} />
+        <View style={{ flex: 1, gap: 4 }}>
+          {when ? <Text variant="caption" weight={700} color={colors.primary}>{when}</Text> : null}
+          <AppointmentWhen a={a} />
+          {a.reason ? <Text variant="small" color={colors.muted}>{tc(a.reason)}</Text> : null}
+        </View>
+      </View>
       {confirm ? (
         <View style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.badBg }}>
           <Text color={colors.badFg}>{t('appointments.confirmCancel')}</Text>
@@ -68,5 +75,24 @@ function UpcomingCard({ a }: { a: Appointment }) {
         </View>
       )}
     </Card>
+  );
+}
+
+function PastRow({ a, first }: { a: Appointment; first: boolean }) {
+  const t = useT();
+  const { tc, dateTime } = useLang();
+  const cancelled = a.status === 'CANCELLED';
+  const who = a.clinician ? tc(a.clinician) : tc(a.service);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderTopWidth: first ? 0 : 1, borderColor: colors.border }}>
+      <DateLeaf iso={a.start} size={48} tone="grey" />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="smallStrong" numberOfLines={1}>{who}</Text>
+        <Text variant="caption" color={colors.muted} numberOfLines={1}>{dateTime(a.start)} · {tc(a.facility.name)}</Text>
+      </View>
+      <Text variant="caption" weight={700} color={cancelled ? colors.badFg : colors.okFg} style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: cancelled ? colors.badBg : colors.okBg, overflow: 'hidden' }}>
+        {t(cancelled ? 'appointments.cancelled' : 'appointments.attended')}
+      </Text>
+    </View>
   );
 }
