@@ -928,7 +928,8 @@
   },
   "chart": {
     "summary": "Summary",
-    "measurements": "Measurements"
+    "measurements": "Measurements",
+    "noAllergies": "No known allergies"
   },
   "dash": {
     "forYou": "For you now",

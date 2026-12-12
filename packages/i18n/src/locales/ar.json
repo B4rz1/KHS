@@ -928,7 +928,8 @@
   },
   "chart": {
     "summary": "الملخص",
-    "measurements": "القياسات"
+    "measurements": "القياسات",
+    "noAllergies": "لا توجد حساسية معروفة"
   },
   "dash": {
     "forYou": "ما يهمّك الآن",

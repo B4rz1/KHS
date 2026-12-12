@@ -5,7 +5,8 @@ import { Linking, Pressable, TextInput, View } from 'react-native';
 import { api, ApiError } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import type { Profile, RecordSection } from '@/lib/queries';
-import { Avatar, Button, Card, Chip, colors, ErrorView, Field, Icon, Loading, Screen, StatusTabs, Text } from '@/ui';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Avatar, Button, Card, Chip, colors, ErrorView, Field, Icon, IconTile, Loading, PressableScale, Screen, StatusTabs, surface, Text, useLayout, type IconName } from '@/ui';
 import { initialsOf } from '@/features/names';
 import { VaccinationPanel, VitalsPanel, VitalsSummary } from '@/features/ClinicalHealth';
 import { Timeline, type TimelineEvent } from '@/features/access';
@@ -42,25 +43,7 @@ export default function ClinicianPatient() {
       {q.isLoading ? <Loading /> : q.isError ? <ErrorView onRetry={() => void q.refetch()} /> : null}
       {p ? (
         <>
-          <Card style={{ gap: 10 }}>
-            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <Avatar initials={initialsOf(tc(p.fullName))} size={52} gradient={[colors.headerFrom, colors.headerTo]} />
-              <View style={{ flex: 1 }}>
-                <Text variant="h2">{tc(p.fullName)}</Text>
-                <Text variant="small" color={colors.muted}>{date(p.dateOfBirth)} · {d(`${p.age}`)} · {d(p.khsId)}</Text>
-              </View>
-            </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {p.bloodType ? <Chip label={`${t('emergency.blood')} ${p.bloodType}`} tone="BAD" /> : null}
-              {p.allergies.map((a) => <Chip key={a} label={tc(a)} tone="WARN" />)}
-              {p.conditions.map((c) => <Chip key={c} label={tc(c)} />)}
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Button title={t('clinician.call')} kind="secondary" small icon={<Icon name="phone" color={colors.primary} size={16} />} onPress={() => p.phone && void Linking.openURL(`tel:${p.phone}`)} />
-              <Button title={t('clinician.message')} kind="secondary" small icon={<Icon name="message" color={colors.primary} size={16} />} onPress={() => setMode(mode === 'message' ? 'none' : 'message')} />
-              <Button title={t('clinician.video')} kind="secondary" small icon={<Icon name="video" color={colors.primary} size={16} />} />
-            </View>
-          </Card>
+          <PatientBanner p={p} onCall={() => p.phone && void Linking.openURL(`tel:${p.phone}`)} onMessage={() => setMode(mode === 'message' ? 'none' : 'message')} />
           {mode === 'message' ? <MessageBox id={id} onDone={() => setMode('none')} /> : null}
           {sent ? <OrderNotice text={sent} /> : null}
           {mode === 'rx' ? <PrescribeForm patientId={id} onDone={done} onCancel={() => setMode('none')} /> : null}
@@ -70,18 +53,16 @@ export default function ClinicianPatient() {
           {mode === 'refer' ? <ReferralForm patientId={id} onDone={done} onCancel={() => setMode('none')} /> : null}
           {mode === 'entry' ? <EntryForm id={id} onDone={() => { setMode('none'); void q.refetch(); }} /> : null}
           {mode === 'none' || mode === 'message' ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-              {isDoctor ? (
-                <>
-                  <Button title={t('orders.prescribe')} onPress={() => { setSent(null); setMode('rx'); }} icon={<Icon name="pill" color={colors.white} size={18} />} />
-                  <Button title={t('orders.orderTests')} onPress={() => { setSent(null); setMode('lab'); }} icon={<Icon name="flask" color={colors.white} size={18} />} />
-                  <Button title={t('orders.orderImaging')} onPress={() => { setSent(null); setMode('scan'); }} icon={<Icon name="xray" color={colors.white} size={18} />} />
-                  <Button title={t('orders.refer')} onPress={() => { setSent(null); setMode('refer'); }} icon={<Icon name="forward" color={colors.white} size={18} />} />
-                </>
-              ) : null}
-              <Button title={t('record.addEntry')} kind="secondary" onPress={() => { setSent(null); setMode('entry'); }} />
-              <Button title={t('orders.reportDisease')} kind="secondary" onPress={() => { setSent(null); setMode('disease'); }} />
-            </View>
+            <ActionGrid items={[
+              ...(isDoctor ? [
+                { key: 'rx', icon: 'pill' as const, label: t('orders.prescribe'), onPress: () => { setSent(null); setMode('rx'); } },
+                { key: 'lab', icon: 'flask' as const, label: t('orders.orderTests'), onPress: () => { setSent(null); setMode('lab'); } },
+                { key: 'scan', icon: 'xray' as const, label: t('orders.orderImaging'), onPress: () => { setSent(null); setMode('scan'); } },
+                { key: 'refer', icon: 'send' as const, label: t('orders.refer'), onPress: () => { setSent(null); setMode('refer'); } },
+              ] : []),
+              { key: 'entry', icon: 'doc' as const, label: t('record.addEntry'), onPress: () => { setSent(null); setMode('entry'); } },
+              { key: 'disease', icon: 'activity' as const, label: t('orders.reportDisease'), onPress: () => { setSent(null); setMode('disease'); } },
+            ]} />
           ) : null}
           <StatusTabs<ChartTab> value={tab} onChange={setTab} options={[
             { key: 'summary', label: t('chart.summary') },
@@ -237,4 +218,86 @@ function PatientTimeline({ id }: { id: string }) {
   if (q.isLoading) return <Loading />;
   if (q.isError) return <ErrorView onRetry={() => void q.refetch()} />;
   return <Timeline events={q.data ?? []} />;
+}
+
+interface BannerProfile { fullName: string; dateOfBirth: string; age: number; khsId: string; sex: string; bloodType: string | null; allergies: string[]; conditions: string[]; phone: string | null }
+
+/**
+ * Patient banner, as in hospital systems: who the patient is, how to identify them, and allergies in red so
+ * nobody prescribes without seeing them.
+ */
+function PatientBanner({ p, onCall, onMessage }: { p: BannerProfile; onCall: () => void; onMessage: () => void }) {
+  const t = useT();
+  const { tc, d, date, rtl } = useLang();
+  const { wide } = useLayout();
+  const round = (icon: IconName, label: string, onPress?: () => void) => (
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 38, paddingHorizontal: 12, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' }}>
+      <Icon name={icon} color="#FFFFFF" size={15} />
+      <Text variant="smallStrong" color="#FFFFFF" style={{ fontSize: 14 }}>{label}</Text>
+    </PressableScale>
+  );
+  const fact = (label: string, value: string) => (
+    <View style={{ gap: 1 }}>
+      <Text variant="caption" weight={600} color="rgba(255,255,255,0.6)" style={{ fontSize: 11, lineHeight: 14 }}>{label}</Text>
+      <Text variant="smallStrong" color="#FFFFFF">{value}</Text>
+    </View>
+  );
+  return (
+    <View style={{ borderRadius: wide ? 24 : 20, overflow: 'hidden', boxShadow: '0 16px 36px rgba(7,46,27,0.24)' } as object}>
+      <LinearGradient colors={[colors.headerFrom, colors.primaryDeeper, colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: wide ? 22 : 16, gap: 14 }}>
+        <View style={{ flexDirection: wide ? 'row' : 'column', gap: 14, alignItems: wide ? 'center' : 'stretch' }}>
+          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', flex: wide ? 1 : undefined }}>
+            <Avatar initials={initialsOf(tc(p.fullName))} size={wide ? 60 : 52} gradient={['#FDB913', '#E39A00']} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant={wide ? 'h1' : 'h2'} color="#FFFFFF" accessibilityRole="header">{tc(p.fullName)}</Text>
+              <Text variant="small" color="rgba(255,255,255,0.75)">{tc(p.sex)} · {t('home.ageYears', { n: d(String(p.age)) })}</Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {round('phone', t('clinician.call'), onCall)}
+            {round('message', t('clinician.message'), onMessage)}
+            {round('video', t('clinician.video'))}
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: wide ? 28 : 18, paddingTop: 12, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
+          {fact(t('profile.dateOfBirth'), date(p.dateOfBirth))}
+          {fact(t('home.khsNumber'), `\u2066${d(p.khsId)}\u2069`)}
+          {p.bloodType ? fact(t('profile.bloodGroup'), `\u2066${p.bloodType}\u2069`) : null}
+        </View>
+        {p.conditions.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {p.conditions.map((c) => (
+              <View key={c} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' }}>
+                <Text variant="caption" weight={600} color="#FFFFFF">{tc(c)}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </LinearGradient>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: wide ? 22 : 16, paddingVertical: 10, backgroundColor: p.allergies.length ? '#C81E25' : colors.primaryTint }}>
+        <Icon name={p.allergies.length ? 'alert' : 'check'} color={p.allergies.length ? '#FFFFFF' : colors.primary} size={17} strokeWidth={2.5} />
+        <Text variant="smallStrong" color={p.allergies.length ? '#FFFFFF' : colors.primary} style={{ flex: 1 }}>
+          {t('home.allergy')}: {p.allergies.length ? p.allergies.map((a) => tc(a)).join(rtl ? '، ' : ', ') : t('chart.noAllergies')}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+/** The clinician's actions for this patient, as icon tiles. */
+function ActionGrid({ items }: { items: { key: string; icon: IconName; label: string; onPress: () => void }[] }) {
+  const { size } = useLayout();
+  const phone = size === 'phone';
+  return (
+    <View style={[surface(1), { flexDirection: 'row', flexWrap: 'wrap', padding: 8 }]}>
+      {items.map((it) => (
+        <PressableScale key={it.key} onPress={it.onPress} accessibilityRole="button" accessibilityLabel={it.label}
+          style={{ flexBasis: phone ? '33.3%' : `${100 / items.length}%`, flexGrow: phone ? 0 : 1, alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 4, borderRadius: 14 }}>
+          <IconTile name={it.icon} size={phone ? 46 : 48} />
+          <Text variant="caption" weight={700} align="center" numberOfLines={2} style={{ fontSize: phone ? 12 : 13, lineHeight: 16 }}>{it.label}</Text>
+        </PressableScale>
+      ))}
+    </View>
+  );
 }

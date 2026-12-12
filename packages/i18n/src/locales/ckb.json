@@ -928,7 +928,8 @@
   },
   "chart": {
     "summary": "کورتە",
-    "measurements": "پێوانەکان"
+    "measurements": "پێوانەکان",
+    "noAllergies": "هیچ هەستیارییەکی زانراو نییە"
   },
   "dash": {
     "forYou": "ئێستا بۆ تۆ",
