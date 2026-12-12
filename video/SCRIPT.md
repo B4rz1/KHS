@@ -29,11 +29,11 @@ Source: the slogan is the app's own (`brand.slogan`).
 **On screen:** a headline, and four separate cards (hospital, clinic, pharmacy, lab) that don't connect. No numbers.
 
 **Part 2**
-> ئەمڕۆ زانیاریی نەخۆش لە نێوان نەخۆشخانە و کلینیک و دەرمانخانەکاندا پەرش و بڵاوە، و پزیشک مێژووی تەندروستیی تەواوی نەخۆش نابینێت.
+> ئەمڕۆ زۆرجار زانیاریی نەخۆش لە نێوان نەخۆشخانە و کلینیک و دەرمانخانەکاندا پەرش و بڵاوە، و لەوانەیە پزیشک مێژووی تەندروستیی تەواوی نەخۆش نەبینێت.
 
-*Today, patient information is scattered across hospitals, clinics and pharmacies, and a doctor can't see the patient's full health history.*
+*Today, patient information is often scattered across hospitals, clinics and pharmacies, and a doctor may not see the patient's full health history.*
 
-⚠ **Please confirm:** this states the problem KHS is built to solve ("joins every part of the health service on one shared record", README). It is not a measured figure.
+Source: your wording. It states the problem KHS is built to solve ("joins every part of the health service on one shared record", README), not a measured figure.
 
 ---
 
@@ -47,9 +47,9 @@ Source: the slogan is the app's own (`brand.slogan`).
 *KHS is one system for public and private hospitals and clinics, across the Kurdistan Region.*
 
 **Part 4**
-> هەر هاووڵاتییەک یەک تۆماری تەندروستیی هەیە، لە مۆبایل و کۆمپیوتەر، بە کوردی، عەرەبی و ئینگلیزی.
+> بە KHS هەر هاووڵاتییەک یەک تۆماری تەندروستیی دەبێت، لە مۆبایل و کۆمپیوتەر، بە کوردی، عەرەبی و ئینگلیزی.
 
-*Every citizen has one health record, on phone and computer, in Kurdish, Arabic and English.*
+*With KHS, every citizen will have one health record, on phone and computer, in Kurdish, Arabic and English.*
 
 Source: README (public and private facilities, pharmacies, labs, imaging; phones, tablets, web; three languages).
 
@@ -140,7 +140,7 @@ Correction to my earlier summary: the Ministry's disease-report screen does show
 
 ## Scene 9 · Proposed rollout and our request (about 1:37–2:10)
 
-**On screen:** "پلانی پێشنیارکراو" (Proposed plan). A line of five phases; phase 1 is marked "تاقیکردنەوە · هەولێر" with "بەروار: پێکەوە دیاری دەکرێت" (date to be agreed). Beside it: "نزیکەی ٩–١٢ مانگ · ٣–٤ گەشەپێدەر". Then three request cards, numbered ١ ٢ ٣. Then two smaller lines for hosting and budget.
+**On screen:** "پلانی پێشنیارکراو" (Proposed plan). A line of five phases; phase 1 is marked "تاقیکردنەوە · هەولێر" with "بەروار: پێکەوە دیاری دەکرێت" (date to be agreed). Phases 2–5 show numbers only (no agreed names). Beside it: "نزیکەی ٩–١٢ مانگ · ٣–٤ گەشەپێدەر". Then three request cards, numbered ١ ٢ ٣. Then two smaller lines for hosting and budget.
 
 **Part 12**
 > پلانی پێشنیارکراومان پێنج قۆناغە، بۆ نزیکەی ٩ تا ١٢ مانگ، بە ٣ تا ٤ گەشەپێدەر. بە تاقیکردنەوەیەک لە یەک کلینیک یان نەخۆشخانە لە هەولێر دەست پێدەکەین، و بەروارەکەی پێکەوە دیاری دەکەین.
@@ -164,7 +164,7 @@ Source: you.
 ## Scene 10 · Closing (about 2:10–2:16)
 
 **On screen:** the KHS horizontal logo, the slogan, and the contact block:
-**[name] · [title] · [email] · [phone] · [website]**
+**[name] · [title] · [email] · [phone] · [website]**  ← waiting for your details; filled in before the final render
 
 **Part 15**
 > KHS. تەندروستی تۆ، کوردستانی تۆ. سوپاس.
