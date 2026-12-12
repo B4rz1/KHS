@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>KHS video stage</title>
+<style>
+@font-face { font-family: Kufi; src: url(assets/fonts/NotoKufiArabic_400Regular.ttf); font-weight: 400; }
+@font-face { font-family: Kufi; src: url(assets/fonts/NotoKufiArabic_600SemiBold.ttf); font-weight: 600; }
+@font-face { font-family: Kufi; src: url(assets/fonts/NotoKufiArabic_700Bold.ttf); font-weight: 700; }
+@font-face { font-family: Kufi; src: url(assets/fonts/NotoKufiArabic_800ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: Jakarta; src: url(assets/fonts/PlusJakartaSans_600SemiBold.ttf); font-weight: 600; }
+@font-face { font-family: Jakarta; src: url(assets/fonts/PlusJakartaSans_800ExtraBold.ttf); font-weight: 800; }
+:root {
+  --green: #0F7B42; --forest: #0B4A2B; --gold: #FDB913; --red: #E3232C; --mist: #F3F7F4;
+  --ink: #0F172A; --soft: #334155; --muted: #5B6779; --tint: #E3F2E9; --line: #DDE7E1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--mist); }
+body { font-family: Kufi, sans-serif; color: var(--ink); position: relative; -webkit-font-smoothing: antialiased; }
+.latin { font-family: Jakarta, sans-serif; }
+#bg { position: absolute; inset: 0; }
+.stripe { position: absolute; top: 0; left: 0; right: 0; height: 8px; display: flex; direction: ltr; z-index: 50; }
+.stripe i { flex: 1; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.a { will-change: opacity, transform; }
+/* text column of app scenes */
+.col { position: absolute; top: 112px; right: 120px; width: 960px; text-align: right; }
+.eyebrow { font-weight: 700; font-size: 28px; color: var(--green); margin-bottom: 14px; }
+.title { font-weight: 800; font-size: 58px; line-height: 1.38; color: var(--forest); }
+.col .title { font-size: 52px; }
+.title .l2 { color: var(--green); }
+.bts { margin-top: 34px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: #fff; border-radius: 20px; padding: 18px 24px; box-shadow: 0 10px 30px rgba(11,74,43,0.08); display: flex; align-items: center; gap: 18px; }
+.card .lab { flex: none; background: var(--tint); color: #0C6436; font-weight: 700; font-size: 20px; padding: 6px 16px; border-radius: 999px; white-space: nowrap; }
+.card .txt { font-weight: 600; font-size: 25px; line-height: 1.5; color: #1E293B; }
+.card.stack { flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 26px 16px; }
+.demo { position: absolute; top: 34px; left: 104px; background: #FEF3C7; color: #92400E; font-weight: 700; font-size: 22px; padding: 6px 18px; border-radius: 999px; z-index: 40; }
+/* devices */
+.phone { position: absolute; background: #0B1F15; border-radius: 62px; box-shadow: 0 30px 70px rgba(11,74,43,0.22), inset 0 0 0 2px #24402F; }
+.browser { position: absolute; background: #fff; border-radius: 18px; box-shadow: 0 30px 70px rgba(11,74,43,0.18); overflow: hidden; }
+.bar { height: 46px; background: #EEF3F0; display: flex; align-items: center; gap: 10px; padding: 0 18px; direction: ltr; border-bottom: 1px solid var(--line); }
+.bar i { width: 13px; height: 13px; border-radius: 50%; background: #C9D6CE; display: block; }
+.bar .url { margin-left: 18px; background: #fff; border-radius: 999px; padding: 4px 18px; font-family: Jakarta; font-weight: 600; font-size: 17px; color: var(--muted); }
+.screen { position: absolute; overflow: hidden; background: #fff; }
+.layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.layer img { position: absolute; left: 0; top: 0; display: block; }
+.ripple { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,0.95); background: rgba(15,123,66,0.35); pointer-events: none; }
+/* captions */
+#cap { position: absolute; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; z-index: 60; }
+#cap span { max-width: 1560px; background: rgba(7,46,27,0.9); color: #fff; font-weight: 600; font-size: 36px; line-height: 1.62; padding: 10px 36px 12px; border-radius: 18px; text-align: center; }
+/* shared graphics */
+.node { position: absolute; width: 230px; height: 190px; background: #fff; border-radius: 24px; box-shadow: 0 12px 34px rgba(11,74,43,0.09); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.node svg { width: 64px; height: 64px; }
+.node .nl { font-weight: 700; font-size: 27px; color: var(--forest); white-space: nowrap; }
+.chip { display: inline-block; background: #fff; border: 2px solid var(--line); color: var(--forest); font-weight: 700; font-size: 26px; padding: 8px 24px; border-radius: 999px; }
+.chip.strong { background: var(--green); border-color: var(--green); color: #fff; }
+</style>
+</head>
+<body>
+<svg id="bg" width="1920" height="1080"></svg>
+<div class="stripe"><i style="background:#0F7B42"></i><i style="background:#fff"></i><i style="background:#E3232C"></i></div>
+<div id="stage"></div>
+<div id="cap"><span style="display:none"></span></div>
+<script>
+// ---------- helpers ----------
+const $ = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (html) e.innerHTML = html; return e; };
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const NS = 'http://www.w3.org/2000/svg';
+const ICONS = {
+  hospital: '<rect x="10" y="14" width="44" height="42" rx="5"/><path d="M26 56V44h12v12"/><path d="M32 22v12M26 28h12"/>',
+  clinic: '<path d="M18 10v14a12 12 0 0 0 24 0V10"/><path d="M14 10h8M38 10h8"/><path d="M30 36v6a10 10 0 0 0 20 0v-4"/><circle cx="50" cy="34" r="4"/>',
+  pharmacy: '<rect x="8" y="22" width="48" height="20" rx="10" transform="rotate(-35 32 32)"/><path d="M24 20l16 24" transform="rotate(0)"/>',
+  lab: '<path d="M24 8h16M27 8v18L12 52a4 4 0 0 0 3.5 6h33a4 4 0 0 0 3.5-6L37 26V8"/><path d="M18 42h28"/>',
+  xray: '<rect x="10" y="8" width="44" height="48" rx="6"/><path d="M32 16v32M24 22h16M22 30h20M24 38h16"/>',
+};
+const icon = (name, color = '#0F7B42') => `<svg viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+const anims = [];        // {el, t, kind, scene}
+const add = (el, t, kind = 'up', extra = {}) => { el.classList.add('a'); anims.push({ el, t, kind, ...extra }); return el; };
+
+let TL = null;
+const sceneEls = [];
+const devices = [];      // {S, layer, img, vw, vh, k, ripples}
+
+function buildBackground() {
+  const bg = document.getElementById('bg');
+  // Faint sun rays (decoration in the brand's Deep Forest, not the logo itself).
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('opacity', '0.05');
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', 1780 + Math.cos(a) * 260); l.setAttribute('y1', 140 + Math.sin(a) * 260);
+    l.setAttribute('x2', 1780 + Math.cos(a) * 760); l.setAttribute('y2', 140 + Math.sin(a) * 760);
+    l.setAttribute('stroke', '#0B4A2B'); l.setAttribute('stroke-width', '10'); l.setAttribute('stroke-linecap', 'round');
+    g.appendChild(l);
+  }
+  g.setAttribute('id','rays'); bg.appendChild(g);
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('cx', 160); c.setAttribute('cy', 1000); c.setAttribute('r', 340); c.setAttribute('fill', '#0F7B42'); c.setAttribute('opacity', '0.035');
+  bg.appendChild(c);
+}
+
+// ---------- scene builders ----------
+function sceneIntro(S, root) {
+  const logo = add($('img', { src: 'assets/khs-logo-vertical.svg', style: 'position:absolute;left:50%;top:150px;height:430px;transform:translateX(-50%)' }), S.start + 0.15, 'logo');
+  root.appendChild(logo);
+  const sl = add($('div', { style: 'position:absolute;left:0;right:0;top:612px;text-align:center;font-weight:800;font-size:60px;color:#0B4A2B' }, S.slogan), S.parts[0].start + 0.6);
+  const sub = add($('div', { style: 'position:absolute;left:0;right:0;top:716px;text-align:center;font-weight:600;font-size:32px;color:#334155' }, S.sub), S.parts[0].start + 1.2);
+  const demo = add($('div', { style: 'position:absolute;left:0;right:0;top:800px;text-align:center' }, `<span style="background:#FEF3C7;color:#92400E;font-weight:700;font-size:24px;padding:6px 20px;border-radius:999px">${S.demo}</span>`), S.parts[0].start + 1.6);
+  root.append(sl, sub, demo);
+}
+
+function headline(S, root, eyebrow, title, t0, width = 1680) {
+  const box = $('div', { style: `position:absolute;top:110px;right:120px;width:${width}px;text-align:right` });
+  box.appendChild(add($('div', { class: 'eyebrow' }, eyebrow), t0));
+  box.appendChild(add($('div', { class: 'title' }, title), t0 + 0.15));
+  root.appendChild(box);
+  return box;
+}
+
+function sceneProblem(S, root) {
+  const box = headline(S, root, S.eyebrow, S.title[0], S.start + 0.3);
+  box.appendChild(add($('div', { class: 'title', style: 'font-size:44px;color:#0F7B42;margin-top:6px' }, S.title2), S.title2t));
+  const n = S.nodes.length, w = 230, gap = 150, total = n * w + (n - 1) * gap, x0 = (1920 + total) / 2 - w;
+  S.nodes.forEach((nd, i) => {
+    const x = x0 - i * (w + gap);
+    const el = $('div', { class: 'node', style: `left:${x}px;top:520px` }, `${icon(nd.icon)}<div class="nl">${nd.label}</div>`);
+    root.appendChild(add(el, nd.t, 'pop'));
+    if (i < n - 1) {
+      // A broken link between two places: dashes with a gap and a small cross in the middle.
+      const lx = x - gap, el2 = $('div', { style: `position:absolute;left:${lx + 14}px;top:607px;width:${gap - 28}px;height:16px` },
+        `<svg width="${gap - 28}" height="16" viewBox="0 0 ${gap - 28} 16"><line x1="0" y1="8" x2="${(gap - 28) / 2 - 16}" y2="8" stroke="#94A3B8" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><line x1="${(gap - 28) / 2 + 16}" y1="8" x2="${gap - 28}" y2="8" stroke="#94A3B8" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M${(gap - 28) / 2 - 6} 2l12 12M${(gap - 28) / 2 + 6} 2l-12 12" stroke="#E3232C" stroke-width="3.5" stroke-linecap="round"/></svg>`);
+      root.appendChild(add(el2, S.nodes[i + 1].t + 0.2, 'fade'));
+    }
+  });
+}
+
+function sceneWhat(S, root) {
+  headline(S, root, S.eyebrow, S.title, S.start + 0.3);
+  const cx = 960, cy = 560;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.setAttribute('style', 'position:absolute;left:0;top:0');
+  root.appendChild(svg);
+  const pos = [[1470, 410], [1470, 560], [1470, 710], [450, 410], [450, 560], [450, 710]];
+  S.nodes.forEach((nd, i) => {
+    const [x, y] = pos[i];
+    const ex = x > cx ? x - 185 : x + 185;
+    const line = document.createElementNS(NS, 'path');
+    line.setAttribute('d', `M${cx} ${cy} C${(cx + ex) / 2} ${cy} ${(cx + ex) / 2} ${y} ${ex} ${y}`); line.setAttribute('pathLength', '1');
+    line.setAttribute('stroke', '#0F7B42'); line.setAttribute('stroke-width', '4'); line.setAttribute('fill', 'none');
+    line.setAttribute('stroke-dasharray', '1'); line.setAttribute('stroke-dashoffset', '1'); line.setAttribute('opacity', '0.5');
+    svg.appendChild(line);
+    anims.push({ el: line, t: nd.t - 0.1, kind: 'draw' });
+    const el = $('div', { class: 'node', style: `left:${x - 185}px;top:${y - 58}px;width:370px;height:116px;flex-direction:row;gap:18px;justify-content:flex-start;padding:0 26px` }, `${icon(nd.icon)}<div class="nl" style="font-size:27px">${nd.label}</div>`);
+    root.appendChild(add(el, nd.t + 0.15, 'pop'));
+  });
+  const hub = $('div', { style: `position:absolute;left:${cx - 125}px;top:${cy - 125}px;width:250px;height:250px;border-radius:50%;background:#fff;box-shadow:0 16px 50px rgba(11,74,43,0.16);display:flex;align-items:center;justify-content:center` }, '<img src="assets/khs-symbol.svg" style="width:176px">');
+  root.appendChild(add(hub, S.parts[0].start + 0.2, 'pop'));
+  const row = $('div', { style: 'position:absolute;left:0;right:0;top:820px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap' });
+  S.chips.forEach((ch) => row.appendChild(add($('span', { class: 'chip' + (ch.strong ? ' strong' : '') + (ch.latin ? ' latin' : '') }, ch.label), ch.t, 'pop')));
+  root.appendChild(row);
+}
+
+function sceneApp(S, root) {
+  const R = S.rec, phone = R.device === 'phone';
+  // text column
+  const col = $('div', { class: 'col', style: phone ? '' : 'width:660px;right:96px' });
+  col.appendChild(add($('div', { class: 'eyebrow' }, S.eyebrow), S.start + 0.25));
+  col.appendChild(add($('div', { class: 'title', style: phone ? '' : 'font-size:44px' }, `${S.title[0]}<br><span class="l2">${S.title[1]}</span>`), S.start + 0.4));
+  const bts = $('div', { class: 'bts' });
+  S.cards.forEach((c) => bts.appendChild(add($('div', { class: phone ? 'card' : 'card stack' }, `<span class="lab">${c.label}</span><span class="txt">${c.text}</span>`), c.t)));
+  col.appendChild(bts);
+  root.appendChild(col);
+  root.appendChild($('div', { class: 'demo' }, 'داتای نموونە · <span class="latin">Demo data</span>'));
+  // device
+  const vw = R.viewport.width, vh = R.viewport.height;
+  let frame, screen, k;
+  if (phone) {
+    k = 0.93; const B = 13, W = vw * k, H = vh * k;
+    frame = $('div', { class: 'phone', style: `left:${560 - W / 2 - B}px;top:${495 - H / 2 - B}px;width:${W + 2 * B}px;height:${H + 2 * B}px` });
+    screen = $('div', { class: 'screen', style: `left:${B}px;top:${B}px;width:${W}px;height:${H}px;border-radius:50px` });
+  } else {
+    k = 0.80; const W = vw * k, H = vh * k;
+    frame = $('div', { class: 'browser', style: `left:64px;top:${495 - (H + 46) / 2}px;width:${W}px;height:${H + 46}px` });
+    frame.appendChild($('div', { class: 'bar' }, `<i></i><i></i><i></i><span class="url">${S.route}</span>`));
+    screen = $('div', { class: 'screen', style: `left:0;top:46px;width:${W}px;height:${H}px` });
+  }
+  const layer = $('div', { class: 'layer', style: `width:${vw * k}px;height:${vh * k}px` });
+  const img = $('img', { style: `width:${vw * k}px;height:${vh * k}px` });
+  layer.appendChild(img);
+  const ripples = S.tapsT.map((tp) => { const r = $('div', { class: 'ripple', style: 'display:none' }); layer.appendChild(r); return { ...tp, el: r }; });
+  screen.appendChild(layer); frame.appendChild(screen); root.appendChild(frame);
+  add(frame, S.start + 0.1, 'rise');
+  devices.push({ S, layer, img, vw, vh, k, ripples, cur: null });
+}
+
+function scenePlan(S, root) {
+  headline(S, root, S.eyebrow, S.title, S.start + 0.3);
+  // phases: phase 1 on the right (reading direction)
+  const y = 395, x1 = 1640, x5 = 520, n = S.phases.length;
+  const line = $('div', { style: `position:absolute;left:${x5}px;top:${y - 3}px;width:${x1 - x5}px;height:6px;background:#CFE3D6;border-radius:3px;transform-origin:right center` });
+  root.appendChild(add(line, S.phasesT, 'grow'));
+  S.phases.forEach((p, i) => {
+    const x = x1 - i * (x1 - x5) / (n - 1);
+    const first = i === 0;
+    const dot = $('div', { style: `position:absolute;left:${x - 38}px;top:${y - 38}px;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px;${first ? 'background:#0F7B42;color:#fff' : 'background:#fff;color:#0B4A2B;border:3px solid #9CC9AE'}` }, p.n);
+    root.appendChild(add(dot, S.phasesT + 0.12 * i, 'pop'));
+    if (p.label) {
+      const lab = $('div', { style: `position:absolute;left:${x - 220}px;width:440px;top:${y + 52}px;text-align:center` }, `<div style="font-weight:800;font-size:30px;color:#0B4A2B">${p.label}</div><div style="font-weight:600;font-size:23px;color:#5B6779;margin-top:4px">${p.sub}</div>`);
+      root.appendChild(add(lab, S.pilotT));
+    }
+  });
+  const facts = $('div', { style: `position:absolute;left:${x5 - 40}px;top:${y + 64}px;display:flex;gap:14px;direction:rtl` });
+  S.facts.forEach((f) => facts.appendChild(add($('span', { class: 'chip' }, f.label), f.t, 'pop')));
+  root.appendChild(facts);
+  root.appendChild(add($('div', { style: 'position:absolute;right:120px;top:592px;font-weight:800;font-size:34px;color:#0F7B42' }, S.asksTitle), S.asksTitleT));
+  const asks = $('div', { style: 'position:absolute;right:120px;left:120px;top:652px;display:flex;gap:22px;direction:rtl' });
+  S.asks.forEach((a) => asks.appendChild(add($('div', { class: 'card', style: 'flex:1;padding:20px 24px' }, `<span style="flex:none;width:52px;height:52px;border-radius:50%;background:#0F7B42;color:#fff;font-weight:800;font-size:28px;display:flex;align-items:center;justify-content:center">${a.n}</span><span class="txt" style="font-size:28px;font-weight:700;color:#0B4A2B">${a.label}</span>`), a.t, 'pop')));
+  root.appendChild(asks);
+  const notes = $('div', { style: 'position:absolute;right:120px;left:120px;top:800px;display:flex;gap:40px;direction:rtl;justify-content:flex-start' });
+  S.notes.forEach((nt) => notes.appendChild(add($('div', { style: 'font-size:26px;font-weight:600;color:#334155' }, `<span style="font-weight:800;color:#0B4A2B">${nt.label}:</span> ${nt.text}`), nt.t)));
+  root.appendChild(notes);
+}
+
+function sceneClosing(S, root) {
+  root.appendChild(add($('img', { src: 'assets/khs-logo-horizontal.svg', style: 'position:absolute;left:50%;top:190px;width:700px;transform:translateX(-50%)' }), S.start + 0.2, 'logo'));
+  root.appendChild(add($('div', { style: 'position:absolute;left:0;right:0;top:540px;text-align:center;font-weight:800;font-size:56px;color:#0B4A2B' }, S.slogan), S.start + 0.6));
+  const c = TL.contact;
+  const block = $('div', { style: 'position:absolute;left:0;right:0;top:660px;text-align:center' },
+    `<div style="font-weight:800;font-size:34px;color:#0B4A2B">${c[0]} · <span style="font-weight:600;color:#334155">${c[1]}</span></div>
+     <div style="margin-top:14px;display:flex;justify-content:center;gap:16px;direction:rtl">${c.slice(2).filter(Boolean).map((x) => `<span class="chip">${x}</span>`).join('')}</div>`);
+  root.appendChild(add(block, S.start + 1.0));
+}
+
+window.build = function (tl) {
+  TL = tl;
+  buildBackground();
+  const stage = document.getElementById('stage');
+  for (const S of tl.scenes) {
+    const root = $('div', { class: 'scene', 'data-id': S.id });
+    stage.appendChild(root);
+    ({ intro: sceneIntro, problem: sceneProblem, what: sceneWhat, app: sceneApp, plan: scenePlan, closing: sceneClosing })[S.type](S, root);
+    sceneEls.push({ S, root });
+  }
+  return document.fonts.ready.then(() => true);
+};
+
+// ---------- per-frame render ----------
+function recTime(S, x) {
+  const { segs, lead } = S.rec;
+  if (x < lead.T1) return Math.max(0, lead.R1 - (lead.T1 - x));
+  for (const g of segs) if (x < g.T1 || g === segs[segs.length - 1]) {
+    const d = x - g.T0;
+    return g.speed === 1 ? g.R0 + Math.min(d, g.R1 - g.R0 - 0.001) : g.R0 + d * g.speed;
+  }
+}
+function frameAt(frames, rt) { let lo = 0, hi = frames.length - 1; if (rt <= frames[0].t) return frames[0]; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (frames[m].t <= rt) lo = m; else hi = m - 1; } return frames[lo]; }
+
+// Scenes overlap by XF seconds: the old scene fades out in the first half, the new one fades in during the second half,
+// so two devices are never shown on top of each other.
+const XF = 0.5;
+const fadeIn = (S, t) => easeInOut(clamp((t - S.start - XF / 2) / (XF / 2)));
+const fadeOut = (S, t) => easeInOut(clamp((S.end - XF / 2 - t) / (XF / 2)));
+window.render = async function (t) {
+  { const a = TL.scenes[0], z = TL.scenes[TL.scenes.length - 1];
+    const r = t <= a.end ? fadeOut(a, t) : (t >= z.start ? fadeIn(z, t) : 0);
+    document.getElementById('rays').setAttribute('opacity', String(0.05 * r)); }
+  for (const { S, root } of sceneEls) {
+    let o = 0;
+    if (t >= S.start && t <= S.end) o = Math.min(fadeIn(S, t), fadeOut(S, t));
+    if (S === TL.scenes[0]) o = t <= S.end ? fadeOut(S, t) * clamp(t / 0.4) : 0;
+    if (S === TL.scenes[TL.scenes.length - 1] && t >= S.start) o = fadeIn(S, t) * clamp((TL.duration - t) / 0.8 + 0.0001);
+    root.style.opacity = o;
+    root.style.display = o > 0 ? 'block' : 'none';
+  }
+  for (const a of anims) {
+    const p = easeOut(clamp((t - a.t) / 0.55));
+    const el = a.el;
+    if (a.kind === 'draw') { el.setAttribute('stroke-dashoffset', String(1 - easeInOut(clamp((t - a.t) / 0.7)))); continue; }
+    el.style.opacity = p;
+    if (a.kind === 'up') el.style.transform = `translateY(${(1 - p) * 26}px)`;
+    else if (a.kind === 'pop') el.style.transform = `scale(${0.92 + 0.08 * p})`;
+    else if (a.kind === 'rise') el.style.transform = `translateY(${(1 - p) * 40}px)`;
+    else if (a.kind === 'logo') el.style.transform = `translateX(-50%) scale(${0.94 + 0.06 * easeOut(clamp((t - a.t) / 1.2))})`;
+    else if (a.kind === 'grow') { el.style.transform = `scaleX(${easeInOut(clamp((t - a.t) / 0.9))})`; el.style.opacity = 1; }
+  }
+  const waits = [];
+  for (const d of devices) {
+    const S = d.S;
+    if (t < S.start - 0.05 || t > S.end + 0.05) continue;
+    const rt = recTime(S, t);
+    const f = frameAt(S.rec.frames, rt);
+    if (d.cur !== f.file) { d.cur = f.file; d.img.src = `rec/${S.rec.id}/${f.file}`; waits.push(d.img.decode().catch(() => {})); }
+    // zoom
+    let z = 1, cx = d.vw / 2, cy = d.vh / 2;
+    for (const zm of S.zoomsT) {
+      const pin = easeInOut(clamp((t - zm.from) / 0.8)), pout = easeInOut(clamp((t - (zm.to - 0.7)) / 0.7));
+      const p = Math.min(pin, 1 - pout);
+      if (p > 0) { z = 1 + (zm.scale - 1) * p; cx = d.vw / 2 + (zm.cx - d.vw / 2) * p; cy = d.vh / 2 + (zm.cy - d.vh / 2) * p; }
+    }
+    const hw = d.vw / (2 * z), hh = d.vh / (2 * z);
+    cx = clamp(cx, hw, d.vw - hw); cy = clamp(cy, hh, d.vh - hh);
+    d.layer.style.transform = `translate(${-(cx - hw) * d.k * z}px, ${-(cy - hh) * d.k * z}px) scale(${z})`;
+    for (const r of d.ripples) {
+      const p = (t - r.t) / 0.65;
+      if (p < 0 || p > 1) { r.el.style.display = 'none'; continue; }
+      const rad = (10 + 26 * easeOut(p)) * d.k;
+      Object.assign(r.el.style, { display: 'block', left: `${r.x * d.k - rad}px`, top: `${r.y * d.k - rad}px`, width: `${rad * 2}px`, height: `${rad * 2}px`, opacity: String(0.9 * (1 - p)) });
+    }
+  }
+  // captions
+  const cap = document.querySelector('#cap span');
+  const c = TL.captions.find((x) => t >= x.start && t < x.end);
+  if (c) { if (cap.textContent !== c.text) cap.textContent = c.text; cap.style.display = 'inline-block'; const p = Math.min(clamp((t - c.start) / 0.15), clamp((c.end - t) / 0.15)); cap.style.opacity = String(Math.max(p, 0.001)); }
+  else cap.style.display = 'none';
+  await Promise.all(waits);
+  return true;
+};
+</script>
+</body>
+</html>
