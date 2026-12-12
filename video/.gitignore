@@ -1,0 +1,12 @@
+out/
+takes/
+vo-takes/
+frames/
+*.mp4
+*.webm
+*.mov
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.aac
