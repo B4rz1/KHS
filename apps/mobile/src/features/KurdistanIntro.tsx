@@ -100,8 +100,9 @@ const CITY = (() => {
     d += `M${x.toFixed(1)} 200 V${(200 - h).toFixed(1)} H${(x + w).toFixed(1)} V200 Z `;
     x += w + r() * 4;
   }
+  // Minarets: a shaft, a balcony, a slimmer upper shaft and a pointed cap.
   for (const mx of [120, 335, 690, 905]) {
-    d += `M${mx} 200 V60 h6 V200 Z M${mx + 3} 46 l5 14 h-10 Z `;
+    d += `M${mx} 200 V96 h8 V200 Z M${mx - 3} 96 h14 v-5 h-14 Z M${mx + 1.5} 91 V70 h5 V91 Z M${mx + 0.5} 70 h7 v-3 h-7 Z M${mx + 4} 52 l3.5 15 h-7 Z `;
   }
   for (const [cx, rr] of [[230, 26], [770, 34]] as const) {
     d += `M${cx - rr} 140 A${rr} ${rr} 0 0 1 ${cx + rr} 140 V200 H${cx - rr} Z `;
@@ -109,30 +110,312 @@ const CITY = (() => {
   return d;
 })();
 
-/** Erbil Citadel on a 1000 by 340 box: the mound, the ring of house walls and windows, the main gate. */
+/**
+ * Erbil Citadel on a 1000 by 400 box, drawn from photographs of the real site: the steep earth mound
+ * (the tell), the unbroken ring of brick house fronts along its edge (rows of small windows, arched top
+ * windows, diamond brickwork, wooden balconies, half-round buttresses at the foot), and the Grand Gate on
+ * the south side (tower with one arched window, pointed arch under an open timber balcony, the big block
+ * with a rounded corner, eight tall arched windows and two rows of smaller ones, long plain walls with
+ * groups of slit windows), the slope faced with river stones and the walled stairway down to the square. Shapes of one colour are merged into one path, so it stays light to draw.
+ */
 const CITADEL = (() => {
   const r = rng(5);
-  const top = (x: number) => 150 + 16 * ((x - 500) / 380) ** 2;
-  const foot = (x: number) => 226 + 10 * ((x - 500) / 380) ** 2;
-  const walls: { d: string; fill: string }[] = [];
-  const windows: { x: number; y: number; glow: number }[] = [];
-  let x = 132;
-  while (x < 868) {
-    const w = 24 + r() * 26;
-    const x2 = Math.min(868, x + w);
-    if (Math.abs((x + x2) / 2 - 500) > 46) {
-      const t1 = top(x) - r() * 16;
-      const shade = Math.abs((x - 500) / 380);
-      const fill = r() > 0.5 ? (shade > 0.7 ? '#C98D55' : '#E0AE73') : shade > 0.7 ? '#BD8350' : '#D6A068';
-      walls.push({ d: `M${x.toFixed(1)} ${foot(x).toFixed(1)} V${t1.toFixed(1)} H${x2.toFixed(1)} V${foot(x2).toFixed(1)} Z`, fill });
-      const n = Math.floor((x2 - x) / 12);
-      for (let k = 0; k < n; k++) if (r() > 0.45) windows.push({ x: x + 5 + k * 12, y: t1 + 10 + r() * 14, glow: r() });
-      // A darker buttress between houses.
-      walls.push({ d: `M${(x2 - 3).toFixed(1)} ${foot(x2).toFixed(1)} V${(t1 + 6).toFixed(1)} h3 V${foot(x2).toFixed(1)} Z`, fill: 'rgba(90,50,20,0.28)' });
+  const f = (n: number) => n.toFixed(1);
+  const u = (x: number) => (x - 500) / 420;
+  // Seen from the square below: the far ends of the ring are smaller and sit a little lower.
+  const base = (x: number) => 206 + 16 * u(x) ** 2;
+  const sc = (x: number) => 1 - 0.36 * u(x) ** 2;
+  const P: Record<string, string> = {};
+  const add = (k: string, d: string) => { P[k] = (P[k] ?? '') + d; };
+  const rect = (x: number, y: number, w: number, h: number) => `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`;
+  const arch = (x: number, y: number, w: number, h: number) => `M${f(x)} ${f(y + h)}V${f(y + w / 2)}A${f(w / 2)} ${f(w / 2)} 0 0 1 ${f(x + w)} ${f(y + w / 2)}V${f(y + h)}Z`;
+  const glow: string[] = ['', '', '', ''];
+  let lit = 0;
+  const win = (x: number, y: number, w: number, h: number, kind: 'rect' | 'arch' = 'rect') => {
+    const d = kind === 'arch' ? arch(x, y, w, h) : rect(x, y, w, h);
+    add('win', d);
+    // About a third of the windows light up as evening falls, in four waves.
+    if (r() > 0.64 && lit < 90) { glow[Math.floor(r() * 4)] += d; lit++; }
+  };
+  const TONES = ['wallA', 'wallB', 'wallC'];
+
+  // The ring of house fronts, left and right of the gate.
+  const run = (from: number, to: number) => {
+    let x = from;
+    let back = false;
+    while (x < to - 6) {
+      const s = sc(x);
+      const w = Math.min(to - x, (34 + r() * 42) * s);
+      const xc = x + w / 2;
+      const ss = sc(xc);
+      const h = (56 + r() * 46) * ss * (back ? 0.92 : 1);
+      const bottom = base(xc) + 6;
+      const top = base(xc) - h - (back ? 2 * ss : 0);
+      add(back ? 'wallC' : TONES[Math.floor(r() * 2)]!, rect(x, top, w, bottom - top));
+      add('cap', rect(x, top, w, 2.2 * ss));
+      add('capShade', rect(x, top + 2.2 * ss, w, 1.1 * ss));
+      if (!back) add('edge', rect(x, top, 2.4 * ss, bottom - top));
+      add('edgeLit', rect(x + w - 1.4 * ss, top, 1.4 * ss, bottom - top));
+      const kind = r();
+      const step = 9 * ss;
+      const cols = Math.max(1, Math.floor((w - 6 * ss) / step));
+      const x0 = x + (w - cols * step) / 2 + step / 2;
+      if (kind < 0.3) {
+        // Arched windows along the top floor, square ones below.
+        for (let i = 0; i < cols; i++) win(x0 + i * step - 2.1 * ss, top + 8 * ss, 4.2 * ss, 9 * ss, 'arch');
+        for (let i = 0; i < cols; i++) if (r() > 0.25) win(x0 + i * step - 1.8 * ss, top + 25 * ss, 3.6 * ss, 5.5 * ss);
+        if (h > 76 * ss) for (let i = 0; i < cols; i += 2) win(x0 + i * step - 1.2 * ss, top + 40 * ss, 2.4 * ss, 4 * ss);
+      } else if (kind < 0.55) {
+        // A band of diamond brickwork under the parapet.
+        const y = top + 6 * ss;
+        const dw = 5 * ss;
+        let z = `M${f(x + 2 * ss)} ${f(y + 3 * ss)}`;
+        for (let xx = x + 2 * ss; xx < x + w - dw; xx += dw) z += `L${f(xx + dw / 2)} ${f(y)}L${f(xx + dw)} ${f(y + 3 * ss)}L${f(xx + dw / 2)} ${f(y + 6 * ss)}L${f(xx)} ${f(y + 3 * ss)}`;
+        add('pattern', z);
+        for (let i = 0; i < cols; i++) if (r() > 0.2) win(x0 + i * step - 1.6 * ss, top + 17 * ss, 3.2 * ss, 5 * ss);
+        for (let i = 0; i < cols; i++) if (r() > 0.45) win(x0 + i * step - 1.6 * ss, top + 30 * ss, 3.2 * ss, 5 * ss);
+      } else if (kind < 0.8 && w > 26 * ss) {
+        // A wooden balcony on beams (shanashil).
+        for (let i = 0; i < cols; i++) if (r() > 0.3) win(x0 + i * step - 1.8 * ss, top + 9 * ss, 3.6 * ss, 6 * ss);
+        const bw = Math.min(w * 0.62, 34 * ss);
+        const bx = x + (w - bw) / 2;
+        const by = top + h * 0.36;
+        add('timberDark', rect(bx + 2 * ss, by - 7 * ss, bw - 4 * ss, 7 * ss));
+        add('timber', rect(bx, by, bw, 4.5 * ss));
+        add('timberLit', rect(bx, by, bw, 1.1 * ss));
+        for (let bxx = bx + 1.5 * ss; bxx < bx + bw - 1.5 * ss; bxx += 4.5 * ss) add('timberDark', rect(bxx, by + 4.5 * ss, 1.8 * ss, 3.6 * ss));
+      } else {
+        for (let i = 0; i < cols; i++) if (r() > 0.55) win(x0 + i * step - 1.6 * ss, top + (10 + r() * 22) * ss, 3.2 * ss, 5 * ss);
+      }
+      // Half-round buttresses at the foot of the wall.
+      if (r() < 0.55) {
+        const n = 1 + Math.floor(r() * 3);
+        for (let k = 0; k < n; k++) {
+          const bw = (8 + r() * 4) * ss;
+          const bh = (15 + r() * 12) * ss;
+          const bx = x + ((k + 0.5) / n) * w - bw / 2;
+          add('butt', `M${f(bx)} ${f(bottom)}V${f(bottom - bh + bw / 2)}A${f(bw / 2)} ${f(bw / 2)} 0 0 1 ${f(bx + bw)} ${f(bottom - bh + bw / 2)}V${f(bottom)}Z`);
+          add('buttShade', rect(bx, bottom - bh + bw / 2, bw * 0.38, bh - bw / 2));
+        }
+      }
+      back = !back && r() > 0.4;
+      x += w;
     }
-    x = x2;
+  };
+  run(128, 352);
+  run(726, 872);
+  // The ends of the ring turn away from us.
+  add('wallC', `M106 ${f(base(106) + 6)}V${f(base(106) - 34)}L128 ${f(base(128) - 50)}V${f(base(128) + 6)}Z`);
+  add('shadeSide', `M106 ${f(base(106) + 6)}V${f(base(106) - 34)}L128 ${f(base(128) - 50)}V${f(base(128) + 6)}Z`);
+  add('wallA', `M872 ${f(base(872) + 6)}V${f(base(872) - 50)}L894 ${f(base(894) - 34)}V${f(base(894) + 6)}Z`);
+
+  // Faint brick courses, so the big plain walls read as brickwork.
+  const courses = (x: number, w: number, y0: number, y1: number, gap = 4) => {
+    for (let y = y0 + gap; y < y1 - 1; y += gap) add('course', `M${f(x)} ${f(y)}h${f(w)}`);
+  };
+  const GY = 221;
+  // The Grand Gate, as it stands on the south side. Long plain walls either side, each with one group of
+  // four tall slit windows high up.
+  add('wallB', rect(352, 134, 82, GY - 134));
+  add('wallB', rect(674, 124, 52, GY - 124));
+  courses(352, 82, 134, GY);
+  courses(674, 52, 124, GY);
+  add('cap', rect(352, 132.6, 82, 2.4) + rect(674, 122.6, 52, 2.4));
+  add('capShade', rect(352, 135, 82, 1.2) + rect(674, 125, 52, 1.2));
+  for (const sx of [384, 391, 398, 405]) win(sx, 146, 3.4, 16, 'arch');
+  for (const sx of [688, 695, 702, 709]) win(sx, 150, 3.4, 16, 'arch');
+  // The tower on the left of the arch, slightly tapering, with one arched window and two small ones.
+  add('wallA', `M433 ${GY}L435.5 110H472.5L475 ${GY}Z`);
+  courses(435, 38, 110, GY);
+  add('edge', `M433 ${GY}L435.5 110H438.8L436.3 ${GY}Z`);
+  add('cap', rect(434.6, 107.6, 38.8, 3));
+  add('capShade', rect(434.6, 110.6, 38.8, 1.2));
+  add('cap', rect(447, 125.4, 14, 2.2));
+  add('wallC', arch(447.6, 128, 12.8, 21));
+  win(449.6, 130, 8.8, 18, 'arch');
+  add('cap', rect(442, 155, 9, 1.6) + rect(457, 155, 9, 1.6));
+  win(443.2, 157, 6.6, 9);
+  win(458.2, 157, 6.6, 9);
+  // The arch, set back under an open timber balcony with a beamed roof and an iron railing.
+  add('wallC', rect(474, 113, 60, GY - 113));
+  courses(474, 60, 154, GY);
+  add('timber', rect(472, 111.4, 64, 6.4));
+  add('timberLit', rect(472, 111.4, 64, 1.4));
+  for (let bx = 473; bx < 535; bx += 4) add('timberDark', rect(bx, 117.8, 2, 2.6));
+  add('shadow', rect(475, 120.4, 58, 15.6));
+  for (const px of [486, 498, 510, 522]) add('timberLit', rect(px, 120.4, 1.8, 15.6));
+  add('rail', rect(474, 135.4, 60, 1.3) + rect(474, 140.2, 60, 0.8));
+  for (let rx = 475; rx < 534; rx += 2.6) add('rail', rect(rx, 136.7, 0.55, 3.6));
+  add('timber', rect(472, 141, 64, 4.6));
+  add('timberLit', rect(472, 141, 64, 1.1));
+  for (let bx = 473; bx < 535; bx += 5) add('timberDark', rect(bx, 145.6, 2, 3.4));
+  // A pointed arch in a recessed frame; the corner of the big block rounds out beside it.
+  const pointed = (l: number, w: number, spring: number, top: number, rad: number) =>
+    `M${f(l)} ${GY}V${f(spring)}A${rad} ${rad} 0 0 1 ${f(l + w / 2)} ${f(top)}A${rad} ${rad} 0 0 1 ${f(l + w)} ${f(spring)}V${GY}Z`;
+  add('frame', rect(480.5, 156, 39, GY - 156));
+  add('cap', pointed(484, 32, 184, 161, 26));
+  add('shadow', pointed(487.4, 25.2, 185, 166.5, 21));
+  add('door', pointed(491, 18, 195, 181, 14));
+  add('cyl', rect(514, 149, 22, GY - 149));
+  // The big block on the right: eight tall arched windows under small hoods, a string course, a row of
+  // square windows and a row of small ones; the parapet steps up at the right end.
+  add('wallA', rect(534, 100, 140, GY - 100));
+  add('wallA', rect(632, 87, 42, 14));
+  courses(534, 140, 100, GY);
+  courses(632, 42, 87, 101);
+  add('cap', rect(533, 98.4, 99.6, 2.6) + rect(631, 85.6, 44, 2.6));
+  add('capShade', rect(533, 101, 99.6, 1.2) + rect(631, 88.2, 44, 1.2));
+  add('edgeLit', rect(672, 87, 2, GY - 87));
+  for (let i = 0; i < 8; i++) {
+    const c = 545 + i * 17.14;
+    add('cap', rect(c - 6, 106.4, 12, 2.4));
+    add('capShade', rect(c - 6, 108.8, 12, 0.9));
+    add('wallC', arch(c - 5, 110.6, 10, 22));
+    win(c - 3.8, 112, 7.6, 19.6, 'arch');
   }
-  return { walls, windows };
+  add('cap', rect(534, 138.6, 140, 1.4));
+  add('capShade', rect(534, 140, 140, 1.1));
+  for (let i = 0; i < 6; i++) {
+    const c = 549 + i * 23.4;
+    add('cap', rect(c - 5, 152.2, 10, 1.6));
+    win(c - 3.6, 154.2, 7.2, 11.6);
+  }
+  for (let i = 0; i < 9; i++) {
+    const c = 545 + i * 15.6;
+    add('cap', rect(c - 3.4, 178.6, 6.8, 1.2));
+    win(c - 2.2, 180.2, 4.4, 6);
+  }
+  // A terrace with a band of patterned brick below the gate.
+  add('wallB', rect(376, 219, 318, 12));
+  add('cap', rect(376, 217.8, 318, 2));
+  for (let dx = 382; dx < 690; dx += 8) add('pattern', `M${dx} 225l2.6 -2.6l2.6 2.6l-2.6 2.6Z`);
+  // The slope under the gate is faced with rounded river stones; a walled stairway runs straight down
+  // from the arch to the square.
+  const gl = (y: number) => 380 - 62 * ((y - 231) / 150) ** 1.7;
+  const gr = (y: number) => 690 + 66 * ((y - 231) / 150) ** 1.7;
+  let glacis = `M380 231L690 231`;
+  for (let y = 236; y <= 381; y += 5) glacis += `L${f(gr(y))} ${f(y)}`;
+  for (let y = 381; y >= 231; y -= 5) glacis += `L${f(gl(y))} ${f(y)}`;
+  add('glacis', glacis + 'Z');
+  add('glacisShade', glacis + 'Z');
+  for (let y = 235, row = 0; y < 380; y += 4.4, row++) {
+    const l = gl(y);
+    const rr = gr(y);
+    for (let x = l + 3 + (row % 2) * 2.8 + r() * 1.2; x < rr - 6; x += 5.6) {
+      if (x > 473 && x < 527) continue;
+      const near = Math.min(x - l, rr - x) < 30 || y > 350;
+      add(near ? 'cobbleEdge' : 'cobble', `M${f(x)} ${f(y)}q${f(2.4)} ${f(-3)} ${f(4.8 + r() * 0.6)} 0`);
+    }
+  }
+  const sl = (y: number) => 489 - 13 * ((y - 231) / 169);
+  const sr = (y: number) => 511 + 13 * ((y - 231) / 169);
+  add('steps', `M489 231L511 231L524 400L476 400Z`);
+  for (let y = 234; y < 400; y += 3.6) if (y < 296 || y > 304) add('stepLine', `M${f(sl(y))} ${f(y)}H${f(sr(y))}`);
+  add('landing', `M${f(sl(296))} 296H${f(sr(296))}L${f(sr(304))} 304H${f(sl(304))}Z`);
+  add('wallB', `M484.6 231H489L476 400H469.6Z` + `M511 231H515.4L530.4 400H524Z`);
+  add('cap', `M484.6 231H486.4L471.6 400H469.6Z` + `M513.6 231H515.4L530.4 400H528.4Z`);
+
+  // The mound: its top follows the foot of the walls, then falls steeply to the city.
+  const rim: string[] = [];
+  for (let x = 128; x <= 872; x += 12) rim.push(`${f(x)} ${f(base(x) + 3)}`);
+  const mound = `M18 400C52 396 72 362 86 318C98 280 110 240 128 ${f(base(128) + 3)}L${rim.join('L')}L872 ${f(base(872) + 3)}C890 240 902 280 914 318C928 362 948 396 982 400Z`;
+  // A soft shadow where the walls meet the earth.
+  let foot = `M128 ${f(base(128) + 3)}`;
+  for (let x = 128; x <= 872; x += 12) foot += `L${f(x)} ${f(base(x) + 3)}`;
+  for (let x = 872; x >= 128; x -= 12) foot += `L${f(x)} ${f(base(x) + 9)}`;
+  // Rain-cut gullies and tufts of dry grass on the slope (kept off the stone facing).
+  let gully = '';
+  let grass = '';
+  for (let i = 0; i < 110; i++) {
+    const x = 70 + r() * 860;
+    const y = base(Math.min(872, Math.max(128, x))) + 14 + r() * 140;
+    const onStone = y > 226 && x > gl(Math.min(381, y)) - 6 && x < gr(Math.min(381, y)) + 6;
+    const edge = x < 128 ? 128 - ((y - 222) / 178) * 110 : x > 872 ? 872 + ((y - 222) / 178) * 110 : -1;
+    if (onStone || y > 358 || (x < 128 && x < edge) || (x > 872 && x > edge)) continue;
+    if (i % 2) gully += `M${f(x)} ${f(y)}q${f(6 + r() * 6)} ${f(1 + r() * 3)} ${f(14 + r() * 10)} ${f(r() * 3)}`;
+    else grass += `M${f(x)} ${f(y)}l-1.6 -4.2M${f(x)} ${f(y)}l0 -5.2M${f(x)} ${f(y)}l1.6 -4.2M${f(x + 3)} ${f(y + 1)}l0.8 -3.6`;
+  }
+  // The Qaysari bazaar along the foot of the mound: low brick shops with arched fronts, lit at dusk.
+  const shopsLit: string[] = ['', ''];
+  let xx = 40;
+  while (xx < 960) {
+    const w = 26 + r() * 22;
+    if (xx + w > 448 && xx < 556) { xx = 556; continue; }
+    const h = 22 + r() * 12;
+    const top = 400 - h;
+    add(r() > 0.5 ? 'shopA' : 'shopB', rect(xx, top, w, h));
+    add('shopCap', rect(xx, top, w, 1.8));
+    const n = Math.max(1, Math.floor(w / 11));
+    const aw = 6.4;
+    for (let k = 0; k < n; k++) {
+      const ax = xx + (w / n) * (k + 0.5) - aw / 2;
+      const d = arch(ax, 400 - 13, aw, 13);
+      add('shopArch', d);
+      if (r() > 0.35) shopsLit[r() > 0.5 ? 0 : 1] += arch(ax + 0.8, 400 - 12, aw - 1.6, 12);
+    }
+    xx += w + 1;
+  }
+  return { paths: P, glow, shopsLit, mound, foot, gully, grass };
+})();
+
+/** Paint for each merged part of the citadel (warm brick in evening light, timber, stone). */
+const CITADEL_PAINT: { key: string; fill?: string; stroke?: string; width?: number; dash?: string; opacity?: number }[] = [
+  { key: 'wallC', fill: '#C38B57' },
+  { key: 'wallB', fill: '#D6A26A' },
+  { key: 'wallA', fill: '#E3B47C' },
+  { key: 'cyl', fill: 'url(#cyl)' },
+  { key: 'shadeSide', fill: '#5A341C', opacity: 0.28 },
+  { key: 'edge', fill: '#5A341C', opacity: 0.22 },
+  { key: 'edgeLit', fill: '#FFE7B8', opacity: 0.3 },
+  { key: 'course', stroke: '#6B3E1E', width: 0.45, opacity: 0.16 },
+  { key: 'frame', fill: '#B27A48' },
+  { key: 'glacis', fill: 'url(#glacis)' },
+  { key: 'glacisShade', fill: 'url(#glacisShade)' },
+  { key: 'cobble', stroke: '#7A5A3A', width: 0.75, opacity: 0.36 },
+  { key: 'cobbleEdge', stroke: '#7A5A3A', width: 0.75, opacity: 0.18 },
+  { key: 'steps', fill: '#DCC19A' },
+  { key: 'stepLine', stroke: '#9A764D', width: 0.9, opacity: 0.7 },
+  { key: 'landing', fill: '#E8D0A8' },
+  { key: 'butt', fill: '#DDAA72' },
+  { key: 'buttShade', fill: '#5A341C', opacity: 0.2 },
+  { key: 'pattern', stroke: '#9C6A3E', width: 0.9, opacity: 0.75 },
+  { key: 'cap', fill: '#F2CB95' },
+  { key: 'capShade', fill: '#6B3E1E', opacity: 0.28 },
+  { key: 'shadow', fill: '#3A2213' },
+  { key: 'door', fill: '#24150C' },
+  { key: 'win', fill: '#4A2C18' },
+  { key: 'timber', fill: '#7A4A28' },
+  { key: 'timberDark', fill: '#4E2E18' },
+  { key: 'timberLit', fill: '#C08A55' },
+  { key: 'rail', fill: '#2A1A10' },
+  { key: 'shopB', fill: '#8E5E3A' },
+  { key: 'shopA', fill: '#A06C44' },
+  { key: 'shopCap', fill: '#C4905E' },
+  { key: 'shopArch', fill: '#2E1B10' },
+];
+
+/** An ornate street lamp like those on the citadel square, on a 100 by 240 box: three lanterns on curled arms. */
+const LAMP = (() => {
+  const lantern = (cx: number, cy: number) => `M${cx - 7} ${cy - 10}h14l-2 -4h-10z M${cx - 6} ${cy + 9}h12v3h-12z M${cx - 1.2} ${cy - 20}h2.4v6h-2.4z M${cx - 7} ${cy - 10}h1.6v19h-1.6z M${cx + 5.4} ${cy - 10}h1.6v19h-1.6z `;
+  return (
+    // Base, column and collars.
+    'M36 240h28v-6h-4v-14h-20v14h-4z M44 220h12l-2 -150h-8z M42 120h16v5h-16z M42 78h16v5h-16z ' +
+    // Curled arms.
+    'M50 82c-10 -2 -20 -6 -24 -14l3 -1.5c4 7 12 10 21 12z M50 82c10 -2 20 -6 24 -14l-3 -1.5c-4 7 -12 10 -21 12z ' +
+    'M26 68c-4 -1 -6 -5 -3 -8c3 -2 6 1 4 4l-1.6 -0.8c1 -1 0 -2.4 -1.2 -1.6c-1.4 1 -0.4 3 1.4 3.4z ' +
+    'M74 68c4 -1 6 -5 3 -8c-3 -2 -6 1 -4 4l1.6 -0.8c-1 -1 0 -2.4 1.2 -1.6c1.4 1 0.4 3 -1.4 3.4z ' +
+    'M48.6 70h2.8v-26h-2.8z ' +
+    lantern(50, 34) + lantern(24, 58) + lantern(76, 58)
+  );
+})();
+/** The glass of the three lanterns. */
+const LAMP_GLASS = [[50, 34], [24, 58], [76, 58]].map(([cx, cy]) => `M${cx! - 5.4} ${cy! - 10}h10.8v19h-10.8z`).join(' ');
+/** Paving lines on the square, in perspective, on a 1000 by 200 box. */
+const PAVING = (() => {
+  let d = '';
+  for (let i = 0; i <= 24; i++) { const x = (i / 24) * 1000; d += `M${500 + (x - 500) * 0.35} 0L${500 + (x - 500) * 1.9} 200 `; }
+  for (const y of [14, 32, 56, 88, 130, 180]) d += `M0 ${y}H1000 `;
+  return d;
 })();
 
 /* ---------- Pieces ---------- */
@@ -288,9 +571,10 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
   // Scene sizes.
   const mountH = H * 0.56;
   const sunSize = Math.min(short * 0.36, 300);
-  const citadelW = Math.min(W * (wide ? 0.78 : 1.18), 1100);
-  const citadelH = (citadelW * 340) / 1000;
+  const citadelW = Math.min(W * (wide ? 0.8 : 1.9), 1150);
+  const citadelH = (citadelW * 400) / 1000;
   const groundH = H * 0.2;
+  const lampW = Math.min(short * (wide ? 0.24 : 0.19), 130);
   // Scene 3: the symbol's centre and size, the ribbons, the flash and the beams.
   const S = Math.min(short * 0.42, 220);
   const cy = Math.max(insets.top + 110 + S / 2, H * 0.36);
@@ -393,47 +677,66 @@ export function KurdistanIntro({ firstName, onDone }: { firstName: string; onDon
         <Animated.View style={{ position: 'absolute', left: -W * 0.1, right: -W * 0.1, bottom: groundH + citadelH * 0.18, height: Math.max(90, citadelH * 0.62), opacity: 0.55, transform: [{ translateX: lin(3900, 8300, -12, 12) }] }}>
           <Svg width="100%" height="100%" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice"><Path d={CITY} fill="#8E4F63" /></Svg>
         </Animated.View>
-        {/* Ground. */}
+        {/* The square below the citadel, paved, catching the last light. */}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: groundH + 4 }}>
-          <LinearGradient colors={['#6B3E2E', '#2A1A1A']} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={['#7A4A30', '#4A2C20', '#24160F']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+          <Svg width="100%" height="100%" viewBox="0 0 1000 200" preserveAspectRatio="none" style={{ opacity: 0.22 }}>
+            <Path d={PAVING} stroke="#E8B47A" strokeWidth={1} fill="none" />
+          </Svg>
         </View>
         {/* The citadel. */}
         <Animated.View style={{ position: 'absolute', left: (W - citadelW) / 2, bottom: groundH - 2, width: citadelW, height: citadelH, transform: [{ translateY: at(3900, 5200, 30, 0) }] }}>
-          <Svg width={citadelW} height={citadelH} viewBox="0 0 1000 340">
+          <Svg width={citadelW} height={citadelH} viewBox="0 0 1000 400">
             <Defs>
-              <SvgLinear id="mound" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#D49A62" /><Stop offset="1" stopColor="#8A5534" /></SvgLinear>
-              <SvgLinear id="gate" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#C88A52" /><Stop offset="0.5" stopColor="#EDBE84" /><Stop offset="1" stopColor="#C88A52" /></SvgLinear>
+              <SvgLinear id="mound" x1="0" y1="0.5" x2="0" y2="1"><Stop offset="0" stopColor="#D9A872" /><Stop offset="0.5" stopColor="#BA8150" /><Stop offset="1" stopColor="#7E4D2E" /></SvgLinear>
+              <SvgLinear id="cyl" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#B98250" /><Stop offset="0.55" stopColor="#F0C48C" /><Stop offset="1" stopColor="#E3B47C" /></SvgLinear>
+              <SvgLinear id="glacis" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#D8BA90" /><Stop offset="0.6" stopColor="#C29C6E" /><Stop offset="1" stopColor="#A47A50" /></SvgLinear>
+              <SvgLinear id="glacisShade" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#5A341C" stopOpacity="0.32" /><Stop offset="0.5" stopColor="#5A341C" stopOpacity="0" /><Stop offset="0.85" stopColor="#FFE2B0" stopOpacity="0.1" /><Stop offset="1" stopColor="#5A341C" stopOpacity="0.12" /></SvgLinear>
             </Defs>
-            <Path d="M30 340 C70 300 100 240 140 222 L860 222 C900 240 930 300 970 340 Z" fill="url(#mound)" />
-            <Path d="M455 340 L478 232 L522 232 L545 340 Z" fill="#E6B57C" opacity={0.85} />
-            {CITADEL.walls.map((w, i) => <Path key={i} d={w.d} fill={w.fill} />)}
-            {CITADEL.windows.map((w, i) => <Rect key={i} x={w.x} y={w.y} width={4} height={7} rx={1} fill="#5A3A22" />)}
-            {/* The main gate. */}
-            <Path d="M448 232 V98 h12 v-10 h10 v10 h12 v-10 h10 v10 h12 v-10 h10 v10 h12 V232 Z" fill="url(#gate)" />
-            <Path d="M478 232 V168 a22 22 0 0 1 44 0 V232 Z" fill="#4A2C16" />
-            <Path d="M486 150 h28 v6 h-28z" fill="#B97C46" />
-            <Rect x={420} y={140} width={30} height={92} fill="#D9A46C" />
-            <Rect x={550} y={140} width={30} height={92} fill="#D9A46C" />
-            <Rect x={499} y={30} width={2.4} height={60} fill="#EADBC0" />
+            <Path d={CITADEL.mound} fill="url(#mound)" />
+            <Path d={CITADEL.gully} stroke="#5A341C" strokeWidth={1} fill="none" opacity={0.3} strokeLinecap="round" />
+            <Path d={CITADEL.grass} stroke="#8A7436" strokeWidth={1} fill="none" opacity={0.85} strokeLinecap="round" />
+            <Path d={CITADEL.foot} fill="#4A2A16" opacity={0.25} />
+            {CITADEL_PAINT.map((p) => CITADEL.paths[p.key] ? (
+              <Path key={p.key} d={CITADEL.paths[p.key]} fill={p.fill ?? 'none'} stroke={p.stroke} strokeWidth={p.width} strokeDasharray={p.dash} opacity={p.opacity} />
+            ) : null)}
+            {/* The flag mast on the gate. */}
+            <Rect x={651.9} y={14} width={2.2} height={72} fill="#EFE3CC" />
+            <Circle cx={653} cy={13} r={2.2} fill="#F2CB95" />
           </Svg>
-          {/* Windows lighting up one by one as evening falls. */}
-          {CITADEL.windows.filter((w) => w.glow > 0.55).map((w, i) => (
-            <Animated.View key={i} style={{ position: 'absolute', left: (w.x / 1000) * citadelW, top: (w.y / 340) * citadelH, width: Math.max(2, (4 / 1000) * citadelW), height: Math.max(3, (7 / 340) * citadelH), borderRadius: 1, backgroundColor: '#FFD27A', opacity: at(5600 + w.glow * 2200, 6200 + w.glow * 2200, 0, 1) }} />
+          {/* Windows lighting up as evening falls, in four waves. */}
+          {CITADEL.glow.map((d, k) => (
+            <Animated.View key={k} pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: at(5300 + k * 650, 6000 + k * 650, 0, 1) }]}>
+              <Svg width={citadelW} height={citadelH} viewBox="0 0 1000 400"><Path d={d} fill="#FFD27A" /></Svg>
+            </Animated.View>
           ))}
-          {/* The flag on the gate. */}
-          <View style={{ position: 'absolute', left: (501.5 / 1000) * citadelW, top: (31 / 340) * citadelH }}>
+          {CITADEL.shopsLit.map((d, k) => (
+            <Animated.View key={`s${k}`} pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: at(5000 + k * 900, 5700 + k * 900, 0, 1) }]}>
+              <Svg width={citadelW} height={citadelH} viewBox="0 0 1000 400"><Path d={d} fill="#FFC870" /></Svg>
+            </Animated.View>
+          ))}
+          {/* The flag. */}
+          <View style={{ position: 'absolute', left: (654.3 / 1000) * citadelW, top: (15 / 400) * citadelH }}>
             <WavingFlag width={citadelW * 0.07} phase={wave} amp={citadelW * 0.004} slices={10} />
           </View>
         </Animated.View>
-        {/* Foreground trees in silhouette at the corners. */}
+        {/* Ornate street lamps on the square, lit as evening falls. */}
         {[0, 1].map((side) => (
-          <View key={side} pointerEvents="none" style={{ position: 'absolute', bottom: 0, [side ? 'right' : 'left']: -short * 0.06, width: short * 0.42, height: short * 0.36, transform: [{ scaleX: side ? -1 : 1 }] }}>
-            <Svg width="100%" height="100%" viewBox="0 0 120 100">
-              <G fill="#1A1010">
-                <Circle cx={34} cy={46} r={26} /><Circle cx={62} cy={36} r={22} /><Circle cx={14} cy={32} r={18} /><Circle cx={84} cy={54} r={16} />
-                <Rect x={44} y={50} width={7} height={50} /><Rect x={0} y={92} width={120} height={8} />
-              </G>
+          <View key={side} pointerEvents="none" style={{ position: 'absolute', bottom: groundH * 0.08, [side ? 'right' : 'left']: W * (wide ? 0.06 : 0.02), width: lampW, height: lampW * 2.4, transform: [{ scaleX: side ? -1 : 1 }] }}>
+            <Animated.View style={[StyleSheet.absoluteFill, { opacity: at(5000, 6000, 0, 1) }]}>
+              <Svg width="100%" height="100%" viewBox="0 0 100 240">
+                <Defs>
+                  <RadialGradient id={`lh${side}`} cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor="#FFE3A3" stopOpacity="0.9" /><Stop offset="0.35" stopColor="#FFC56B" stopOpacity="0.35" /><Stop offset="1" stopColor="#FF9F43" stopOpacity="0" /></RadialGradient>
+                </Defs>
+                {[[50, 34], [24, 58], [76, 58]].map(([cx, cy]) => <Circle key={cx} cx={cx} cy={cy} r={22} fill={`url(#lh${side})`} />)}
+              </Svg>
+            </Animated.View>
+            <Svg width="100%" height="100%" viewBox="0 0 100 240" style={StyleSheet.absoluteFill}>
+              <Path d={LAMP} fill="#1C120D" />
             </Svg>
+            <Animated.View style={[StyleSheet.absoluteFill, { opacity: at(5000, 6000, 0, 1) }]}>
+              <Svg width="100%" height="100%" viewBox="0 0 100 240"><Path d={LAMP_GLASS} fill="#FFD891" /></Svg>
+            </Animated.View>
           </View>
         ))}
         {/* Birds heading home. */}
