@@ -99,7 +99,7 @@ function FlagChip({ flag }: { flag: Flag }) {
 }
 
 /** Four headline measurements with their trend. */
-export function HealthGlance({ h, onPress = () => router.push('/patient/health') }: { h: HealthSummary; onPress?: () => void }) {
+export function HealthGlance({ h, onPress = () => router.push('/patient/health'), compact }: { h: HealthSummary; onPress?: () => void; compact?: boolean }) {
   const t = useT();
   const { d, date } = useLang();
   const { size } = useLayout();
@@ -110,6 +110,30 @@ export function HealthGlance({ h, onPress = () => router.push('/patient/health')
   if (L.HBA1C) tiles.push({ key: 'a1c', icon: 'flask', label: t('health.hba1c'), value: fmt(L.HBA1C.value, 1), unit: '%', flag: L.HBA1C.flag, spark: h.series.HBA1C?.map((p) => p.value), when: L.HBA1C.takenAt });
   if (L.GLUCOSE) tiles.push({ key: 'glu', icon: 'drop', label: t('health.glucose'), value: fmt(L.GLUCOSE.value), unit: 'mg/dL', flag: L.GLUCOSE.flag, spark: h.series.GLUCOSE?.map((p) => p.value), when: L.GLUCOSE.takenAt });
   if (!tiles.length) return null;
+  if (compact) {
+    // A list for the narrow right-hand column on PC.
+    return (
+      <View style={[surface(1), { paddingVertical: 4 }]}>
+        {tiles.map((x, i) => (
+          <PressableScale key={x.key} onPress={onPress} accessibilityRole="link" accessibilityLabel={`${x.label} ${x.value} ${x.unit}`}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderTopWidth: i ? 1 : 0, borderColor: colors.border }}>
+            <IconTile name={x.icon} size={36} soft hue={x.key === 'wt' ? 'teal' : undefined} />
+            <View style={{ flex: 1, gap: 1 }}>
+              <Text variant="caption" weight={600} color={colors.muted} numberOfLines={1}>{x.label}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+                <Text style={{ fontFamily: FONT.display[800], fontSize: 20, lineHeight: 26, color: colors.text }}>{d(x.value)}</Text>
+                <Text variant="caption" color={colors.muted} numberOfLines={1} style={{ flexShrink: 1 }}>{d(x.unit)}</Text>
+              </View>
+            </View>
+            <View style={{ alignItems: 'flex-end', gap: 6 }}>
+              {x.flag ? <FlagChip flag={x.flag} /> : null}
+              {x.spark && x.spark.length > 1 ? <Sparkline values={x.spark} color={x.flag === 'HIGH' || x.flag === 'LOW' ? colors.emergency : colors.primary} width={56} /> : null}
+            </View>
+          </PressableScale>
+        ))}
+      </View>
+    );
+  }
   // On PC the tiles sit in the left column, so two per row keeps them roomy; the iPad layout is full width.
   const cols = size === 'tablet' ? 4 : 2;
   return (

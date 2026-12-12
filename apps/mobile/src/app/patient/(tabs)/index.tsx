@@ -142,14 +142,14 @@ export default function Home() {
             <View style={{ flex: 3, gap: 16 }}>
               {sectionHead(t('dash.forYou'), '/patient/care')}
               {actionList}
-              {glance ? sectionHead(t('dash.glance'), '/patient/health') : null}
-              {glance}
               {sectionHead(t('home.yourHealth'))}
               {services}
             </View>
             <View style={{ flex: 2, gap: 16 }}>
               {nextCard}
               {emergency}
+              {health.data ? sectionHead(t('dash.glance'), '/patient/health') : null}
+              {health.data ? <HealthGlance h={health.data} compact /> : null}
             </View>
           </View>
         ) : (
