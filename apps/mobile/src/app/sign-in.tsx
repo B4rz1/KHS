@@ -51,12 +51,20 @@ export default function PatientSignIn() {
       {step === 'code' ? (
         <>
           <Field label={t('auth.code')} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" hint={t('auth.codeSent')} maxLength={6} />
-          {demoCode ? <Text variant="small" color={colors.goldFg}>{t('auth.demoPatient')}</Text> : null}
+          {demoCode ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <Text variant="small" color={colors.goldFg} style={{ flex: 1, minWidth: 180 }}>{t('auth.demoPatient')}</Text>
+              <Button title={t('auth.demoFill')} kind="secondary" small onPress={() => setCode(demoCode)} />
+            </View>
+          ) : null}
           <Button title={t('auth.verify')} onPress={() => void verify()} disabled={code.length !== 6} loading={busy} full />
         </>
       ) : (
         <>
-          <Text variant="small" color={colors.goldFg}>{t('auth.demoPatient')}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <Text variant="small" color={colors.goldFg} style={{ flex: 1, minWidth: 180 }}>{t('auth.demoPatient')}</Text>
+            <Button title={t('auth.demoFill')} kind="secondary" small onPress={() => setIdentifier('1979 4832 0177 65')} />
+          </View>
           <Button title={t('auth.sendCode')} onPress={() => void send()} disabled={identifier.replace(/\D/g, '').length < 6} loading={busy} full />
         </>
       )}

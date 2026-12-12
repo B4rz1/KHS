@@ -63,7 +63,10 @@
     "featSecure": "Private and protected",
     "featClinPatients": "Your patients and clinics today",
     "featClinOrders": "Prescribe, order tests and scans, refer",
-    "featClinHospital": "Emergency, wards and beds in one view"
+    "featClinHospital": "Emergency, wards and beds in one view",
+    "demoPick": "Choose a demo account:",
+    "demoHospital": "Hospital",
+    "demoFill": "Use demo"
   },
   "register": {
     "title": "Create your KHS account",

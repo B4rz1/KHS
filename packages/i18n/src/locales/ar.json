@@ -63,7 +63,10 @@
     "featSecure": "خاص ومحمي",
     "featClinPatients": "مرضاك وعياداتك اليوم",
     "featClinOrders": "اكتب الوصفات، اطلب الفحوصات والأشعة، وأحِل المرضى",
-    "featClinHospital": "الطوارئ والأجنحة والأسرّة في عرض واحد"
+    "featClinHospital": "الطوارئ والأجنحة والأسرّة في عرض واحد",
+    "demoPick": "اختر حساباً تجريبياً:",
+    "demoHospital": "مستشفى",
+    "demoFill": "استخدم التجريبي"
   },
   "register": {
     "title": "أنشئ حسابك في KHS",
