@@ -5,7 +5,8 @@ import { View } from 'react-native';
 import { api } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
-import { Button, Card, colors, ErrorView, Field, Icon, Loading, Notice, PressableScale, Screen, StatusTabs, Tag, Text, useLayout } from '@/ui';
+import { Button, Card, ErrorView, Field, Icon, Loading, Notice, PressableScale, Screen, SectionTitle, Tag, Text, colors, useLayout } from '@/ui';
+import { StaffHero } from '@/features/StaffHero';
 import { BrandBar } from '@/features/Shell';
 import { staffMe } from '@/features/clinician';
 import { ageOf } from '@/features/hospital';
@@ -29,19 +30,16 @@ export default function Radiology() {
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar subtitle={t('radiology.appName')} /> : null}
       <Screen topInset={wide} maxWidth={1000} refreshing={list.isRefetching} onRefresh={() => { void list.refetch(); void summary.refetch(); }}>
-        <View style={{ gap: 4 }}>
-          <Text color={colors.muted}>{me.data ? tc(me.data.fullName) : ''}</Text>
-          <Text variant={wide ? 'display' : 'h1'} accessibilityRole="header">{s?.centre ? tc(s.centre.name) : t('radiology.appName')}</Text>
-          <Text color={colors.muted}>{t('radiology.department')}</Text>
-        </View>
+        <StaffHero eyebrow={t('radiology.appName')} person={me.data ? tc(me.data.fullName) : undefined} title={s?.centre ? tc(s.centre.name) : t('radiology.appName')} subtitle={s?.centre ? `${t('radiology.department')} · ${tc(s.centre.city)}` : t('radiology.department')}
+          stats={[
+            { key: 'ordered', label: t('radiology.toBook'), value: s?.ordered, icon: 'calendar', active: tab === 'ordered', onPress: () => setTab('ordered') },
+            { key: 'scheduled', label: t('radiology.booked'), value: s?.scheduled, icon: 'clock', active: tab === 'scheduled', onPress: () => setTab('scheduled') },
+            { key: 'performed', label: t('radiology.toReport'), value: s?.performed, icon: 'doc', alert: true, active: tab === 'performed', onPress: () => setTab('performed') },
+            { key: 'reported', label: t('radiology.reported'), value: s?.reported, icon: 'check', active: tab === 'reported', onPress: () => setTab('reported') },
+          ]} />
         {s?.urgent ? <Notice tone="danger" title={t('radiology.urgentTitle', { n: d(String(s.urgent)) })}>{t('radiology.urgentText')}</Notice> : null}
         <Field label={t('lab.search')} value={q} onChangeText={setQ} placeholder={t('radiology.searchPlaceholder')} />
-        <StatusTabs<Status> value={tab} onChange={setTab} options={[
-          { key: 'ordered', label: t('radiology.toBook'), count: s?.ordered },
-          { key: 'scheduled', label: t('radiology.booked'), count: s?.scheduled },
-          { key: 'performed', label: t('radiology.toReport'), count: s?.performed, alert: !!s?.performed },
-          { key: 'reported', label: t('radiology.reported'), count: s?.reported },
-        ]} />
+        <SectionTitle>{t(tab === 'ordered' ? 'radiology.toBook' : tab === 'scheduled' ? 'radiology.booked' : tab === 'performed' ? 'radiology.toReport' : 'radiology.reported')}</SectionTitle>
         {list.isLoading ? <Loading /> : list.isError ? <ErrorView onRetry={() => void list.refetch()} /> : null}
         {list.data?.length === 0 ? <Text color={colors.muted}>{t('lab.empty')}</Text> : null}
         {list.data?.map((o) => (

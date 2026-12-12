@@ -5,7 +5,8 @@ import { View } from 'react-native';
 import { api, ApiError } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
-import { Button, Card, colors, ErrorView, Field, Loading, Notice, Screen, StatusTabs, Tag, Text, useLayout } from '@/ui';
+import { Button, Card, colors, ErrorView, Field, Loading, Notice, Screen, SectionTitle, Tag, Text, useLayout } from '@/ui';
+import { HeroButton, StaffHero } from '@/features/StaffHero';
 import { BrandBar } from '@/features/Shell';
 import { dobIso, staffMe } from '@/features/clinician';
 
@@ -33,28 +34,19 @@ export default function Pharmacy() {
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar subtitle={t('pharmacy.appName')} /> : null}
       <Screen topInset={wide} maxWidth={1000} refreshing={list.isRefetching} onRefresh={() => { void list.refetch(); void summary.refetch(); }}>
-        <View style={{ gap: 4 }}>
-          <Text color={colors.muted}>{me.data ? tc(me.data.fullName) : ''}</Text>
-          <Text variant={wide ? 'display' : 'h1'} accessibilityRole="header">{s?.pharmacy ? tc(s.pharmacy.name) : t('pharmacy.appName')}</Text>
-          {s?.pharmacy ? <Text color={colors.muted}>{tc(s.pharmacy.address?.includes(s.pharmacy.city) ? s.pharmacy.address : [s.pharmacy.address, s.pharmacy.city].filter(Boolean).join(', '))}</Text> : null}
-        </View>
+        <StaffHero eyebrow={t('pharmacy.appName')} person={me.data ? tc(me.data.fullName) : undefined} title={s?.pharmacy ? tc(s.pharmacy.name) : t('pharmacy.appName')}
+          subtitle={s?.pharmacy ? tc(s.pharmacy.address?.includes(s.pharmacy.city) ? s.pharmacy.address : [s.pharmacy.address, s.pharmacy.city].filter(Boolean).join(', ')) : undefined}
+          stats={[
+            { key: 'todo', label: t('pharmacy.todo'), value: s?.todo, icon: 'pill', alert: true, active: tab === 'todo', onPress: () => setTab('todo') },
+            { key: 'ready', label: t('pharmacy.ready'), value: s?.ready, icon: 'box', active: tab === 'ready', onPress: () => setTab('ready') },
+            { key: 'collected', label: t('pharmacy.collected'), value: s?.collected, icon: 'check', active: tab === 'collected', onPress: () => setTab('collected') },
+          ]}>
+          {!wide ? <HeroButton title={t('stock.title')} icon="box" onPress={() => router.push('/pharmacy/stock')} /> : null}
+          {!wide ? <HeroButton title={t('medcheck.title')} icon="shield" onPress={() => router.push('/pharmacy/check')} /> : null}
+        </StaffHero>
         <Notice tone="info">{t('pharmacy.intro')}</Notice>
-        {!wide ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            <Button title={t('stock.title')} kind="secondary" small onPress={() => router.push('/pharmacy/stock')} />
-            <Button title={t('medcheck.title')} kind="secondary" small onPress={() => router.push('/pharmacy/check')} />
-          </View>
-        ) : null}
         <Field label={t('pharmacy.search')} value={q} onChangeText={setQ} placeholder={t('pharmacy.searchPlaceholder')} />
-        <StatusTabs<Status>
-          value={tab}
-          onChange={setTab}
-          options={[
-            { key: 'todo', label: t('pharmacy.todo'), count: s?.todo, alert: !!s?.todo },
-            { key: 'ready', label: t('pharmacy.ready'), count: s?.ready },
-            { key: 'collected', label: t('pharmacy.collected'), count: s?.collected },
-          ]}
-        />
+        <SectionTitle>{t(tab === 'todo' ? 'pharmacy.todo' : tab === 'ready' ? 'pharmacy.ready' : 'pharmacy.collected')}</SectionTitle>
         {list.isLoading ? <Loading /> : list.isError ? <ErrorView onRetry={() => void list.refetch()} /> : null}
         {list.data?.length === 0 ? <Text color={colors.muted}>{t('pharmacy.empty')}</Text> : null}
         {list.data?.map((r) => <RxCard key={r.id} r={r} />)}

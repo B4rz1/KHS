@@ -7,6 +7,7 @@ import { useSession } from '@/lib/session';
 import { api } from '@/lib/api';
 import { BarList, Button, Card, ColumnChart, colors, ErrorView, LinkList, Loading, Meter, PressableScale, Screen, SectionTitle, Stat, StatGrid, Text, useLayout } from '@/ui';
 import { BrandBar } from '@/features/Shell';
+import { StaffHero } from '@/features/StaffHero';
 import { GOVERNORATES, overviewQuery } from '@/features/ministry';
 
 /** National overview: capacity, pressure, waiting, medicines and disease surveillance, by governorate. */
@@ -28,10 +29,13 @@ export default function MinistryHome() {
     <View style={{ flex: 1, backgroundColor: colors.bgMid }}>
       {!wide ? <BrandBar subtitle={t('ministry.appName')} /> : null}
       <Screen topInset={wide} maxWidth={1240} refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void trends.refetch(); void vax.refetch(); }}>
-        <View style={{ gap: 4 }}>
-          <Text color={colors.muted}>{t('ministry.krg')}</Text>
-          <Text variant={wide ? 'display' : 'h1'} accessibilityRole="header">{gov ? t('ministry.govTitle', { g: tc(gov) }) : t('ministry.nationalTitle')}</Text>
-        </View>
+        <StaffHero eyebrow={t('ministry.appName')} person={t('ministry.krg')} title={gov ? t('ministry.govTitle', { g: tc(gov) }) : t('ministry.nationalTitle')}
+          stats={[
+            { key: 'fac', label: t('ministry.allFacilities'), value: o?.facilities.total, icon: 'building', onPress: () => router.push('/ministry/facilities') },
+            { key: 'occ', label: t('ministry.bedOccupancy'), value: o?.beds.occupancy, display: o ? `${d(String(o.beds.occupancy))}%` : undefined, icon: 'bed', alert: (o?.beds.occupancy ?? 0) >= 85 },
+            { key: 'ed', label: t('ministry.edWaiting'), value: o?.emergency.waiting, icon: 'ambulance', alert: true },
+            { key: 'dis', label: t('ministry.notifications30'), value: o ? o.diseases.reduce((a, x) => a + x.count, 0) : undefined, icon: 'activity', alert: true, onPress: () => router.push('/ministry/surveillance') },
+          ]} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {[null, ...GOVERNORATES].map((g) => {
             const on = g === gov;

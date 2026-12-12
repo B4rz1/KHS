@@ -5,7 +5,8 @@ import { View } from 'react-native';
 import { api } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
-import { Avatar, Card, Chip, colors, ErrorView, FadeUp, Field, Flag, Icon, Loading, PressableScale, Screen, SectionTitle, Stat, StatGrid, Text, useLayout } from '@/ui';
+import { Avatar, Card, Chip, colors, ErrorView, FadeUp, Field, Icon, Loading, PressableScale, Screen, SectionTitle, Text, useLayout } from '@/ui';
+import { StaffHero } from '@/features/StaffHero';
 import { initialsOf } from '@/features/names';
 import { clinicianInbox, clinicianMe, clinicianRx, clinicianSchedule, dobIso, staffMe } from '@/features/clinician';
 import { hospitalSummary } from '@/features/hospital';
@@ -39,22 +40,17 @@ export default function Clinic() {
 
   return (
     <Screen maxWidth={1200} refreshing={sched.isRefetching} onRefresh={() => void sched.refetch()}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        {!wide ? <Flag width={36} /> : null}
-        <View style={{ flex: 1 }}>
-          <Text variant="overline" color={colors.primary}>{t('clinician.appName')}</Text>
-          {me.data ? <Text variant="h2">{tc(me.data.fullName)}</Text> : null}
-          {me.data?.facility ? <Text variant="small" color={colors.muted}>{tc(`${me.data.facility.name}, ${me.data.facility.city}`)}</Text> : null}
-        </View>
-      </View>
-      <StatGrid>
-        <Stat icon="calendar" tone="good" label={sched.data && !sched.data.isToday ? t('dash.nextClinicPatients') : t('dash.patientsToday')} value={d(String(sched.data?.items.length ?? 0))} />
-        <Stat icon="pill" tone={rxWaiting ? 'warn' : 'default'} label={t('dash.rxToApprove')} value={d(String(rxWaiting))} onPress={() => router.navigate('/clinician/requests')} />
-        <Stat icon="send" tone={refs.data?.length ? 'warn' : 'default'} label={t('dash.referralsToDecide')} value={d(String(refs.data?.length ?? 0))} onPress={() => router.navigate('/clinician/referrals')} />
-        <Stat icon="message" tone={unread ? 'bad' : 'default'} label={t('dash.unreadMessages')} value={d(String(unread))} onPress={() => router.navigate('/clinician/messages')} />
-        {isHospital && hs.data ? <Stat icon="ambulance" tone={hs.data.overTarget ? 'bad' : 'default'} label={t('hospital.edTitle')} value={d(String(hs.data.waiting))} hint={t('hospital.edLine', { waiting: d(String(hs.data.waiting)), over: d(String(hs.data.overTarget)) })} onPress={() => router.push('/clinician/emergency')} /> : null}
-        {isHospital && hs.data ? <Stat icon="bed" tone="good" label={t('hospital.freeBeds')} value={d(String(hs.data.free))} hint={t('hospital.ofBeds', { n: d(String(hs.data.beds)) })} onPress={() => router.push('/clinician/wards')} /> : null}
-      </StatGrid>
+      <StaffHero eyebrow={t('clinician.appName')} person={me.data ? tc(me.data.fullName) : undefined} title={me.data?.facility ? tc(me.data.facility.name) : t('clinician.appName')} subtitle={me.data?.facility ? tc(me.data.facility.city) : undefined}
+        stats={[
+          { key: 'pts', label: sched.data && !sched.data.isToday ? t('dash.nextClinicPatients') : t('dash.patientsToday'), value: sched.data?.items.length, icon: 'calendar' },
+          { key: 'rx', label: t('dash.rxToApprove'), value: rxWaiting, icon: 'pill', alert: true, onPress: () => router.navigate('/clinician/requests') },
+          { key: 'ref', label: t('dash.referralsToDecide'), value: refs.data?.length, icon: 'send', alert: true, onPress: () => router.navigate('/clinician/referrals') },
+          { key: 'msg', label: t('dash.unreadMessages'), value: unread, icon: 'message', alert: true, onPress: () => router.navigate('/clinician/messages') },
+          ...(isHospital && hs.data ? [
+            { key: 'ed', label: t('hospital.edTitle'), value: hs.data.waiting, icon: 'ambulance' as const, alert: hs.data.overTarget > 0, onPress: () => router.push('/clinician/emergency') },
+            { key: 'beds', label: t('hospital.freeBeds'), value: hs.data.free, icon: 'bed' as const, onPress: () => router.push('/clinician/wards') },
+          ] : []),
+        ]} />
       {desktop ? (
         <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
           <View style={{ flex: 3, gap: 12 }}>
