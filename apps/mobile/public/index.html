@@ -53,7 +53,7 @@
       input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
       img { -webkit-user-drag: none; }
       /* Behind the iPhone status bar (clock, battery) when opened from the Home Screen: the KHS green. */
-      html.khs-installed, html.khs-installed body, html.khs-installed #root { height: var(--khs-h, 100%); }
+      html.khs-installed, html.khs-installed body, html.khs-installed #root { height: var(--khs-h, 100%); min-height: var(--khs-h, 100%); }
       #khs-status-bar { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #072E1B; z-index: 2147483647; pointer-events: none; }
     </style>
   </head>
@@ -77,18 +77,28 @@
           document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
           document.documentElement.classList.add('khs-installed');
         }
-        // iPhone Home Screen apps can report a page height shorter than the screen (by about the status
-        // bar's height), which leaves a blank band under the tab bar. Fill the whole screen instead.
+        // iPhone Home Screen apps can lay the page out shorter than the screen (by about the status bar's
+        // height), which leaves a blank band under the tab bar; window.innerHeight does not always show it.
+        // When KHS fills the screen's width (always, on an iPhone), give it the screen's full height too.
+        // Only on iPhone and iPad (navigator.standalone): elsewhere the screen size includes system bars.
         if (navigator.standalone === true) {
           var fit = function () {
-            var portrait = window.innerHeight >= window.innerWidth;
-            var full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+            var a = Math.min(screen.width, screen.height);
+            var b = Math.max(screen.width, screen.height);
+            var portrait = window.matchMedia ? window.matchMedia('(orientation: portrait)').matches : window.innerHeight >= window.innerWidth;
+            var fullW = portrait ? a : b;
+            var fullH = portrait ? b : a;
             var root = document.documentElement.style;
-            if (window.innerHeight < full) root.setProperty('--khs-h', full + 'px'); else root.removeProperty('--khs-h');
+            if (Math.abs(window.innerWidth - fullW) <= 1) root.setProperty('--khs-h', fullH + 'px');
+            else root.removeProperty('--khs-h');
           };
+          var later = function () { setTimeout(fit, 60); setTimeout(fit, 400); };
           fit();
-          window.addEventListener('resize', function () { setTimeout(fit, 50); });
-          window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+          [250, 1000, 2500].forEach(function (t) { setTimeout(fit, t); });
+          window.addEventListener('resize', later);
+          window.addEventListener('orientationchange', later);
+          window.addEventListener('pageshow', later);
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) later(); });
         }
       })();
       // Keep KHS working with a weak or no connection: the service worker keeps the app's own files.

@@ -1,6 +1,6 @@
-import { View } from 'react-native';
+import { Platform, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, Icon, PressableScale, shadow, Text, type IconName } from '@/ui';
+import { colors, Icon, PressableScale, Text, type IconName } from '@/ui';
 
 export interface TabItem {
   name: string;
@@ -9,12 +9,22 @@ export interface TabItem {
   badge?: number;
 }
 
-/** Phone navigation: a floating white bar; the active tab gets a tinted pill behind its icon. */
+/** Lifts the bar off the page with a soft shadow above it. */
+const LIFT = Platform.select<ViewStyle>({
+  web: { boxShadow: '0 -1px 0 rgba(15,23,42,.05), 0 -10px 30px rgba(15,23,42,.08)' } as ViewStyle,
+  default: { shadowColor: '#0F172A', shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
+})!;
+
+/**
+ * Phone navigation, docked to the bottom edge: a white bar with rounded top corners that runs down under
+ * the iPhone home indicator, so no blank band is left below it. The active tab gets a tinted pill behind
+ * its icon.
+ */
 export function TabBar({ items, active, onPress }: { items: TabItem[]; active: string; onPress: (name: string) => void }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: colors.bgMid, paddingHorizontal: 8, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 10) }}>
-      <View style={[{ flexDirection: 'row', maxWidth: 640, width: '100%', alignSelf: 'center', backgroundColor: colors.white, borderRadius: 24, paddingVertical: 6, paddingHorizontal: 4, borderWidth: 1, borderColor: 'rgba(15,23,42,0.06)' }, shadow(2)]}>
+    <View style={[{ backgroundColor: colors.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 6, paddingTop: 8, paddingBottom: insets.bottom > 0 ? Math.max(insets.bottom - 6, 10) : 10 }, LIFT]}>
+      <View style={{ flexDirection: 'row', maxWidth: 640, width: '100%', alignSelf: 'center' }}>
         {items.map((it) => {
           const on = it.name === active;
           return (
